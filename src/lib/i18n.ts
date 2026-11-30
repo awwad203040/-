@@ -130,6 +130,8 @@ export const TRANSLATIONS = {
     device_heading: 'اتجاه الهاتف',
     compass_calibration_hint: 'أمل الهاتف يميناً ويساراً أو دوّره أفقياً (عند الحاجة للمعايرة فقط)',
     compass_permission_btn: 'السماح بالوصول لمستشعر البوصلة',
+    qibla_calibration_title: 'معايرة وضبط زاوية القبلة',
+    qibla_reset_btn: 'إعادة ضبط (تلقائي)',
 
     // Read Quran Modal
     read_quran_title: 'اقرأ القرآن الكريم',
@@ -503,6 +505,8 @@ export const TRANSLATIONS = {
     device_heading: 'Device Heading',
     compass_calibration_hint: 'Tilt phone side-to-side or rotate horizontally (only if calibration is needed)',
     compass_permission_btn: 'Enable Compass Sensor',
+    qibla_calibration_title: 'Qibla Direction Calibration',
+    qibla_reset_btn: 'Reset (Auto)',
 
     // Read Quran Modal
     read_quran_title: 'Read the Holy Quran',
@@ -876,6 +880,8 @@ export const TRANSLATIONS = {
     device_heading: 'فون کا رخ',
     compass_calibration_hint: 'فون کو دائیں بائیں ہلائیں یا افقی گھمائیں (صرف ضرورت کے وقت)',
     compass_permission_btn: 'قطب نما سینسر فعال کریں',
+    qibla_calibration_title: 'قبلہ رخ کی کیلیبریشن اور ایڈجسٹمنٹ',
+    qibla_reset_btn: 'ری سیٹ (خودکار)',
 
     // Read Quran Modal
     read_quran_title: 'قرآن مجید پڑھیں',
@@ -1249,6 +1255,8 @@ export const TRANSLATIONS = {
     device_heading: 'Cihaz Yönü',
     compass_calibration_hint: 'Telefonu sağa-sola eğin veya yatay olarak çevirin (yalnızca gerekirse)',
     compass_permission_btn: 'Pusula Sensörünü Etkinleştir',
+    qibla_calibration_title: 'Kıble Yönü Kalibrasyonu',
+    qibla_reset_btn: 'Sıfırla (Otomatik)',
 
     // Read Quran Modal
     read_quran_title: "Kur'an-ı Kerim Oku",

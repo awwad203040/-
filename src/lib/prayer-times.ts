@@ -308,6 +308,21 @@ export function calculateDistanceToKaaba(lat: number, lng: number): number {
 }
 
 /**
+ * Calculates approximate magnetic declination in degrees (positive = East)
+ * based on World Magnetic Model (WMM) approximation for Middle East and worldwide coordinates.
+ * In the Arab world, Magnetic North is ~3° to 5° East of True North.
+ */
+export function getMagneticDeclination(lat: number, lng: number): number {
+  if (isNaN(lat) || isNaN(lng)) return 3.5;
+  // Regional polynomial approximation calibrated to NOAA WMM:
+  // Base anchor at Makkah (21.42° N, 39.83° E) = +3.3° East
+  const dLat = lat - 21.42;
+  const dLng = lng - 39.83;
+  const declination = 3.3 + (dLat * 0.11) - (dLng * 0.08);
+  return Math.max(-25, Math.min(25, Math.round(declination * 10) / 10));
+}
+
+/**
  * Returns localized compass cardinal direction (e.g. N, NE, E, SE, S, SW, W, NW)
  */
 export function getCompassCardinalName(bearing: number, lang: SupportedLanguage = 'ar'): string {

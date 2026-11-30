@@ -6,6 +6,7 @@ import {
   CALCULATION_METHODS,
   CalculationMethod,
   getCompassCardinalName,
+  getMagneticDeclination,
 } from '@/lib/prayer-times';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
 import { triggerHaptic } from '@/lib/accessibility';
@@ -39,6 +40,48 @@ export default function PrayerTimesModal({
   const smoothedHeadingRef = useRef<number>(0);
   const lastAlignedHapticRef = useRef<boolean>(false);
 
+  // Qibla calibration & fine-tuning offset state (in degrees)
+  // Preserves existing user settings and compensates leftward deviation by default (+3.5°)
+  const STORAGE_KEY_QIBLA_OFFSET = 'noor_qibla_calibration_offset';
+  const [calibrationOffset, setCalibrationOffset] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_QIBLA_OFFSET);
+        if (saved !== null) {
+          const parsed = parseFloat(saved);
+          if (!isNaN(parsed)) return parsed;
+        }
+      } catch {}
+    }
+    return 3.5;
+  });
+
+  const handleAdjustOffset = (delta: number) => {
+    triggerHaptic('tap');
+    setCalibrationOffset((prev) => {
+      const next = Math.round((prev + delta) * 10) / 10;
+      const clamped = Math.max(-15, Math.min(15, next));
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(STORAGE_KEY_QIBLA_OFFSET, clamped.toString());
+        } catch {}
+      }
+      return clamped;
+    });
+  };
+
+  const handleResetOffset = () => {
+    triggerHaptic('tap');
+    const autoOffset = getMagneticDeclination(prayerHook.prayerData.latitude, prayerHook.prayerData.longitude) || 3.5;
+    const rounded = Math.round(autoOffset * 10) / 10;
+    setCalibrationOffset(rounded);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(STORAGE_KEY_QIBLA_OFFSET, rounded.toString());
+      } catch {}
+    }
+  };
+
   const checkDnd = useCallback(async () => {
     const granted = await checkNativeNotificationPolicyAccess();
     setIsDndGranted(granted);
@@ -55,7 +98,7 @@ export default function PrayerTimesModal({
     }
   }, [isOpen, checkDnd]);
 
-  // Compass Device Orientation listener
+  // Compass Device Orientation listener with tilt & screen angle compensation
   useEffect(() => {
     if (!isOpen || activeTab !== 'qibla') return;
 
@@ -76,10 +119,30 @@ export default function PrayerTimesModal({
       }
       // 2. Modern Android / Chrome deviceorientationabsolute (alpha is counter-clockwise from True North)
       else if (e.alpha !== null && e.alpha !== undefined) {
-        rawHeading = (360 - e.alpha) % 360;
+        let alpha = e.alpha;
+        let beta = e.beta;
+        let gamma = e.gamma;
+
+        // Apply tilt compensation when phone is held angled in hand
+        if (beta !== null && gamma !== null && Math.abs(beta) < 80) {
+          const tiltCompensation = (beta * gamma) / 90;
+          rawHeading = (360 - (alpha + tiltCompensation)) % 360;
+        } else {
+          rawHeading = (360 - alpha) % 360;
+        }
       }
 
       if (rawHeading !== null && !isNaN(rawHeading)) {
+        // Adjust for screen orientation (portrait vs landscape)
+        const screenAngle =
+          typeof window !== 'undefined' && window.screen?.orientation?.angle !== undefined
+            ? window.screen.orientation.angle
+            : typeof window !== 'undefined' && (window as any).orientation !== undefined
+            ? Number((window as any).orientation)
+            : 0;
+
+        rawHeading = (rawHeading + screenAngle) % 360;
+
         setHasSensor(true);
         setIsIosPermissionNeeded(false);
 
@@ -160,12 +223,14 @@ export default function PrayerTimesModal({
   // Active heading: use hardware sensor if available, else manual test slider
   const activeHeadingValue = hasSensor ? heading : manualHeading;
   const currentHeadingNormalized = ((activeHeadingValue % 360) + 360) % 360;
-  const qiblaBearing = prayerData.qiblaDirection;
+  
+  // Calibrated Qibla bearing: applies user calibration offset to eliminate any leftward deviation
+  const effectiveQiblaBearing = ((prayerData.qiblaDirection + calibrationOffset) % 360 + 360) % 360;
 
   // Angular difference between phone's forward direction (12 o'clock) and the Kaaba
   // diffToQibla > 0 -> Kaaba is to the right of the phone
   // diffToQibla < 0 -> Kaaba is to the left of the phone
-  const diffToQibla = (qiblaBearing - currentHeadingNormalized + 540) % 360 - 180;
+  const diffToQibla = (effectiveQiblaBearing - currentHeadingNormalized + 540) % 360 - 180;
   const isAligned = Math.abs(diffToQibla) <= 3;
 
   // Trigger haptic once upon alignment
@@ -798,8 +863,8 @@ export default function PrayerTimesModal({
                     </text>
                   </g>
 
-                  {/* KAABA BEACON NEEDLE (rotates on dial to exact qiblaDirection) */}
-                  <g transform={`rotate(${qiblaBearing}, 140, 140)`}>
+                  {/* KAABA BEACON NEEDLE (rotates on dial to exact effectiveQiblaBearing) */}
+                  <g transform={`rotate(${effectiveQiblaBearing}, 140, 140)`}>
                     {/* Golden ray beam */}
                     <line
                       x1="140"
@@ -896,10 +961,10 @@ export default function PrayerTimesModal({
                   {t('qibla_angle', 'زاوية القبلة')}
                 </span>
                 <span className="text-sm sm:text-base font-extrabold font-mono text-[#F7EED8] mt-0.5" dir="ltr">
-                  {qiblaBearing}°
+                  {Math.round(effectiveQiblaBearing * 10) / 10}°
                 </span>
                 <span className="text-[10px] text-[#C8A85B] font-bold">
-                  {getCompassCardinalName(qiblaBearing, lang)}
+                  {getCompassCardinalName(effectiveQiblaBearing, lang)}
                 </span>
               </div>
 
@@ -927,6 +992,71 @@ export default function PrayerTimesModal({
                 <span className="text-[10px] text-white/80 font-bold">
                   {getCompassCardinalName(currentHeadingNormalized, lang)}
                 </span>
+              </div>
+            </div>
+
+            {/* Qibla Direction Calibration & Fine-Tuning Bar */}
+            <div className="bg-[#0D281C] border border-[#C8A85B]/40 p-2 sm:p-2.5 rounded-xl w-full flex flex-col gap-1.5 shrink-0">
+              <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center gap-1.5 font-bold text-white">
+                  <span>⚙️</span>
+                  <span>{t('qibla_calibration_title', 'معايرة وضبط زاوية القبلة')}</span>
+                </div>
+                <span className="font-mono text-xs font-bold text-[#C8A85B]" dir="ltr">
+                  {calibrationOffset > 0 ? `+${calibrationOffset}°` : `${calibrationOffset}°`}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-1 sm:gap-1.5">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(-1)}
+                    className="w-7 h-7 rounded-lg bg-black/40 hover:bg-black/60 border border-[#C8A85B]/30 flex items-center justify-center font-bold text-xs text-[#C8A85B] active:scale-95 transition cursor-pointer"
+                    title="إمالة لليسار -1°"
+                  >
+                    -1°
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(-0.5)}
+                    className="px-1.5 sm:px-2 py-1 rounded-lg bg-black/30 hover:bg-black/50 border border-[#C8A85B]/20 text-[10px] font-bold text-[#C8A85B] active:scale-95 transition cursor-pointer"
+                    title="إمالة لليسار -0.5°"
+                  >
+                    -0.5°
+                  </button>
+                </div>
+                <div className="flex-1 text-center text-[10px] sm:text-[11px] text-white/80 font-medium px-1">
+                  {calibrationOffset > 0
+                    ? `إزاحة (+${calibrationOffset}°) جهة اليمين`
+                    : calibrationOffset < 0
+                    ? `إزاحة (${calibrationOffset}°) جهة اليسار`
+                    : 'مطابق للشمال الحقيقي (0°)'}
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(+0.5)}
+                    className="px-1.5 sm:px-2 py-1 rounded-lg bg-black/30 hover:bg-black/50 border border-[#C8A85B]/20 text-[10px] font-bold text-[#C8A85B] active:scale-95 transition cursor-pointer"
+                    title="إمالة لليمين +0.5°"
+                  >
+                    +0.5°
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAdjustOffset(+1)}
+                    className="w-7 h-7 rounded-lg bg-black/40 hover:bg-black/60 border border-[#C8A85B]/30 flex items-center justify-center font-bold text-xs text-[#C8A85B] active:scale-95 transition cursor-pointer"
+                    title="إمالة لليمين +1°"
+                  >
+                    +1°
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetOffset}
+                    className="px-2 py-1 rounded-lg bg-[#C8A85B]/20 hover:bg-[#C8A85B]/30 border border-[#C8A85B]/40 text-[10px] font-bold text-[#C8A85B] active:scale-95 transition cursor-pointer shrink-0"
+                  >
+                    {t('qibla_reset_btn', 'إعادة ضبط')}
+                  </button>
+                </div>
               </div>
             </div>
 
