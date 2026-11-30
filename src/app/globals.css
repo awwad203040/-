@@ -457,7 +457,6 @@ body {
 
 /* Modal Flash Windows */
 .flash-modal-window {
-  overflow: hidden;
   animation: modalFlashGlowIn 0.35s ease-out forwards, flashBorderGlow 4s ease-in-out 0.35s infinite;
 }
 
