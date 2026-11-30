@@ -31,14 +31,14 @@ export default function InstallAppModal({
     if (Capacitor.isNativePlatform()) {
       setIsDownloadingApk(true);
       try {
-        await downloadAndInstallNativeUpdate('https://awwad2030.vercel.app/Noor-AlQuran.apk');
+        await downloadAndInstallNativeUpdate('https://awwad2030.vercel.app/Anis-AlMihrab.apk');
       } catch {
-        window.open('https://awwad2030.vercel.app/Noor-AlQuran.apk', '_system');
+        window.open('https://awwad2030.vercel.app/Anis-AlMihrab.apk', '_system');
       } finally {
         setTimeout(() => setIsDownloadingApk(false), 3000);
       }
     } else {
-      window.location.href = 'https://awwad2030.vercel.app/Noor-AlQuran.apk';
+      window.location.href = 'https://awwad2030.vercel.app/Anis-AlMihrab.apk';
     }
   };
 
@@ -435,7 +435,7 @@ export default function InstallAppModal({
               <p className="text-emerald-400">File &gt; Open &gt; scratch/noor-alquran/android</p>
               <p className="text-gray-400 mt-2"># 2. Or build APK from command line:</p>
               <p className="text-emerald-400">cd android &amp;&amp; ./gradlew assembleRelease</p>
-              <p className="text-yellow-400">Noor-AlQuran.apk</p>
+              <p className="text-yellow-400">Anis-AlMihrab.apk</p>
             </div>
           </div>
         )}

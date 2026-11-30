@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
  * 1. Ensure full CORS support (Access-Control-Allow-Origin: *) for all mobile browsers & WebViews.
  * 2. Allow clients to fetch clean non-opaque Blobs to store in IndexedDB without 7MB opaque padding.
  * 3. Provide long-term caching headers for maximum performance.
+ * 4. Client identity on the Quran page fetching platform: أنيس المحراب - نور وهدى (Anis Al-Mihrab - Nour Wa Huda)
  */
 export async function GET(request: NextRequest) {
   try {
@@ -24,21 +25,28 @@ export async function GET(request: NextRequest) {
     const primaryUrl = `https://files.quran.app/hafs/madani/width_1024/page${pad}.png`;
     const fallbackUrl = `https://android.quran.com/data/width_1024/page${pad}.png`;
 
+    const requestHeaders = {
+      'User-Agent': 'AnisAlMihrab/3.8.0 (Anis Al-Mihrab - Nour Wa Huda; https://awwad2030.vercel.app)',
+      'X-App-Name': 'Anis Al-Mihrab - Nour Wa Huda',
+      'X-App-Title': encodeURIComponent('أنيس المحراب - نور وهدى'),
+      'Referer': 'https://awwad2030.vercel.app/',
+    };
+
     let imageRes: Response;
     try {
       imageRes = await fetch(primaryUrl, {
         next: { revalidate: 31536000 },
-        headers: { 'User-Agent': 'NoorAlQuran/1.0' },
+        headers: requestHeaders,
       });
       if (!imageRes.ok) {
         imageRes = await fetch(fallbackUrl, {
           next: { revalidate: 31536000 },
-          headers: { 'User-Agent': 'NoorAlQuran/1.0' },
+          headers: requestHeaders,
         });
       }
     } catch {
       imageRes = await fetch(fallbackUrl, {
-        headers: { 'User-Agent': 'NoorAlQuran/1.0' },
+        headers: requestHeaders,
       });
     }
 
@@ -56,6 +64,9 @@ export async function GET(request: NextRequest) {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, OPTIONS',
         'Access-Control-Allow-Headers': '*',
+        'X-App-Name': 'Anis Al-Mihrab - Nour Wa Huda',
+        'X-App-Title': encodeURIComponent('أنيس المحراب - نور وهدى'),
+        'X-Powered-By': 'Anis Al-Mihrab - Nour Wa Huda',
       },
     });
   } catch (error) {

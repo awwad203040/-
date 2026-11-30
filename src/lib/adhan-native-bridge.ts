@@ -310,7 +310,7 @@ export async function downloadAndInstallNativeUpdate(apkUrl?: string) {
     return await AdhanNative.downloadAndInstallUpdate({ apkUrl });
   } catch {
     if (typeof window !== 'undefined') {
-      window.location.href = apkUrl || 'https://awwad2030.vercel.app/Noor-AlQuran.apk';
+      window.location.href = apkUrl || 'https://awwad2030.vercel.app/Anis-AlMihrab.apk';
     }
     return { success: false };
   }

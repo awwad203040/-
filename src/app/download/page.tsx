@@ -9,7 +9,7 @@ export default function DownloadPage() {
   const [downloadStarted, setDownloadStarted] = useState(false);
   const [countdown, setCountdown] = useState(2);
 
-  const APK_DOWNLOAD_URL = 'https://github.com/awwad203040/awwad2030/raw/main/public/Noor-AlQuran.apk';
+  const APK_DOWNLOAD_URL = 'https://github.com/awwad203040/awwad2030/raw/main/public/Anis-AlMihrab.apk';
 
   useEffect(() => {
     // Automatically trigger APK download after 1.5 seconds
@@ -180,12 +180,12 @@ export default function DownloadPage() {
               <span className="font-bold text-[#C8A85B]">1.</span>
               <span>
                 {lang === 'en'
-                  ? 'Pull down notification bar and tap completed file: Noor-AlQuran.apk.'
+                  ? 'Pull down notification bar and tap completed file: Anis-AlMihrab.apk.'
                   : lang === 'tr'
-                  ? 'Bildirim çubuğunu aşağı kaydırın ve inen dosyaya dokunun: Noor-AlQuran.apk.'
+                  ? 'Bildirim çubuğunu aşağı kaydırın ve inen dosyaya dokunun: Anis-AlMihrab.apk.'
                   : lang === 'ur'
-                  ? 'نوٹیفکیشن بار نیچے کھینچیں اور مکمل فائل پر کلک کریں: Noor-AlQuran.apk۔'
-                  : 'اسحب شريط الإشعارات واضغط على الملف المكتمل: Noor-AlQuran.apk.'}
+                  ? 'نوٹیفکیشن بار نیچے کھینچیں اور مکمل فائل پر کلک کریں: Anis-AlMihrab.apk۔'
+                  : 'اسحب شريط الإشعارات واضغط على الملف المكتمل: Anis-AlMihrab.apk.'}
               </span>
             </div>
             <div className="flex items-start gap-2">

@@ -42,7 +42,10 @@ next-env.d.ts
 
 # apk and archives
 *.apk
+!public/Anis-AlMihrab.apk
+!public/Anis-AlMihrab-Nour-Wa-Huda.apk
 !public/Noor-AlQuran.apk
+!public/Noor-AlQuran-v3.8.0.apk
 *.aab
 *.zip
 apk-dist/

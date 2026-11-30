@@ -61,8 +61,8 @@ export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcod
         {/* Barcode Frame */}
         <div className="my-2 p-3 bg-white rounded-2xl border-3 border-[#C8A85B] shadow-xl flex items-center justify-center">
           <a
-            href="/Noor-AlQuran.apk"
-            download="Noor-AlQuran.apk"
+            href="/Anis-AlMihrab.apk"
+            download="Anis-AlMihrab.apk"
             title={t('download_apk_direct')}
             className="block hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer"
           >
@@ -77,8 +77,8 @@ export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcod
         {/* Action Buttons */}
         <div className="w-full flex flex-col gap-2.5 mt-2">
           <a
-            href="/Noor-AlQuran.apk"
-            download="Noor-AlQuran.apk"
+            href="/Anis-AlMihrab.apk"
+            download="Anis-AlMihrab.apk"
             className="w-full py-3 px-4 rounded-xl font-extrabold text-sm bg-gradient-to-r from-[#C8A85B] via-[#dfc278] to-[#C8A85B] text-[#123B2A] hover:brightness-105 active:scale-98 transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>📥</span>

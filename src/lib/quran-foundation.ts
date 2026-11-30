@@ -24,7 +24,12 @@ async function getAccessToken(): Promise<string | null> {
   try {
     const response = await fetch(`${QF_AUTH_URL}/oauth2/token`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': 'AnisAlMihrab/3.8.0 (Anis Al-Mihrab - Nour Wa Huda; https://awwad2030.vercel.app)',
+        'X-App-Name': 'Anis Al-Mihrab - Nour Wa Huda',
+        'X-App-Title': encodeURIComponent('أنيس المحراب - نور وهدى'),
+      },
       body: new URLSearchParams({
         grant_type: 'client_credentials',
         client_id: clientId,
@@ -60,6 +65,9 @@ async function qfFetch<T>(endpoint: string, retried = false): Promise<T> {
           'x-auth-token': token,
           'x-client-id': clientId,
           'Accept': 'application/json',
+          'User-Agent': 'AnisAlMihrab/3.8.0 (Anis Al-Mihrab - Nour Wa Huda; https://awwad2030.vercel.app)',
+          'X-App-Name': 'Anis Al-Mihrab - Nour Wa Huda',
+          'X-App-Title': encodeURIComponent('أنيس المحراب - نور وهدى'),
         },
         next: { revalidate: 3600 },
       });
@@ -83,6 +91,9 @@ async function qfFetch<T>(endpoint: string, retried = false): Promise<T> {
   const publicResponse = await fetch(`${QF_PUBLIC_API_URL}${endpoint}`, {
     headers: {
       'Accept': 'application/json',
+      'User-Agent': 'AnisAlMihrab/3.8.0 (Anis Al-Mihrab - Nour Wa Huda; https://awwad2030.vercel.app)',
+      'X-App-Name': 'Anis Al-Mihrab - Nour Wa Huda',
+      'X-App-Title': encodeURIComponent('أنيس المحراب - نور وهدى'),
     },
     next: { revalidate: 3600 },
   });
