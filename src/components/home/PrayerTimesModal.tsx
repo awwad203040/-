@@ -207,9 +207,48 @@ export default function PrayerTimesModal({
     setMethod,
     toggleMasterAdhan,
     togglePrayerAdhan,
+    toggleFajrTathweeb,
     testAdhan,
     stopTestAdhan,
   } = prayerHook;
+
+  const fajrTathweebEnabled = settings.fajrTathweebEnabled !== false;
+
+  // Tathweeb Audio Preview state (Sheikh Muhammad Jazy - الصلاة خير من النوم)
+  const [isTathweebPlaying, setIsTathweebPlaying] = useState(false);
+  const tathweebAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const toggleTathweebPreview = useCallback(() => {
+    triggerHaptic('tap');
+    if (isTathweebPlaying) {
+      if (tathweebAudioRef.current) {
+        tathweebAudioRef.current.pause();
+        tathweebAudioRef.current.currentTime = 0;
+      }
+      setIsTathweebPlaying(false);
+    } else {
+      if (!tathweebAudioRef.current) {
+        tathweebAudioRef.current = new Audio('/audio/fajr_tathweeb.mp3');
+        tathweebAudioRef.current.onended = () => setIsTathweebPlaying(false);
+        tathweebAudioRef.current.onerror = () => setIsTathweebPlaying(false);
+      }
+      tathweebAudioRef.current.currentTime = 0;
+      tathweebAudioRef.current.play().then(() => {
+        setIsTathweebPlaying(true);
+      }).catch((err) => {
+        console.warn('Audio play failed:', err);
+        setIsTathweebPlaying(false);
+      });
+    }
+  }, [isTathweebPlaying]);
+
+  useEffect(() => {
+    return () => {
+      if (tathweebAudioRef.current) {
+        tathweebAudioRef.current.pause();
+      }
+    };
+  }, []);
 
   const prayers = [
     { key: 'fajr' as const, name: t('fajr', 'الفجر'), icon: '🌌', time: prayerData.fajr12, hasAdhan: true },
@@ -390,43 +429,94 @@ export default function PrayerTimesModal({
                     🕌 {t('adhan_now_alert', 'حان الآن موعد أذان')} {prayerData.nextPrayer.name}
                   </div>
                 ) : (
-                  <div className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0" dir="ltr">
-                    <div className="flex items-center gap-1 bg-black/45 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-[#C8A85B]/40 shadow-inner">
-                      <span className="text-base sm:text-2xl font-black font-mono text-[#F7EED8]" dir="ltr">
-                        {String(prayerData.nextPrayer.remainingHours ?? Math.floor((prayerData.nextPrayer.remainingTotalSeconds ?? 0) / 3600)).padStart(2, '0')}
-                      </span>
-                      <span className="text-[9px] sm:text-xs text-[#C8A85B] font-bold">
-                        {t('hour', 'ساعة')}
-                      </span>
+                  <div className="flex flex-col items-start gap-1">
+                    <div className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0" dir="ltr">
+                      <div className="flex items-center gap-1 bg-black/45 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-[#C8A85B]/40 shadow-inner">
+                        <span className="text-base sm:text-2xl font-black font-mono text-[#F7EED8]" dir="ltr">
+                          {String(prayerData.nextPrayer.remainingHours ?? Math.floor((prayerData.nextPrayer.remainingTotalSeconds ?? 0) / 3600)).padStart(2, '0')}
+                        </span>
+                        <span className="text-[9px] sm:text-xs text-[#C8A85B] font-bold">
+                          {t('hour', 'ساعة')}
+                        </span>
+                      </div>
+
+                      <span className="text-xs sm:text-base font-bold text-[#C8A85B] select-none">:</span>
+
+                      <div className="flex items-center gap-1 bg-black/45 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-[#C8A85B]/40 shadow-inner">
+                        <span className="text-base sm:text-2xl font-black font-mono text-[#F7EED8]" dir="ltr">
+                          {String(prayerData.nextPrayer.remainingMinutes).padStart(2, '0')}
+                        </span>
+                        <span className="text-[9px] sm:text-xs text-[#C8A85B] font-bold">
+                          {t('minute', 'دقيقة')}
+                        </span>
+                      </div>
+
+                      <span className="text-xs sm:text-base font-bold text-[#C8A85B] select-none">:</span>
+
+                      <div className="flex items-center gap-1 bg-black/45 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-[#C8A85B]/40 shadow-inner">
+                        <span className="text-base sm:text-2xl font-black font-mono text-emerald-400" dir="ltr">
+                          {String(prayerData.nextPrayer.remainingSeconds).padStart(2, '0')}
+                        </span>
+                        <span className="text-[9px] sm:text-xs text-emerald-400 font-bold">
+                          {t('second', 'ثانية')}
+                        </span>
+                      </div>
                     </div>
 
-                    <span className="text-xs sm:text-base font-bold text-[#C8A85B] select-none">:</span>
-
-                    <div className="flex items-center gap-1 bg-black/45 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-[#C8A85B]/40 shadow-inner">
-                      <span className="text-base sm:text-2xl font-black font-mono text-[#F7EED8]" dir="ltr">
-                        {String(prayerData.nextPrayer.remainingMinutes).padStart(2, '0')}
-                      </span>
-                      <span className="text-[9px] sm:text-xs text-[#C8A85B] font-bold">
-                        {t('minute', 'دقيقة')}
-                      </span>
-                    </div>
-
-                    <span className="text-xs sm:text-base font-bold text-[#C8A85B] select-none">:</span>
-
-                    <div className="flex items-center gap-1 bg-black/45 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg border border-[#C8A85B]/40 shadow-inner">
-                      <span className="text-base sm:text-2xl font-black font-mono text-emerald-400" dir="ltr">
-                        {String(prayerData.nextPrayer.remainingSeconds).padStart(2, '0')}
-                      </span>
-                      <span className="text-[9px] sm:text-xs text-emerald-400 font-bold">
-                        {t('second', 'ثانية')}
-                      </span>
+                    <div className="flex items-center gap-1 text-[10px] sm:text-xs text-emerald-300 font-bold bg-black/40 px-2 sm:px-3 py-0.5 rounded-lg border border-emerald-500/30 shrink-0 whitespace-nowrap">
+                      <span>⏰ {t('adhan_time', 'موعد الأذان:')}</span>
+                      <span className="font-extrabold text-white text-xs sm:text-sm font-mono" dir="ltr">{prayerData.nextPrayer.time12}</span>
                     </div>
                   </div>
                 )}
 
-                <div className="flex items-center gap-1 text-[11px] sm:text-xs text-emerald-300 font-bold bg-black/40 px-2 sm:px-3 py-1 rounded-lg border border-emerald-500/30 shrink-0 whitespace-nowrap">
-                  <span>⏰ {t('adhan_time', 'موعد الأذان:')}</span>
-                  <span className="font-extrabold text-white text-xs sm:text-sm font-mono" dir="ltr">{prayerData.nextPrayer.time12}</span>
+                {/* Left Side (المكان المحدد في الصورة): زر تنبيه الصلاة خير من النوم قبل الفجر بـ 15 دقيقة */}
+                <div className="flex flex-col items-center sm:items-start bg-black/50 border border-[#C8A85B]/60 hover:border-[#C8A85B] rounded-xl px-2.5 py-1 sm:py-1.5 gap-1 shadow-inner shrink-0 transition-all">
+                  <div className="flex items-center justify-between w-full gap-2">
+                    <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-[#F5D88A]">
+                      <span className="text-sm">🌙</span>
+                      <span className="whitespace-nowrap">الصلاة خير من النوم</span>
+                    </div>
+
+                    {/* زر التشغيل والإيقاف (ON/OFF Toggle Switch) */}
+                    <button
+                      onClick={toggleFajrTathweeb}
+                      type="button"
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                        fajrTathweebEnabled ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]' : 'bg-gray-600'
+                      }`}
+                      title={fajrTathweebEnabled ? 'تنبيه الفجر مفعل (تشغيل)' : 'تنبيه الفجر معطل (إيقاف)'}
+                      aria-label="تبديل تنبيه الصلاة خير من النوم"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                          fajrTathweebEnabled ? 'translate-x-4' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between w-full gap-2 text-[9px] sm:text-[10px]">
+                    <span className="text-gray-300 font-medium whitespace-nowrap">
+                      قبل الفجر بـ 15 دقيقة
+                    </span>
+
+                    {/* زر الاستماع لمقطع المؤذن محمد الجازي */}
+                    <button
+                      onClick={toggleTathweebPreview}
+                      type="button"
+                      className={`px-2 py-0.5 rounded-md font-bold flex items-center gap-1 transition-all ${
+                        isTathweebPlaying
+                          ? 'bg-amber-500 text-black shadow-md animate-pulse'
+                          : 'bg-[#C8A85B]/25 text-[#F5D88A] hover:bg-[#C8A85B]/40 border border-[#C8A85B]/40'
+                      }`}
+                      title="استماع لمقطع المؤذن محمد الجازي"
+                    >
+                      <span>{isTathweebPlaying ? '⏹' : '🔊'}</span>
+                      <span>{isTathweebPlaying ? 'إيقاف' : 'استماع'}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

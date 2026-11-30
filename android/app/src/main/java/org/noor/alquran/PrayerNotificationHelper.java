@@ -432,6 +432,52 @@ public class PrayerNotificationHelper {
         return buildSalatukNotification(context, prayerName, prayerTime12, cityName, hijriDate, timerText, nextName, nextTime, subText, isAdhanAlert);
     }
 
+    public static Notification buildTathweebNotification(Context context, String cityName) {
+        ensureChannels(context);
+
+        String safeCity = (cityName != null && !cityName.trim().isEmpty() && !cityName.equals("موقعك")) ? cityName : "الهفوف";
+        String title = "أنيس المحراب 🌙 • تنبيه صلاة الفجر";
+        String contentText = "الصلاة خير من النوم • متبقي 15 دقيقة على أذان الفجر (بصوت الشيخ محمد الجازي)";
+
+        Intent openIntent = new Intent(context, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent openPi = PendingIntent.getActivity(
+                context,
+                912,
+                openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        Intent stopIntent = new Intent(context, NoorAudioService.class);
+        stopIntent.setAction(NoorAudioService.ACTION_STOP_AUDIO);
+        PendingIntent stopPi = PendingIntent.getService(
+                context,
+                913,
+                stopIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ADHAN_ID)
+                .setSmallIcon(R.drawable.ic_salatuk_mosque)
+                .setContentTitle(title)
+                .setContentText(contentText)
+                .setSubText(safeCity)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(contentText))
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(openPi)
+                .addAction(android.R.drawable.ic_media_pause, "إيقاف الصوت", stopPi);
+
+        Bitmap icon = getSalatukMosqueIcon(context);
+        if (icon != null) {
+            builder.setLargeIcon(icon);
+        }
+
+        return builder.build();
+    }
+
     public static class ActivePrayerInfo {
         public String prayerName;
         public String prayerTime12;

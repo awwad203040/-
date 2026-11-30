@@ -179,6 +179,7 @@ export interface UserPrayerSettings {
   method: CalculationMethod;
   notificationEnabled: boolean;
   adhanEnabled: boolean;
+  fajrTathweebEnabled?: boolean;
   enabledPrayers: {
     fajr: boolean;
     dhuhr: boolean;
@@ -197,6 +198,7 @@ const DEFAULT_PRAYER_SETTINGS: UserPrayerSettings = {
   method: 'umm_al_qura',
   notificationEnabled: true,
   adhanEnabled: true,
+  fajrTathweebEnabled: true,
   enabledPrayers: {
     fajr: true,
     dhuhr: true,

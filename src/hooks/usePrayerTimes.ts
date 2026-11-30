@@ -224,6 +224,7 @@ export function usePrayerTimes() {
         cityName: prayerData.cityName,
         masterEnabled: settings.adhanEnabled,
         enabledPrayers: settings.enabledPrayers,
+        fajrTathweebEnabled: settings.fajrTathweebEnabled !== false,
         hijriDate: prayerData.hijriDate,
         fajr12: formatTime12Clean(prayerData.fajr),
         dhuhr12: formatTime12Clean(prayerData.dhuhr),
@@ -242,6 +243,7 @@ export function usePrayerTimes() {
     prayerData.hijriDate,
     settings.adhanEnabled,
     settings.enabledPrayers,
+    settings.fajrTathweebEnabled,
   ]);
 
   // Update prayer times every second for live countdown & check for prayer arrival on Web / PWA
@@ -362,6 +364,46 @@ export function usePrayerTimes() {
               announceToScreenReader(adhanSrText);
             }
             break;
+          }
+        }
+
+        // Web / PWA: Check 15 minutes before Fajr for Tathweeb alert (Sheikh Muhammad Jazy)
+        if (settings.fajrTathweebEnabled !== false && updatedData.fajr && updatedData.fajr.includes(':')) {
+          const [fH, fM] = updatedData.fajr.split(':').map((v) => parseInt(v, 10));
+          let tathweebMin = fH * 60 + fM - 15;
+          if (tathweebMin < 0) tathweebMin += 24 * 60;
+          const tH = String(Math.floor(tathweebMin / 60)).padStart(2, '0');
+          const tM = String(tathweebMin % 60).padStart(2, '0');
+          const tathweebTimeStr = `${tH}:${tM}`;
+
+          if (currentHHMM === tathweebTimeStr) {
+            const triggerKey = `${todayKey}_fajr_tathweeb`;
+            if (lastAdhanTriggerRef.current !== triggerKey) {
+              lastAdhanTriggerRef.current = triggerKey;
+
+              try {
+                const audio = new Audio('/audio/fajr_tathweeb.mp3');
+                audio.volume = 1.0;
+                audio.play().catch(() => {});
+              } catch {}
+
+              if (
+                typeof window !== 'undefined' &&
+                'Notification' in window &&
+                Notification.permission === 'granted'
+              ) {
+                const notifTitle = `أنيس المحراب 🌙 • تنبيه صلاة الفجر`;
+                const notifBody = `الصلاة خير من النوم • متبقي 15 دقيقة على أذان الفجر (بصوت الشيخ محمد الجازي)`;
+                try {
+                  new Notification(notifTitle, {
+                    body: notifBody,
+                    icon: '/icon-192.png',
+                  });
+                } catch {}
+              }
+
+              announceToScreenReader('الصلاة خير من النوم، متبقي 15 دقيقة على أذان الفجر');
+            }
           }
         }
       }
@@ -552,6 +594,15 @@ export function usePrayerTimes() {
     triggerHaptic('tap');
   }, [settings.enabledPrayers]);
 
+  // Toggle 15-Minute Pre-Fajr Alert (الصلاة خير من النوم)
+  const toggleFajrTathweeb = useCallback(() => {
+    const currentVal = settings.fajrTathweebEnabled !== false;
+    const newVal = !currentVal;
+    const updated = savePrayerSettings({ fajrTathweebEnabled: newVal });
+    setSettings(updated);
+    triggerHaptic('tap');
+  }, [settings.fajrTathweebEnabled]);
+
   // Test Adhan Sound
   const testAdhan = useCallback(async () => {
     setIsTestAdhanPlaying(true);
@@ -592,6 +643,7 @@ export function usePrayerTimes() {
     toggleNotification,
     toggleMasterAdhan,
     togglePrayerAdhan,
+    toggleFajrTathweeb,
     testAdhan,
     stopTestAdhan,
   };

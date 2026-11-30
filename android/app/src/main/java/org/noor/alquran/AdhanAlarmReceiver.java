@@ -1,6 +1,7 @@
 package org.noor.alquran;
 
 import android.app.AlarmManager;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -36,6 +37,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
     public static final String PREFS_NAME = "noor_adhan_prefs";
     public static final String ACTION_ADHAN_ALARM = "org.noor.alquran.ADHAN_ALARM";
     public static final String ACTION_STOP_ADHAN = "org.noor.alquran.STOP_ADHAN";
+    public static final String ACTION_FAJR_TATHWEEB = "org.noor.alquran.FAJR_TATHWEEB";
     public static final String CHANNEL_FALLBACK_ID = "noor_adhan_direct_v1";
     public static final int NOTIFICATION_FALLBACK_ID = 8882;
 
@@ -44,6 +46,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
     public static final int REQ_ASR = 2003;
     public static final int REQ_MAGHRIB = 2004;
     public static final int REQ_ISHA = 2005;
+    public static final int REQ_FAJR_TATHWEEB = 2006;
 
     private static MediaPlayer activePlayer = null;
     private static PowerManager.WakeLock activeCpuLock = null;
@@ -72,6 +75,46 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
             Log.i(TAG, "Device booted or package replaced, rescheduling Adhan alarms.");
             rescheduleFromPrefs(context);
             PrayerNotificationReceiver.startPerpetualPrayerNotification(context);
+            return;
+        }
+
+        // Handle 15-Minute Pre-Fajr Tathweeb Action ("الصلاة خير من النوم" - الشيخ محمد الجازي)
+        if (ACTION_FAJR_TATHWEEB.equals(action)) {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+            boolean tathweebEnabled = prefs.getBoolean("fajr_tathweeb_enabled", true);
+            String fajr = prefs.getString("time_fajr", null);
+            String cityName = prefs.getString("city_name", "الهفوف");
+
+            // Reschedule for next day
+            if (fajr != null) {
+                scheduleFajrTathweebAlarm(context, fajr, cityName);
+            }
+
+            if (!tathweebEnabled) {
+                Log.i(TAG, "Fajr Tathweeb disabled in prefs, skipping.");
+                return;
+            }
+
+            Log.i(TAG, "Triggering Fajr Tathweeb (الصلاة خير من النوم - الشيخ محمد الجازي)");
+            Intent serviceIntent = new Intent(context, NoorAudioService.class);
+            serviceIntent.setAction(NoorAudioService.ACTION_PLAY_TATHWEEB);
+            serviceIntent.putExtra("city_name", cityName);
+
+            boolean started = false;
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(serviceIntent);
+                } else {
+                    context.startService(serviceIntent);
+                }
+                started = true;
+            } catch (Exception e) {
+                Log.w(TAG, "Could not start Foreground Service for Tathweeb: " + e.getMessage() + ". Using direct playback fallback.");
+            }
+
+            if (!started) {
+                playTathweebDirectFallback(context, cityName);
+            }
             return;
         }
 
@@ -263,6 +306,61 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
         }
     }
 
+    private void playTathweebDirectFallback(Context context, String cityName) {
+        PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        if (pm != null) {
+            try {
+                if (activeCpuLock != null && activeCpuLock.isHeld()) activeCpuLock.release();
+                activeCpuLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "NoorAlQuran:TathweebDirectFallbackCpuLock");
+                activeCpuLock.acquire(60000L); // 60s
+            } catch (Exception ignored) {}
+        }
+
+        Notification notification = PrayerNotificationHelper.buildTathweebNotification(context, cityName);
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.notify(NOTIFICATION_FALLBACK_ID + 2, notification);
+        }
+
+        try {
+            int soundResId = context.getResources().getIdentifier("fajr_tathweeb", "raw", context.getPackageName());
+            if (soundResId == 0) return;
+
+            stopActivePlayer();
+
+            MediaPlayer player = new MediaPlayer();
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build();
+            player.setAudioAttributes(attrs);
+
+            AssetFileDescriptor afd = context.getResources().openRawResourceFd(soundResId);
+            if (afd != null) {
+                player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                afd.close();
+            } else {
+                Uri uri = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.getPackageName() + "/" + soundResId);
+                player.setDataSource(context, uri);
+            }
+
+            player.setVolume(1.0f, 1.0f);
+            player.prepare();
+            player.start();
+            activePlayer = player;
+
+            player.setOnCompletionListener(mp -> {
+                try {
+                    mp.release();
+                    if (activePlayer == mp) activePlayer = null;
+                    if (activeCpuLock != null && activeCpuLock.isHeld()) activeCpuLock.release();
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Error in playTathweebDirectFallback: " + e.getMessage());
+        }
+    }
+
     private static synchronized void stopActivePlayer() {
         try {
             if (activePlayer != null) {
@@ -376,9 +474,102 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
         scheduleSinglePrayerAlarm(context, "maghrib", "المغرب", maghrib, cityName, maghrib12, hijriDate, REQ_MAGHRIB);
         scheduleSinglePrayerAlarm(context, "isha", "العشاء", isha, cityName, isha12, hijriDate, REQ_ISHA);
 
+        boolean tathweebEnabled = prefs.getBoolean("fajr_tathweeb_enabled", true);
+        if (tathweebEnabled && fajr != null && !fajr.isEmpty()) {
+            scheduleFajrTathweebAlarm(context, fajr, cityName);
+        } else {
+            cancelFajrTathweebAlarm(context);
+        }
+
         PrayerNotificationReceiver.startPerpetualPrayerNotification(context);
 
         Log.i(TAG, "All 5 Adhan prayer alarms scheduled successfully with Salatuk prayer details.");
+    }
+
+    public static void scheduleFajrTathweebAlarm(Context context, String fajrTimeStr, String cityName) {
+        if (fajrTimeStr == null || !fajrTimeStr.contains(":")) return;
+        try {
+            String[] parts = fajrTimeStr.split(":");
+            int hour = Integer.parseInt(parts[0].trim());
+            int minute = Integer.parseInt(parts[1].trim());
+
+            Calendar now = Calendar.getInstance();
+            Calendar target = Calendar.getInstance();
+            target.set(Calendar.HOUR_OF_DAY, hour);
+            target.set(Calendar.MINUTE, minute);
+            target.set(Calendar.SECOND, 0);
+            target.set(Calendar.MILLISECOND, 0);
+
+            // 15 minutes before Fajr
+            target.add(Calendar.MINUTE, -15);
+
+            if (target.getTimeInMillis() <= now.getTimeInMillis() + 60000L) {
+                target.add(Calendar.DAY_OF_YEAR, 1);
+            }
+
+            long triggerAtMillis = target.getTimeInMillis();
+            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+
+            Intent intent = new Intent(context, AdhanAlarmReceiver.class);
+            intent.setAction(ACTION_FAJR_TATHWEEB);
+            intent.putExtra("city_name", cityName);
+            intent.putExtra("fajr_time", fajrTimeStr);
+
+            PendingIntent pi = PendingIntent.getBroadcast(
+                    context,
+                    REQ_FAJR_TATHWEEB,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            Intent showIntent = new Intent(context, MainActivity.class);
+            PendingIntent showPi = PendingIntent.getActivity(
+                    context,
+                    REQ_FAJR_TATHWEEB + 500,
+                    showIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    AlarmManager.AlarmClockInfo clockInfo = new AlarmManager.AlarmClockInfo(triggerAtMillis, showPi);
+                    am.setAlarmClock(clockInfo, pi);
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                } else {
+                    am.setExact(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                }
+                Log.i(TAG, "Scheduled Fajr Tathweeb alarm (الصلاة خير من النوم) for " + target.getTime().toString());
+            } catch (SecurityException se) {
+                Log.w(TAG, "Exact alarm permission restricted for Tathweeb: " + se.getMessage());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pi);
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error scheduling Fajr Tathweeb: " + e.getMessage());
+        }
+    }
+
+    public static void cancelFajrTathweebAlarm(Context context) {
+        try {
+            AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent intent = new Intent(context, AdhanAlarmReceiver.class);
+            intent.setAction(ACTION_FAJR_TATHWEEB);
+            PendingIntent pi = PendingIntent.getBroadcast(
+                    context,
+                    REQ_FAJR_TATHWEEB,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+            am.cancel(pi);
+            pi.cancel();
+            Log.i(TAG, "Cancelled Fajr Tathweeb alarm.");
+        } catch (Exception ignored) {}
     }
 
     public static void scheduleSinglePrayerAlarm(
@@ -523,6 +714,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
                 );
                 am.cancel(pi);
             }
+            cancelFajrTathweebAlarm(context);
             Log.i(TAG, "Cancelled all Adhan alarms.");
         } catch (Exception e) {
             Log.w(TAG, "Error cancelling all Adhan alarms: " + e.getMessage());

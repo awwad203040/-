@@ -17,6 +17,7 @@ export interface AdhanNativePluginInterface {
       maghrib: boolean;
       isha: boolean;
     };
+    fajrTathweebEnabled?: boolean;
     hijriDate?: string;
     fajr12?: string;
     dhuhr12?: string;
@@ -168,6 +169,7 @@ export async function scheduleNativeAdhanAlarms(params: {
     maghrib: boolean;
     isha: boolean;
   };
+  fajrTathweebEnabled?: boolean;
   hijriDate?: string;
   fajr12?: string;
   dhuhr12?: string;

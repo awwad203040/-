@@ -38,6 +38,7 @@ public class NoorAudioService extends Service {
 
     public static final String ACTION_PLAY_ADHAN = "org.noor.alquran.action.PLAY_ADHAN";
     public static final String ACTION_PLAY_THIKR = "org.noor.alquran.action.PLAY_THIKR";
+    public static final String ACTION_PLAY_TATHWEEB = "org.noor.alquran.action.PLAY_TATHWEEB";
     public static final String ACTION_STOP_AUDIO = "org.noor.alquran.action.STOP_AUDIO";
 
     public static final String CHANNEL_ADHAN_ID = PrayerNotificationHelper.CHANNEL_ADHAN_ID;
@@ -45,6 +46,7 @@ public class NoorAudioService extends Service {
 
     public static final int NOTIFICATION_ID_ADHAN = 8881;
     public static final int NOTIFICATION_ID_ATHKAR = 7771;
+    public static final int NOTIFICATION_ID_TATHWEEB = 8883;
 
     private static MediaPlayer activePlayer = null;
     private PowerManager.WakeLock wakeLock = null;
@@ -93,7 +95,53 @@ public class NoorAudioService extends Service {
             return START_NOT_STICKY;
         }
 
+        if (ACTION_PLAY_TATHWEEB.equals(action)) {
+            handlePlayTathweeb(intent);
+            return START_NOT_STICKY;
+        }
+
         return START_NOT_STICKY;
+    }
+
+    private void handlePlayTathweeb(Intent intent) {
+        String cityName = intent.getStringExtra("city_name");
+        if (cityName == null || cityName.isEmpty()) cityName = "موقعك";
+
+        // WakeLock for 60 seconds (audio is ~42 seconds)
+        acquireWakeLock(60000L);
+
+        // Build notification for Tathweeb
+        Notification notification = PrayerNotificationHelper.buildTathweebNotification(
+                this, cityName
+        );
+        startForegroundCompat(NOTIFICATION_ID_TATHWEEB, notification);
+
+        // Request audio focus
+        requestAudioFocus();
+
+        cancelTimeout();
+        timeoutRunnable = this::stopPlaybackAndService;
+        handler.postDelayed(timeoutRunnable, 50000L); // 50s timeout
+
+        // Start FlipToMute
+        if (flipDetector != null) flipDetector.stop();
+        flipDetector = new PrayerFlipToMuteHelper();
+        flipDetector.start(this, () -> {
+            Log.i(TAG, "Fajr Tathweeb stopped via FlipToMute!");
+            stopPlaybackAndService();
+        });
+
+        int soundResId = getResources().getIdentifier("fajr_tathweeb", "raw", getPackageName());
+        if (soundResId == 0) {
+            Log.w(TAG, "fajr_tathweeb not found in raw resources!");
+            stopPlaybackAndService();
+            return;
+        }
+
+        startAudioPlayback(soundResId, 1.0f, true, () -> {
+            Log.i(TAG, "Fajr Tathweeb completed naturally.");
+            stopPlaybackAndService();
+        });
     }
 
     private void handlePlayAdhan(Intent intent) {

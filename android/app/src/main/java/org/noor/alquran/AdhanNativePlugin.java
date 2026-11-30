@@ -57,6 +57,9 @@ public class AdhanNativePlugin extends Plugin {
             SharedPreferences.Editor ed = prefs.edit();
             ed.putBoolean("adhan_master_enabled", masterEnabled);
 
+            boolean fajrTathweebEnabled = call.getBoolean("fajrTathweebEnabled", true);
+            ed.putBoolean("fajr_tathweeb_enabled", fajrTathweebEnabled);
+
             if (prayersObj != null) {
                 ed.putBoolean("adhan_fajr", prayersObj.optBoolean("fajr", true));
                 ed.putBoolean("adhan_dhuhr", prayersObj.optBoolean("dhuhr", true));
