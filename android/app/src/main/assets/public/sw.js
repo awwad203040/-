@@ -1,5 +1,5 @@
-// Noor Al-Quran Service Worker (PWA Offline Support & Instant Updates v26)
-const CACHE_NAME = 'noor-alquran-v26';
+// Anis Al-Mihrab - Noor & Huda Service Worker (PWA Offline Support & Instant Updates v27)
+const CACHE_NAME = 'anis-almihrab-v27';
 const PAGES_CACHE_NAME = 'noor-mushaf-pages-v1';
 
 const CORE_ASSETS = [

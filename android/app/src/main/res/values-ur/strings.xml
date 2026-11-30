@@ -1,11 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">نور القرآن</string>
-    <string name="title_activity_main">نور القرآن</string>
+    <string name="app_name">انیس المحراب</string>
+    <string name="title_activity_main">انیس المحراب</string>
     <string name="package_name">org.noor.alquran</string>
     <string name="custom_url_scheme">org.noor.alquran</string>
     <string name="shortcut_voice_short">آواز سے تلاش</string>
-    <string name="shortcut_voice_long">نور القرآن صوتی معاون</string>
+    <string name="shortcut_voice_long">انیس المحراب صوتی معاون</string>
     <string name="shortcut_read_short">قرآن پڑھیں</string>
     <string name="shortcut_read_long">قرآن پاک اور فہرستِ سور</string>
 </resources>
