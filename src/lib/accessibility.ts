@@ -1,6 +1,7 @@
 // Centralized Accessibility & Blind-Assistance Engine for Noor-AlQuran
 // محرك إمكانية الوصول وخدمة المكفوفين وضعاف البصر
 import { speakNativeVoice, stopNativeVoice } from './athkar-native-bridge';
+import { getStoredLanguage, type SupportedLanguage } from './i18n';
 
 export interface AccessibilitySettings {
   blindMode: boolean; // وضع تسهيل الوصول للمكفوفين
@@ -97,13 +98,34 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   }
 }
 
-// Pronunciation tuning for Arabic speech
+const SPEECH_LOCALE_CONFIG: Record<SupportedLanguage, { bcp47: string; prefixes: string[]; keywords: string[] }> = {
+  ar: { bcp47: 'ar-SA', prefixes: ['ar'], keywords: ['arabic', 'saudi', 'egypt'] },
+  en: { bcp47: 'en-US', prefixes: ['en'], keywords: ['english', 'united states', 'british'] },
+  ur: { bcp47: 'ur-PK', prefixes: ['ur', 'hi'], keywords: ['urdu', 'pakistan'] },
+  tr: { bcp47: 'tr-TR', prefixes: ['tr'], keywords: ['turkish', 'türk'] },
+};
+
+// Pronunciation tuning for accessible speech
 export function prepareAccessibilitySpeechText(text: string): string {
   if (!text) return '';
+  const lang = getStoredLanguage();
+  const salawatPhrase =
+    lang === 'en' || lang === 'tr'
+      ? 'Sallallahu Alayhi Wasallam'
+      : lang === 'ur'
+        ? 'صلی اللہ علیہ وسلم'
+        : 'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمْ';
+  const jallaPhrase =
+    lang === 'en' || lang === 'tr'
+      ? 'Jalla Jalaluhu'
+      : lang === 'ur'
+        ? 'جل جلالہ'
+        : 'جَلَّ جَلَالُه';
+
   return text
     // Replace ligatures and symbols
-    .replace(/ﷺ/g, 'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمْ')
-    .replace(/ﷻ/g, 'جَلَّ جَلَالُه')
+    .replace(/ﷺ/g, salawatPhrase)
+    .replace(/ﷻ/g, jallaPhrase)
     // Remove symbols and markdown
     .replace(/[*#_~`\[\]()«»"']/g, ' ')
     // Remove awkward punctuation that causes speech to say "فاصلة" or stutter
@@ -137,6 +159,9 @@ export async function speakAccessibility(text: string, options?: { force?: boole
   // 2. البديل عبر Web Speech Synthesis (للمتصفح مع تجنب أخطاء كروميوم)
   if (!('speechSynthesis' in window)) return;
 
+  const lang = getStoredLanguage();
+  const localeCfg = SPEECH_LOCALE_CONFIG[lang] || SPEECH_LOCALE_CONFIG.ar;
+
   try {
     window.speechSynthesis.cancel(); // إلغاء أي نطق سابق
 
@@ -144,19 +169,18 @@ export async function speakAccessibility(text: string, options?: { force?: boole
     setTimeout(() => {
       try {
         const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.lang = 'ar-SA';
+        utterance.lang = localeCfg.bcp47;
         utterance.rate = targetRate;
         utterance.pitch = targetPitch;
 
-        // اختيار أفضل صوت عربي طبيعي متوفر
         const voices = cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices();
-        const arabicVoice =
-          voices.find((v) => v.lang === 'ar-SA' || v.lang === 'ar_SA') ||
-          voices.find((v) => v.lang.startsWith('ar') || v.lang.includes('Arabic')) ||
-          voices.find((v) => v.name.toLowerCase().includes('arabic') || v.name.toLowerCase().includes('saudi'));
+        const matchingVoice =
+          voices.find((v) => v.lang === localeCfg.bcp47 || v.lang === localeCfg.bcp47.replace('-', '_')) ||
+          voices.find((v) => localeCfg.prefixes.some((p) => v.lang.toLowerCase().startsWith(p))) ||
+          voices.find((v) => localeCfg.keywords.some((kw) => v.name.toLowerCase().includes(kw)));
 
-        if (arabicVoice) {
-          utterance.voice = arabicVoice;
+        if (matchingVoice) {
+          utterance.voice = matchingVoice;
         }
 
         activeUtterances.add(utterance);

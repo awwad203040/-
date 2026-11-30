@@ -54,6 +54,7 @@ import AthkarToast from '@/components/common/AthkarToast';
 import { getPageFromIDB } from '@/lib/offline-manager';
 import { stopAccessibilitySpeech } from '@/lib/accessibility';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedSurahName, formatSurahLabel, getLocalizedReciterName } from '@/lib/localized-data';
 
 // Helper to get the chapter number from a verse
 function getChapterNumber(verse: Verse): number {
@@ -62,7 +63,7 @@ function getChapterNumber(verse: Verse): number {
 
 function MushafReaderInner() {
   const router = useRouter();
-  const { t, isRtl } = useTranslation();
+  const { t, isRtl, lang } = useTranslation();
   const searchParams = useSearchParams();
   const pageParam = searchParams.get('page');
 
@@ -740,9 +741,10 @@ function MushafReaderInner() {
     if (id === 114 && !isSurahAvailableForReciter(114, targetSurah)) {
       targetSurah = getNextSurahForReciter(114, targetSurah);
     }
-    const surahName = SURAH_NAMES[targetSurah] || `سورة ${targetSurah}`;
-    audio.loadAndPlay(targetSurah, id, surahName, name, audio.currentVerseKey || undefined);
-  }, [audio, handleUpdateSettings, currentPage]);
+    const surahName = getLocalizedSurahName(targetSurah, lang);
+    const reciterName = getLocalizedReciterName(id, lang);
+    audio.loadAndPlay(targetSurah, id, surahName, reciterName, audio.currentVerseKey || undefined);
+  }, [audio, handleUpdateSettings, currentPage, lang]);
 
   // Keyboard navigation (Accessibility: Section 32)
   useEffect(() => {
@@ -796,9 +798,8 @@ function MushafReaderInner() {
   }, []);
 
   const pageMeta = getSurahForPage(currentPage);
-  const mainSurahName = chaptersOnPage.length > 0
-    ? SURAH_NAMES[chaptersOnPage[0]] || `سورة ${chaptersOnPage[0]}`
-    : pageMeta ? `سورة ${pageMeta.name}` : '';
+  const mainChapter = chaptersOnPage.length > 0 ? chaptersOnPage[0] : (pageMeta?.number || 1);
+  const mainSurahName = formatSurahLabel(mainChapter, lang);
 
   const juzNumber = verses.length > 0 && verses[0].juzNumber ? verses[0].juzNumber : getJuzForPage(currentPage);
   const hizbNumber = verses.length > 0 && verses[0].hizbNumber ? verses[0].hizbNumber : getHizbForPage(currentPage);
@@ -854,8 +855,8 @@ function MushafReaderInner() {
 
   const handleShare = useCallback(async (verse: Verse) => {
     const chNum = getChapterNumber(verse);
-    const surahName = SURAH_NAMES[chNum] || `سورة ${chNum}`;
-    const text = `${verse.textUthmani}\n\nسورة ${surahName} - الآية ${verse.verseNumber}\nنور القرآن`;
+    const surahName = formatSurahLabel(chNum, lang);
+    const text = `${verse.textUthmani}\n\n${surahName} - ${t('ayah')} ${verse.verseNumber}\nنور القرآن`;
 
     if (typeof navigator.share === 'function') {
       try {
@@ -867,16 +868,16 @@ function MushafReaderInner() {
       navigator.clipboard.writeText(text).catch(() => {});
     }
     setSelectedVerse(null);
-  }, []);
+  }, [lang, t]);
 
   const handlePlayVerse = useCallback((verse: Verse) => {
     const chNum = getChapterNumber(verse);
-    const surahName = SURAH_NAMES[chNum] || `سورة ${chNum}`;
-    const reciter = POPULAR_RECITERS.find((r) => r.id === (settings.selectedReciterId || 7));
-    const reciterName = reciter?.name || 'مشاري راشد العفاسي';
-    audio.loadAndPlay(chNum, settings.selectedReciterId || 7, surahName, reciterName, verse.verseKey);
+    const surahName = getLocalizedSurahName(chNum, lang);
+    const recId = settings.selectedReciterId || 7;
+    const reciterName = getLocalizedReciterName(recId, lang);
+    audio.loadAndPlay(chNum, recId, surahName, reciterName, verse.verseKey);
     setSelectedVerse(null);
-  }, [audio, settings.selectedReciterId]);
+  }, [audio, settings.selectedReciterId, lang]);
 
   const handleTogglePlayVerseFromDrawer = useCallback((verse: Verse) => {
     const chNum = getChapterNumber(verse);
@@ -884,29 +885,29 @@ function MushafReaderInner() {
       audio.stop();
       return;
     }
-    const surahName = SURAH_NAMES[chNum] || `سورة ${chNum}`;
-    const reciter = POPULAR_RECITERS.find((r) => r.id === (settings.selectedReciterId || 7));
-    const reciterName = reciter?.name || 'مشاري راشد العفاسي';
-    audio.loadAndPlay(chNum, settings.selectedReciterId || 7, surahName, reciterName, verse.verseKey);
-  }, [audio, settings.selectedReciterId]);
+    const surahName = getLocalizedSurahName(chNum, lang);
+    const recId = settings.selectedReciterId || 7;
+    const reciterName = getLocalizedReciterName(recId, lang);
+    audio.loadAndPlay(chNum, recId, surahName, reciterName, verse.verseKey);
+  }, [audio, settings.selectedReciterId, lang]);
 
   const handlePlayRepeatVerse = useCallback((verse: Verse, count: number = 3) => {
     const chNum = getChapterNumber(verse);
-    const surahName = SURAH_NAMES[chNum] || `سورة ${chNum}`;
-    const reciter = POPULAR_RECITERS.find((r) => r.id === (settings.selectedReciterId || 7));
-    const reciterName = reciter?.name || 'مشاري راشد العفاسي';
+    const surahName = getLocalizedSurahName(chNum, lang);
+    const recId = settings.selectedReciterId || 7;
+    const reciterName = getLocalizedReciterName(recId, lang);
     audio.setRepeatCount(count);
-    audio.loadAndPlay(chNum, settings.selectedReciterId || 7, surahName, reciterName, verse.verseKey);
+    audio.loadAndPlay(chNum, recId, surahName, reciterName, verse.verseKey);
     setSelectedVerse(null);
-  }, [audio, settings.selectedReciterId]);
+  }, [audio, settings.selectedReciterId, lang]);
 
   const handlePlayRangeRepeatVerse = useCallback((verse: Verse, startAyah: number, endAyah: number, count: number = 3, mode: 'each_verse' | 'whole_range' = 'each_verse') => {
     const chNum = getChapterNumber(verse);
-    const reciter = POPULAR_RECITERS.find((r) => r.id === (settings.selectedReciterId || 7));
-    const reciterName = reciter?.name || 'مشاري راشد العفاسي';
-    audio.startAyahRangeLoop(chNum, startAyah, endAyah, settings.selectedReciterId || 7, reciterName, count, mode);
+    const recId = settings.selectedReciterId || 7;
+    const reciterName = getLocalizedReciterName(recId, lang);
+    audio.startAyahRangeLoop(chNum, startAyah, endAyah, recId, reciterName, count, mode);
     setSelectedVerse(null);
-  }, [audio, settings.selectedReciterId]);
+  }, [audio, settings.selectedReciterId, lang]);
 
   const handleOpenTafsir = useCallback((verse: Verse) => {
     setTafsirVerse(verse);
@@ -1100,21 +1101,23 @@ function MushafReaderInner() {
                         <>
                           <div className="flex items-center justify-between text-xs font-semibold px-2 mb-2" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                             <span className="px-3 py-1 rounded-full bg-[#123B2A]/10 text-[#123B2A]">
-                              سورة {group.chapterNumber}
+                              {formatSurahLabel(group.chapterNumber, lang)}
                             </span>
                             <span className="px-3 py-1 rounded-full bg-[#C8A85B]/25 text-[#123B2A]">
-                              {meta?.revelationPlace === 'makkah' ? 'مكية 🕋' : 'مدنية 🕌'}
+                              {meta?.revelationPlace === 'makkah'
+                                ? (lang === 'en' ? 'Meccan 🕋' : lang === 'tr' ? 'Mekkî 🕋' : lang === 'ur' ? 'مکی 🕋' : 'مكية 🕋')
+                                : (lang === 'en' ? 'Medinan 🕌' : lang === 'tr' ? 'Medenî 🕌' : lang === 'ur' ? 'مدنی 🕌' : 'مدنية 🕌')}
                             </span>
                             <span className="px-3 py-1 rounded-full bg-[#123B2A]/10 text-[#123B2A]">
-                              {meta?.versesCount || group.verses.length} آية
+                              {meta?.versesCount || group.verses.length} {t('ayah')}
                             </span>
                           </div>
 
                           <div className="py-1">
                             <div className="surah-name text-2xl md:text-3xl font-bold" style={{ fontFamily: "'Amiri', serif" }}>
-                              سورة {meta?.name || SURAH_NAMES[group.chapterNumber] || group.chapterNumber}
+                              {formatSurahLabel(group.chapterNumber, lang)} {lang !== 'ar' && meta?.name ? `(${meta.name})` : ''}
                             </div>
-                            {meta?.englishName && (
+                            {meta?.englishName && lang === 'ar' && (
                               <div className="text-xs opacity-60 mt-1" dir="ltr" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                                 {meta.englishName}
                               </div>
@@ -1209,10 +1212,10 @@ function MushafReaderInner() {
                   type="button"
                   onClick={() => setShowCopyModal(true)}
                   className="px-2.5 py-1 rounded-full bg-[#C8A85B]/20 hover:bg-[#C8A85B]/35 text-[#123B2A] border border-[#C8A85B]/50 flex items-center gap-1 font-bold text-[11px] active:scale-95 transition cursor-pointer shadow-2xs"
-                  title="تحديد ونسخ أي آية أو جزء من صفحة التلاوة"
+                  title={t('select_copy_hint', 'تحديد ونسخ أي آية أو جزء من صفحة التلاوة')}
                 >
                   <span>📋</span>
-                  <span>تحديد ونسخ</span>
+                  <span>{t('select_and_copy', 'تحديد ونسخ')}</span>
                 </button>
               </div>
 
@@ -1223,13 +1226,13 @@ function MushafReaderInner() {
                   setPanOffset({ x: 0, y: 0 });
                 }}
                 className={`text-[#C8A85B] font-bold ${pageZoom !== 100 ? 'cursor-pointer hover:underline' : ''}`}
-                title={pageZoom !== 100 ? 'اضغط لإعادة مقياس الصفحة 100%' : undefined}
+                title={pageZoom !== 100 ? t('reset_zoom', 'اضغط لإعادة مقياس الصفحة 100%') : undefined}
               >
-                صفحة {currentPage} من 604 {pageZoom !== 100 ? `(تكبير ${pageZoom}%)` : ''}
+                {t('page', 'صفحة')} {currentPage} {t('from', 'من')} 604 {pageZoom !== 100 ? `(${t('zoom', 'تكبير')} ${pageZoom}%)` : ''}
               </button>
               {juzNumber && (
                 <span className="px-3 py-1 rounded-full bg-[#C8A85B]/20 text-[#123B2A] border border-[#C8A85B]/30 shrink-0">
-                  الجزء {juzNumber}
+                  {t('juz', 'الجزء')} {juzNumber}
                 </span>
               )}
             </div>
@@ -1535,17 +1538,24 @@ function MushafReaderInner() {
           isMultiSurahLoop={audio.isMultiSurahLoop}
           selectedSurahsToLoop={audio.selectedSurahsToLoop}
           currentSurah={audio.currentSurah}
+          currentReciterId={audio.currentReciter || settings.selectedReciterId || 7}
           onToggleMultiSurahLoop={audio.toggleMultiSurahLoop}
           onSetSelectedSurahsToLoop={audio.setSelectedSurahsToLoop}
           onPlaySurah={(surahNum) => {
             const recId = settings.selectedReciterId || 7;
             if (recId === 114 && !isSurahAvailableForReciter(114, surahNum)) {
-              alert(`سورة ${SURAH_NAMES[surahNum] || surahNum} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت (متوفر 31 سورة فقط).`);
+              const localizedRifatMsg = lang === 'en'
+                ? `Surah ${getLocalizedSurahName(surahNum, lang)} is not available in the rare radio recordings of Sheikh Muhammad Rifat (only 31 Surahs are available).`
+                : lang === 'tr'
+                ? `${getLocalizedSurahName(surahNum, lang)} Suresi, Şeyh Muhammed Rıfat'ın nadir radyo kayıtlarında mevcut değildir (yalnızca 31 sure mevcuttur).`
+                : lang === 'ur'
+                ? `سورۃ ${getLocalizedSurahName(surahNum, lang)} شیخ محمد رفعت کی نایاب ریڈیو ریکارڈنگز میں دستیاب نہیں ہے (صرف 31 سورتیں دستیاب ہیں)۔`
+                : `سورة ${getLocalizedSurahName(surahNum, 'ar')} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت (متوفر 31 سورة فقط).`;
+              alert(localizedRifatMsg);
               return;
             }
-            const sName = SURAH_NAMES[surahNum] || `سورة ${surahNum}`;
-            const reciter = POPULAR_RECITERS.find((r) => r.id === recId);
-            const rName = reciter?.name || 'مشاري العفاسي';
+            const sName = getLocalizedSurahName(surahNum, lang);
+            const rName = getLocalizedReciterName(recId, lang);
             audio.loadAndPlay(surahNum, recId, sName, rName);
           }}
         />

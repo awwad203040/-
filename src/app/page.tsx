@@ -45,6 +45,7 @@ import { requestNotificationPermission } from '@/lib/athkar-notifications';
 import { Capacitor } from '@capacitor/core';
 import { useTranslation } from '@/lib/i18n';
 import LanguageModal from '@/components/common/LanguageModal';
+import { getLocalizedSurahName, formatSurahLabel, getLocalizedReciterName } from '@/lib/localized-data';
 
 export default function HomePage() {
   const router = useRouter();
@@ -176,17 +177,25 @@ export default function HomePage() {
     triggerHaptic('repeat');
     stopAccessibilitySpeech();
     const modeDesc = ayahRepeatMode === 'each_verse' ? 'تكرار كل آية على حدة' : 'تكرار كامل المقطع معاً';
+    const sName = getLocalizedSurahName(selectedSurahForAudio, lang);
+    const rName = getLocalizedReciterName(selectedReciterId, lang);
     announceToScreenReader(
-      `بدء ${modeDesc} من سورة ${meta?.name || ''} الآيات ${start} إلى ${end} بعدد ${
-        rangeRepeatCount === 999 ? 'مستمر' : rangeRepeatCount
-      } مرات`
+      lang === 'en'
+        ? `Starting repetition for Surah ${sName} Ayahs ${start} to ${end}`
+        : lang === 'tr'
+        ? `${sName} Suresi ${start}-${end}. ayetler tekrar başlatıldı`
+        : lang === 'ur'
+        ? `سورۃ ${sName} آیات ${start} تا ${end} کا تکرار شروع ہوا`
+        : `بدء ${modeDesc} من سورة ${meta?.name || ''} الآيات ${start} إلى ${end} بعدد ${
+            rangeRepeatCount === 999 ? 'مستمر' : rangeRepeatCount
+          } مرات`
     );
     audio.startAyahRangeLoop(
       selectedSurahForAudio,
       start,
       end,
       selectedReciterId,
-      currentReciter.name,
+      rName,
       rangeRepeatCount,
       ayahRepeatMode
     );
@@ -195,18 +204,20 @@ export default function HomePage() {
     ayahRangeStart,
     ayahRangeEnd,
     selectedReciterId,
-    currentReciter.name,
     rangeRepeatCount,
     ayahRepeatMode,
     audio,
+    lang,
   ]);
 
   // Toggle audio playback
   const handleTogglePlay = useCallback(() => {
-    const sName = getSurahName(selectedSurahForAudio);
+    const sName = getLocalizedSurahName(selectedSurahForAudio, lang);
+    const sLabel = formatSurahLabel(selectedSurahForAudio, lang);
+    const rName = getLocalizedReciterName(selectedReciterId, lang);
     if (audio.isPlaying) {
       triggerHaptic('pause');
-      announceToScreenReader('تم إيقاف التلاوة مؤقتاً');
+      announceToScreenReader(t('paused'));
       audio.pause();
     } else if (
       audio.currentSurah === selectedSurahForAudio &&
@@ -215,72 +226,81 @@ export default function HomePage() {
     ) {
       triggerHaptic('play');
       stopAccessibilitySpeech();
-      announceToScreenReader(`استئناف تلاوة سورة ${sName}`);
+      announceToScreenReader(`${t('resume')} ${sLabel}`);
       audio.play();
     } else {
       triggerHaptic('play');
       stopAccessibilitySpeech();
-      announceToScreenReader(`تشغيل سورة ${sName} بصوت الشيخ ${currentReciter.name}`);
+      announceToScreenReader(`${t('play')} ${sLabel} - ${rName}`);
       audio.setAutoPlayNext(true);
       audio.loadAndPlay(
         selectedSurahForAudio,
         selectedReciterId,
         sName,
-        currentReciter.name
+        rName
       );
     }
-  }, [audio, selectedSurahForAudio, selectedReciterId, currentReciter.name]);
+  }, [audio, selectedSurahForAudio, selectedReciterId, lang, t]);
 
   // Reciter change handler
   const handleReciterChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
     const newId = parseInt(e.target.value, 10);
     setSelectedReciterId(newId);
     saveSettings({ selectedReciterId: newId });
-    const newReciter = POPULAR_RECITERS.find((r) => r.id === newId) || POPULAR_RECITERS[0];
+    const rName = getLocalizedReciterName(newId, lang);
     triggerHaptic('tap');
-    announceToScreenReader(`تم اختيار القارئ الشيخ ${newReciter.name}`);
+    announceToScreenReader(`${t('select_reciter')}: ${rName}`);
     let targetSurah = audio.currentSurah || selectedSurahForAudio;
     if (newId === 114 && !isSurahAvailableForReciter(114, targetSurah)) {
       targetSurah = getNextSurahForReciter(114, targetSurah);
       setSelectedSurahForAudio(targetSurah);
     }
-    const sName = getSurahName(targetSurah);
+    const sName = getLocalizedSurahName(targetSurah, lang);
     audio.setAutoPlayNext(true);
     audio.loadAndPlay(
       targetSurah,
       newId,
       sName,
-      newReciter.name
+      rName
     );
-  }, [audio, selectedSurahForAudio]);
+  }, [audio, selectedSurahForAudio, lang, t]);
 
   // Play specific surah
   const handlePlaySurah = useCallback((surahNumber: number) => {
+    const sName = getLocalizedSurahName(surahNumber, lang);
+    const sLabel = formatSurahLabel(surahNumber, lang);
+    const rName = getLocalizedReciterName(selectedReciterId, lang);
     if (selectedReciterId === 114 && !isSurahAvailableForReciter(114, surahNumber)) {
-      const sName = getSurahName(surahNumber);
-      announceToScreenReader(`سورة ${sName} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت`);
-      alert(`سورة ${sName} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت (متوفر 31 سورة فقط).`);
+      const warnMsg =
+        lang === 'en'
+          ? `Surah ${sName} is not available in Sheikh Muhammad Rifat's rare radio archive (only 31 surahs available).`
+          : lang === 'tr'
+          ? `${sName} Suresi Şeyh Muhammed Rifat radyo arşivinde mevcut değildir (sadece 31 sure mevcuttur).`
+          : lang === 'ur'
+          ? `سورۃ ${sName} شیخ محمد رفعت کے نایاب ریڈیو ریکارڈ میں دستیاب نہیں ہے (صرف 31 سورتیں دستیاب ہیں)۔`
+          : `سورة ${sName} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت (متوفر 31 سورة فقط).`;
+      announceToScreenReader(warnMsg);
+      alert(warnMsg);
       return;
     }
     setSelectedSurahForAudio(surahNumber);
-    const sName = getSurahName(surahNumber);
     if (audio.isPlaying && audio.currentSurah === surahNumber && audio.currentReciter === selectedReciterId) {
       triggerHaptic('pause');
-      announceToScreenReader(`تم إيقاف تلاوة سورة ${sName}`);
+      announceToScreenReader(`${t('listening_stop')}: ${sLabel}`);
       audio.pause();
     } else {
       triggerHaptic('play');
       stopAccessibilitySpeech();
-      announceToScreenReader(`تشغيل سورة ${sName} بصوت الشيخ ${currentReciter.name}`);
+      announceToScreenReader(`${t('play')} ${sLabel} - ${rName}`);
       audio.setAutoPlayNext(true);
       audio.loadAndPlay(
         surahNumber,
         selectedReciterId,
         sName,
-        currentReciter.name
+        rName
       );
     }
-  }, [audio, selectedReciterId, currentReciter.name]);
+  }, [audio, selectedReciterId, lang, t]);
 
   // Handle voice command results from BlindVoiceAssistantModal or Google Assistant
   const handleVoiceCommandResult = useCallback((res: VoiceCommandResult) => {
@@ -613,13 +633,14 @@ export default function HomePage() {
       targetSurah = getNextSurahForReciter(114, targetSurah);
       setSelectedSurahForAudio(targetSurah);
     }
-    const sName = getSurahName(targetSurah);
+    const sName = getLocalizedSurahName(targetSurah, lang);
+    const rName = getLocalizedReciterName(id, lang);
     triggerHaptic('play');
     stopAccessibilitySpeech();
-    announceToScreenReader(`تشغيل سورة ${sName} بصوت الشيخ ${name}`);
+    announceToScreenReader(`${t('play')} ${formatSurahLabel(targetSurah, lang)} - ${rName}`);
     audio.setAutoPlayNext(true);
-    audio.loadAndPlay(targetSurah, id, sName, name);
-  }, [audio, selectedSurahForAudio]);
+    audio.loadAndPlay(targetSurah, id, sName, rName);
+  }, [audio, selectedSurahForAudio, lang, t]);
 
   const currentStoppedPage =
     progress && progress.pageNumber >= 1 && progress.pageNumber <= 604
@@ -840,7 +861,7 @@ export default function HomePage() {
                 </span>
                 {stoppedSurahMeta && (
                   <span className="text-xs text-[#7A5C1E] font-bold truncate">
-                    ({stoppedSurahMeta.name} • {t('juz')} {stoppedSurahMeta.startPage})
+                    ({getLocalizedSurahName(stoppedSurahMeta.number, lang)} • {t('juz')} {stoppedSurahMeta.startPage})
                   </span>
                 )}
               </div>
@@ -869,7 +890,7 @@ export default function HomePage() {
               <div className="flex items-center gap-2 truncate min-w-0">
                 <span className="text-sm text-[#FFD700]">▶</span>
                 <span className="truncate">
-                  {t('continue_reading')} {currentStoppedPage} {stoppedSurahMeta ? `(سورة ${stoppedSurahMeta.name})` : ''}
+                  {t('continue_reading')} {currentStoppedPage} {stoppedSurahMeta ? `(${formatSurahLabel(stoppedSurahMeta.number, lang)})` : ''}
                 </span>
               </div>
               <span className="text-xs font-black text-[#FFD700] shrink-0 mx-2">{t('open_mushaf')}</span>
@@ -964,7 +985,7 @@ export default function HomePage() {
                   className={`text-[11px] font-bold mt-0.5 truncate ${audio.isPlaying ? 'text-[#083526]' : 'text-[#7A5C1E]'}`}
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
-                  {t('reciter_prefix')} {currentReciter.name}
+                  {t('reciter_prefix')} {getLocalizedReciterName(selectedReciterId, lang)}
                 </p>
               </div>
             </div>
@@ -1196,18 +1217,18 @@ export default function HomePage() {
         onReciterChange={(newId) => {
           setSelectedReciterId(newId);
           saveSettings({ selectedReciterId: newId });
-          const newReciter = POPULAR_RECITERS.find((r) => r.id === newId) || POPULAR_RECITERS[0];
+          const rName = getLocalizedReciterName(newId, lang);
           triggerHaptic('play');
           stopAccessibilitySpeech();
           const targetSurah = audio.currentSurah || selectedSurahForAudio;
-          const sName = getSurahName(targetSurah);
-          announceToScreenReader(`تشغيل سورة ${sName} بصوت الشيخ ${newReciter.name}`);
+          const sName = getLocalizedSurahName(targetSurah, lang);
+          announceToScreenReader(`${t('play')} ${formatSurahLabel(targetSurah, lang)} - ${rName}`);
           audio.setAutoPlayNext(true);
           audio.loadAndPlay(
             targetSurah,
             newId,
             sName,
-            newReciter.name
+            rName
           );
         }}
         onOpenReciterModal={() => setShowReciterModal(true)}
@@ -1247,6 +1268,8 @@ export default function HomePage() {
           isLoading={audio.isLoading}
           surahName={audio.surahName}
           reciterName={audio.reciterName}
+          currentSurah={audio.currentSurah || selectedSurahForAudio}
+          currentReciterId={audio.currentReciter || selectedReciterId}
           playbackRate={audio.playbackRate}
           isRepeat={audio.isRepeat}
           repeatCount={audio.repeatCount}
@@ -1300,8 +1323,8 @@ export default function HomePage() {
           currentSurah={audio.currentSurah || selectedSurahForAudio || 1}
           onClose={() => setShowOfflineAudioModal(false)}
           onSelectReciter={(id) => {
-            const found = POPULAR_RECITERS.find((r) => r.id === id);
-            handleSelectReciterFromModal(id, found?.name || `القارئ ${id}`);
+            const locName = getLocalizedReciterName(id, lang);
+            handleSelectReciterFromModal(id, locName);
           }}
         />
       )}
@@ -1363,8 +1386,8 @@ export default function HomePage() {
           audio.loadAndPlay(
             surahNum,
             selectedReciterId,
-            getSurahName(surahNum),
-            currentReciter.name
+            getLocalizedSurahName(surahNum, lang),
+            getLocalizedReciterName(selectedReciterId, lang)
           );
         }}
       />
@@ -1399,7 +1422,7 @@ export default function HomePage() {
         progress={progress}
         isPlayingAudio={audio.isPlaying}
         currentPlayingSurah={audio.currentSurah || selectedSurahForAudio}
-        currentReciterName={currentReciter.name}
+        currentReciterName={getLocalizedReciterName(selectedReciterId, lang)}
         onPlaySurah={handlePlaySurah}
       />
 

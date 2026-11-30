@@ -8,6 +8,7 @@ import {
   parseArabicOrWesternNumber,
 } from '@/lib/quran-meta';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedSurahName, formatSurahLabel } from '@/lib/localized-data';
 
 interface PageNavigatorProps {
   currentPage: number;
@@ -119,10 +120,11 @@ export default function PageNavigator({
       return (
         s.name.includes(query) ||
         s.englishName.toLowerCase().includes(query) ||
+        getLocalizedSurahName(s.number, lang).toLowerCase().includes(query) ||
         (!isNaN(queryNum) && (s.number === queryNum || s.startPage === queryNum))
       );
     });
-  }, [surahSearch]);
+  }, [surahSearch, lang]);
 
   const currentSurahOnPage = getSurahForPage(currentPage);
 
@@ -390,10 +392,10 @@ export default function PageNavigator({
                     >
                       {Array.from({ length: 604 }, (_, i) => i + 1).map((p) => {
                         const surah = getSurahForPage(p);
-                        const sName = surah ? (lang === 'en' ? surah.englishName : surah.name) : '';
+                        const sLabel = surah ? `(${formatSurahLabel(surah.number, lang)})` : '';
                         return (
                           <option key={p} value={p}>
-                            {t('page')} {p} {sName ? `(${t('surah')} ${sName})` : ''}
+                            {t('page')} {p} {sLabel}
                           </option>
                         );
                       })}
@@ -408,7 +410,7 @@ export default function PageNavigator({
                     <div className="flex flex-wrap gap-1.5">
                       {MILESTONE_PAGES.map((m) => {
                         const surah = m.surahNum ? SURAH_METADATA[m.surahNum] : null;
-                        const sName = surah ? (lang === 'en' ? surah.englishName : surah.name) : '';
+                        const sName = surah ? getLocalizedSurahName(surah.number, lang) : '';
                         const label = sName ? `${t('page')} ${m.page} (${sName})` : `${t('page')} ${m.page}`;
                         return (
                           <button
@@ -444,7 +446,6 @@ export default function PageNavigator({
 
                   <div className="divide-y divide-[#123B2A]/8 max-h-72 overflow-y-auto rounded-xl border border-[#123B2A]/10 bg-white">
                     {filteredSurahs.map((meta) => {
-                      const sName = lang === 'en' ? meta.englishName : meta.name;
                       return (
                         <button
                           key={meta.number}
@@ -459,9 +460,9 @@ export default function PageNavigator({
                             <div>
                               <span
                                 className="font-bold text-sm text-[#17231D]"
-                                style={{ fontFamily: "'Amiri', serif" }}
+                                style={{ fontFamily: lang === 'ar' ? "'Amiri', serif" : "'Tajawal', sans-serif" }}
                               >
-                                {t('surah')} {sName}
+                                {formatSurahLabel(meta.number, lang)} {lang !== 'ar' ? `(${meta.name})` : ''}
                               </span>
                               <span className="text-[10px] text-gray-500 mx-2">
                                 {meta.revelationPlace === 'makkah' ? t('meccan') : t('medinan')} • {meta.versesCount} {t('ayah')}

@@ -1,6 +1,8 @@
 'use client';
 
 import type { VoiceThikr } from '@/types/athkar';
+import { useTranslation } from '@/lib/i18n';
+import { getLocalizedThikr } from '@/lib/localized-data';
 
 interface AthkarToastProps {
   thikr: VoiceThikr;
@@ -15,11 +17,48 @@ export default function AthkarToast({
   onReplay,
   isSpeaking = false,
 }: AthkarToastProps) {
+  const { lang, isRtl } = useTranslation();
+
   if (!thikr) return null;
+
+  const loc = getLocalizedThikr(thikr, lang);
+  const voiceBadge =
+    lang === 'en'
+      ? 'Voice Remembrance'
+      : lang === 'ur'
+        ? 'صوتی ذکرِ الٰہی'
+        : lang === 'tr'
+          ? 'Sesli Zikir'
+          : 'ذكر صوتي مبارك';
+  const virtueLabel =
+    lang === 'en'
+      ? 'Virtue: '
+      : lang === 'ur'
+        ? 'فضیلت: '
+        : lang === 'tr'
+          ? 'Fazileti: '
+          : 'فضل الذكر: ';
+  const replayLabel =
+    lang === 'en'
+      ? '🔊 Replay'
+      : lang === 'ur'
+        ? '🔊 دوبارہ سنیں'
+        : lang === 'tr'
+          ? '🔊 Tekrar Dinle'
+          : '🔊 إعادة الاستماع';
+  const closeAria =
+    lang === 'en'
+      ? 'Dismiss reminder'
+      : lang === 'ur'
+        ? 'اطلاع بند کریں'
+        : lang === 'tr'
+          ? 'Bildirimi kapat'
+          : 'إغلاق التنبيه';
+
   return (
     <div
       className="fixed top-5 inset-x-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-lg z-50 transition-all duration-300"
-      dir="rtl"
+      dir={isRtl ? 'rtl' : 'ltr'}
       style={{ animation: 'slideDown 0.35s ease-out' }}
     >
       <div
@@ -44,14 +83,20 @@ export default function AthkarToast({
             </div>
             <div>
               <span className="text-[11px] font-bold text-[#C8A85B] block" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                ذكر صوتي مبارك • {thikr.categoryName}
+                {voiceBadge} • {loc.categoryName}
               </span>
               <h4
-                className="text-lg md:text-xl font-bold leading-relaxed text-white mt-0.5"
+                dir="rtl"
+                className="text-lg md:text-xl font-bold leading-relaxed text-white mt-0.5 text-start"
                 style={{ fontFamily: "'Amiri', serif" }}
               >
                 {thikr.textDisplay}
               </h4>
+              {lang !== 'ar' && loc.meaning && (
+                <p className="text-xs text-white/85 mt-1 leading-snug">
+                  {loc.meaning}
+                </p>
+              )}
             </div>
           </div>
 
@@ -60,7 +105,7 @@ export default function AthkarToast({
             type="button"
             onClick={onDismiss}
             className="p-1.5 rounded-full hover:bg-white/10 text-white/70 hover:text-white transition-colors cursor-pointer"
-            aria-label="إغلاق التنبيه"
+            aria-label={closeAria}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -70,13 +115,13 @@ export default function AthkarToast({
         </div>
 
         {/* Virtue / Reward */}
-        {thikr.virtue && (
+        {(loc.virtue || thikr.virtue) && (
           <p
             className="text-xs text-white/80 mt-2.5 pt-2.5 border-t border-white/10 leading-relaxed"
             style={{ fontFamily: "'Tajawal', sans-serif" }}
           >
-            <span className="text-[#C8A85B] font-bold">فضل الذكر: </span>
-            <span>{thikr.virtue}</span>
+            <span className="text-[#C8A85B] font-bold">{virtueLabel}</span>
+            <span>{loc.virtue || thikr.virtue}</span>
           </p>
         )}
 
@@ -89,7 +134,7 @@ export default function AthkarToast({
               className="text-xs px-3 py-1.5 rounded-xl bg-[#C8A85B] text-[#123B2A] font-bold hover:bg-[#d4b66d] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95"
               style={{ fontFamily: "'Tajawal', sans-serif" }}
             >
-              <span>🔊 إعادة الاستماع</span>
+              <span>{replayLabel}</span>
             </button>
           </div>
         )}

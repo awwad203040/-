@@ -13,6 +13,8 @@ import {
   getAutoCalculationMethod,
   formatTime12Clean,
 } from '@/lib/prayer-times';
+import { getStoredLanguage, type SupportedLanguage } from '@/lib/i18n';
+import { getLocalizedCityName, getLocalizedPrayerName } from '@/lib/localized-data';
 import { triggerHaptic, speakAccessibility, announceToScreenReader } from '@/lib/accessibility';
 import {
   scheduleNativeAdhanAlarms,
@@ -25,7 +27,8 @@ import {
 
 function getSalatukActivePrayer(
   prayers: Array<{ key: string; name: string; time: string; time12Clean: string }>,
-  now: Date
+  now: Date,
+  lang: SupportedLanguage = 'ar'
 ) {
   const currentTotalSec = (now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds();
 
@@ -58,6 +61,11 @@ function getSalatukActivePrayer(
   let timerText: string;
   let subText: string;
 
+  const nextPrefix =
+    lang === 'en' ? 'Next Prayer:' : lang === 'ur' ? 'اگلی نماز:' : lang === 'tr' ? 'Sonraki Vakit:' : 'الصلاة القادمة:';
+  const prevPrefix =
+    lang === 'en' ? 'Previous Prayer:' : lang === 'ur' ? 'پچھلی نماز:' : lang === 'tr' ? 'Önceki Vakit:' : 'الصلاة السابقة:';
+
   // For the first 1 hour after Adhan (elapsedSec < 3600):
   // Show elapsed time since Adhan with '+' in red
   // After 1 hour (elapsedSec >= 3600):
@@ -68,7 +76,7 @@ function getSalatukActivePrayer(
     const m = Math.floor(elapsedSec / 60);
     const s = elapsedSec % 60;
     timerText = `+ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    subText = `الصلاة القادمة: ${next.name} . ${next.time12Clean}`;
+    subText = `${nextPrefix} ${next.name} . ${next.time12Clean}`;
   } else {
     displayPrayerName = next.name;
     displayPrayerTime12 = next.time12Clean;
@@ -81,7 +89,7 @@ function getSalatukActivePrayer(
       const s = remainingSec % 60;
       timerText = `- ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
-    subText = `الصلاة السابقة: ${active.name} . ${active.time12Clean}`;
+    subText = `${prevPrefix} ${active.name} . ${active.time12Clean}`;
   }
 
   return {
@@ -121,6 +129,10 @@ const DEFAULT_PRAYER_RESULT: PrayerTimesResult = {
   gregorianDate: '',
   cityName: 'مكة المكرمة',
   isGps: true,
+  qiblaDirection: 0,
+  distanceToKaabaKm: 0,
+  latitude: 21.4225,
+  longitude: 39.8262,
 };
 
 // Fallback IP Geolocation to ensure 100% automatic city detection even if GPS is off
@@ -170,14 +182,35 @@ function matchLocationToCity(lat: number, lng: number, nativeCityName?: string):
   return `${closest.name} (موقعي)`;
 }
 
+const STATIC_PRERENDER_DATE = new Date('2026-01-01T12:00:00Z');
+
 export function usePrayerTimes() {
   const [settings, setSettings] = useState<UserPrayerSettings>(getPrayerSettings);
-  const [prayerData, setPrayerData] = useState<PrayerTimesResult>(DEFAULT_PRAYER_RESULT);
+  const [lang, setLang] = useState<SupportedLanguage>(getStoredLanguage);
+  const [prayerData, setPrayerData] = useState<PrayerTimesResult>(() =>
+    getFullPrayerTimes(getPrayerSettings(), STATIC_PRERENDER_DATE, getStoredLanguage())
+  );
   const [isGpsLoading, setIsGpsLoading] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [isTestAdhanPlaying, setIsTestAdhanPlaying] = useState(false);
   const lastAdhanTriggerRef = useRef<string>('');
   const lastOngoingUpdateRef = useRef<number>(0);
+
+  // Sync hook language with user's active language setting
+  useEffect(() => {
+    setLang(getStoredLanguage());
+    const handler = (e: Event) => {
+      const custom = e as CustomEvent<{ lang?: SupportedLanguage }>;
+      if (custom.detail?.lang) {
+        setLang(custom.detail.lang);
+      } else {
+        setLang(getStoredLanguage());
+      }
+      lastOngoingUpdateRef.current = 0;
+    };
+    window.addEventListener('noor-language-changed', handler);
+    return () => window.removeEventListener('noor-language-changed', handler);
+  }, []);
 
   // Synchronize scheduled native alarms whenever prayer times or settings change
   useEffect(() => {
@@ -215,7 +248,7 @@ export function usePrayerTimes() {
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      const updatedData = getFullPrayerTimes(settings, now);
+      const updatedData = getFullPrayerTimes(settings, now, lang);
       setPrayerData(updatedData);
 
       // On Native Android: Keep Salatuk-style ongoing prayer notification card updated in notification bar
@@ -225,14 +258,14 @@ export function usePrayerTimes() {
           lastOngoingUpdateRef.current = nowMs;
 
           const prayersForSalatuk = [
-            { key: 'fajr', name: 'الفجر', time: updatedData.fajr, time12Clean: formatTime12Clean(updatedData.fajr) },
-            { key: 'dhuhr', name: 'الظهر', time: updatedData.dhuhr, time12Clean: formatTime12Clean(updatedData.dhuhr) },
-            { key: 'asr', name: 'العصر', time: updatedData.asr, time12Clean: formatTime12Clean(updatedData.asr) },
-            { key: 'maghrib', name: 'المغرب', time: updatedData.maghrib, time12Clean: formatTime12Clean(updatedData.maghrib) },
-            { key: 'isha', name: 'العشاء', time: updatedData.isha, time12Clean: formatTime12Clean(updatedData.isha) },
+            { key: 'fajr', name: getLocalizedPrayerName('fajr', lang), time: updatedData.fajr, time12Clean: formatTime12Clean(updatedData.fajr) },
+            { key: 'dhuhr', name: getLocalizedPrayerName('dhuhr', lang), time: updatedData.dhuhr, time12Clean: formatTime12Clean(updatedData.dhuhr) },
+            { key: 'asr', name: getLocalizedPrayerName('asr', lang), time: updatedData.asr, time12Clean: formatTime12Clean(updatedData.asr) },
+            { key: 'maghrib', name: getLocalizedPrayerName('maghrib', lang), time: updatedData.maghrib, time12Clean: formatTime12Clean(updatedData.maghrib) },
+            { key: 'isha', name: getLocalizedPrayerName('isha', lang), time: updatedData.isha, time12Clean: formatTime12Clean(updatedData.isha) },
           ];
 
-          const salatukInfo = getSalatukActivePrayer(prayersForSalatuk, now);
+          const salatukInfo = getSalatukActivePrayer(prayersForSalatuk, now, lang);
 
           updateNativePrayerNotification({
             prayerName: salatukInfo.prayerName,
@@ -261,11 +294,11 @@ export function usePrayerTimes() {
           time: string;
           time12: string;
         }> = [
-          { key: 'fajr', name: 'الفجر', time: updatedData.fajr, time12: updatedData.fajr12 },
-          { key: 'dhuhr', name: 'الظهر', time: updatedData.dhuhr, time12: updatedData.dhuhr12 },
-          { key: 'asr', name: 'العصر', time: updatedData.asr, time12: updatedData.asr12 },
-          { key: 'maghrib', name: 'المغرب', time: updatedData.maghrib, time12: updatedData.maghrib12 },
-          { key: 'isha', name: 'العشاء', time: updatedData.isha, time12: updatedData.isha12 },
+          { key: 'fajr', name: getLocalizedPrayerName('fajr', lang), time: updatedData.fajr, time12: updatedData.fajr12 },
+          { key: 'dhuhr', name: getLocalizedPrayerName('dhuhr', lang), time: updatedData.dhuhr, time12: updatedData.dhuhr12 },
+          { key: 'asr', name: getLocalizedPrayerName('asr', lang), time: updatedData.asr, time12: updatedData.asr12 },
+          { key: 'maghrib', name: getLocalizedPrayerName('maghrib', lang), time: updatedData.maghrib, time12: updatedData.maghrib12 },
+          { key: 'isha', name: getLocalizedPrayerName('isha', lang), time: updatedData.isha, time12: updatedData.isha12 },
         ];
 
         for (const prayer of prayers) {
@@ -284,7 +317,15 @@ export function usePrayerTimes() {
                 Notification.permission === 'granted'
               ) {
                 const webTitle = `${updatedData.cityName} | ${updatedData.hijriDate}`;
-                const webBody = `${prayer.name} . ${formatTime12Clean(prayer.time)} د + 00:01 • حان موعد الأذان بصوت الشيخ محمد جازي`;
+                const adhanDueText =
+                  lang === 'en'
+                    ? 'Time for Adhan (Recited by Sheikh Mohamed Jazi)'
+                    : lang === 'ur'
+                      ? 'اذان کا وقت ہو گیا ہے (بآوازِ شیخ محمد جازی)'
+                      : lang === 'tr'
+                        ? 'Ezan vakti geldi (Şeyh Muhammed Cazi)'
+                        : 'حان موعد الأذان بصوت الشيخ محمد جازي';
+                const webBody = `${prayer.name} . ${formatTime12Clean(prayer.time)} • ${adhanDueText}`;
 
                 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
                   navigator.serviceWorker.ready
@@ -310,7 +351,15 @@ export function usePrayerTimes() {
                 }
               }
 
-              announceToScreenReader(`حان الآن موعد أذان صلاة ${prayer.name}`);
+              const adhanSrText =
+                lang === 'en'
+                  ? `It is now time for ${prayer.name} Adhan`
+                  : lang === 'ur'
+                    ? `اب ${prayer.name} کی اذان کا وقت ہو گیا ہے`
+                    : lang === 'tr'
+                      ? `${prayer.name} ezan vakti geldi`
+                      : `حان الآن موعد أذان صلاة ${prayer.name}`;
+              announceToScreenReader(adhanSrText);
             }
             break;
           }
@@ -321,15 +370,24 @@ export function usePrayerTimes() {
     update();
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
-  }, [settings]);
+  }, [settings, lang]);
 
   // Unified Intelligent & Automatic Location Resolver
   const requestGpsLocation = useCallback(async (isInteractive = true) => {
+    const activeLang = getStoredLanguage();
     if (isInteractive) {
       setIsGpsLoading(true);
       setGpsError(null);
       triggerHaptic('tap');
-      speakAccessibility('جاري تحديد موقعك الجغرافي لحساب مواقيت الصلاة بدقة');
+      const gpsDetectingMsg =
+        activeLang === 'en'
+          ? 'Detecting your geographic location for accurate prayer times'
+          : activeLang === 'ur'
+            ? 'نماز کے درست اوقات کے لیے آپ کا مقام معلوم کیا جا رہا ہے'
+            : activeLang === 'tr'
+              ? 'Doğru namaz vakitleri için konumunuz belirleniyor'
+              : 'جاري تحديد موقعك الجغرافي لحساب مواقيت الصلاة بدقة';
+      speakAccessibility(gpsDetectingMsg);
     }
 
     const applyLocation = (lat: number, lng: number, rawCityName?: string, isAutoIp = false) => {
@@ -351,8 +409,17 @@ export function usePrayerTimes() {
 
       if (isInteractive) {
         triggerHaptic('success');
-        speakAccessibility(`تم تحديد موقعك: ${resolvedName}`);
-        announceToScreenReader(`تم تحديد موقعك: ${resolvedName}`);
+        const locLocalized = getLocalizedCityName(resolvedName, getStoredLanguage());
+        const locDoneMsg =
+          activeLang === 'en'
+            ? `Location detected: ${locLocalized}`
+            : activeLang === 'ur'
+              ? `آپ کا مقام متعین ہو گیا: ${locLocalized}`
+              : activeLang === 'tr'
+                ? `Konumunuz belirlendi: ${locLocalized}`
+                : `تم تحديد موقعك: ${locLocalized}`;
+        speakAccessibility(locDoneMsg);
+        announceToScreenReader(locDoneMsg);
       }
     };
 
@@ -394,7 +461,16 @@ export function usePrayerTimes() {
     // 4. If all fail (e.g. airplane mode / completely offline)
     setIsGpsLoading(false);
     if (isInteractive) {
-      setGpsError(`تم الاعتماد على توقيت ${settings.customCityName || 'موقعك الحالي'} لعدم توفر شبكة`);
+      const fallbackCity = getLocalizedCityName(settings.customCityName || 'makkah', activeLang);
+      const offlineMsg =
+        activeLang === 'en'
+          ? `Using saved times for ${fallbackCity} (no network)`
+          : activeLang === 'ur'
+            ? `انٹرنیٹ دستیاب نہ ہونے کی وجہ سے ${fallbackCity} کا وقت استعمال کیا جا رہا ہے`
+            : activeLang === 'tr'
+              ? `Ağ bağlantısı olmadığı için ${fallbackCity} vakitleri kullanılıyor`
+              : `تم الاعتماد على توقيت ${fallbackCity} لعدم توفر شبكة`;
+      setGpsError(offlineMsg);
       triggerHaptic('alert');
       setTimeout(() => setGpsError(null), 5000);
     }
@@ -416,8 +492,18 @@ export function usePrayerTimes() {
     setSettings(updated);
     setGpsError(null);
     triggerHaptic('tap');
-    speakAccessibility(`تم اختيار مدينة ${city.name}`);
-    announceToScreenReader(`تم اختيار مدينة ${city.name}`);
+    const activeLang = getStoredLanguage();
+    const localizedName = getLocalizedCityName(city.id, activeLang);
+    const selectedMsg =
+      activeLang === 'en'
+        ? `Selected city: ${localizedName}`
+        : activeLang === 'ur'
+          ? `منتخب کردہ شہر: ${localizedName}`
+          : activeLang === 'tr'
+            ? `Seçilen şehir: ${localizedName}`
+            : `تم اختيار مدينة ${localizedName}`;
+    speakAccessibility(selectedMsg);
+    announceToScreenReader(selectedMsg);
   }, []);
 
   // Update Calculation Method

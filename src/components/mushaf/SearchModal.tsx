@@ -10,6 +10,7 @@ import {
   parseArabicOrWesternNumber,
 } from '@/lib/quran-meta';
 import { useTranslation } from '@/lib/i18n';
+import { formatSurahLabel } from '@/lib/localized-data';
 
 interface SearchResultItem {
   verseKey: string;
@@ -224,7 +225,7 @@ export default function SearchModal({
                   className="px-3.5 py-1.5 rounded-xl bg-[#123B2A] text-[#C8A85B] text-xs font-bold hover:brightness-110 transition active:scale-95 cursor-pointer border border-[#C8A85B]/60 shadow-xs flex items-center gap-1.5"
                 >
                   <span>📖</span>
-                  <span>{t('page')} {parsedQueryNum} {pageSurah ? `(${t('surah')} ${lang === 'en' ? pageSurah.englishName : pageSurah.name})` : ''}</span>
+                  <span>{t('page')} {parsedQueryNum} {pageSurah ? `(${formatSurahLabel(pageSurah.number, lang)})` : ''}</span>
                   <span>{isRtl ? '◀' : '▶'}</span>
                 </button>
               )}
@@ -239,7 +240,7 @@ export default function SearchModal({
                   className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#123B2A] text-xs font-bold transition active:scale-95 cursor-pointer border border-[#123B2A]/20 shadow-xs flex items-center gap-1.5"
                 >
                   <span>📜</span>
-                  <span>{t('surah')} {lang === 'en' ? directSurahMeta.englishName : directSurahMeta.name} ({t('page')} {directSurahMeta.startPage})</span>
+                  <span>{formatSurahLabel(directSurahMeta.number, lang)} ({t('page')} {directSurahMeta.startPage})</span>
                   <span>{isRtl ? '◀' : '▶'}</span>
                 </button>
               )}
@@ -305,7 +306,7 @@ export default function SearchModal({
                     className="text-xs font-bold px-2.5 py-0.5 rounded-full"
                     style={{ backgroundColor: 'rgba(18,59,42,0.1)', color: '#123B2A' }}
                   >
-                    {t('surah')} {surahName} : {t('ayah')} {ayahNum}
+                    {formatSurahLabel(surahNum, lang)} : {t('ayah')} {ayahNum}
                   </span>
                   <span className="text-xs opacity-60 font-medium">
                     {t('open_mushaf')}

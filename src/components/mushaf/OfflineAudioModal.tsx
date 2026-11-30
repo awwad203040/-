@@ -10,6 +10,7 @@ import {
   getDownloadedAudioTotalSize,
 } from '@/lib/offline-audio-manager';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedReciterName, getLocalizedSurahName, formatSurahLabel } from '@/lib/localized-data';
 
 interface OfflineAudioModalProps {
   isOpen: boolean;
@@ -81,7 +82,7 @@ export default function OfflineAudioModal({
   };
 
   const handleDeleteSingle = async (surahNum: number) => {
-    if (confirm(`${t('delete_surah_audio_btn')} (${SURAH_METADATA[surahNum]?.name || surahNum})?`)) {
+    if (confirm(`${t('delete_surah_audio_btn')} (${getLocalizedSurahName(surahNum, lang)})?`)) {
       await deleteOfflineAudio(activeReciterId, surahNum);
       await refreshDownloadedList();
     }
@@ -123,7 +124,12 @@ export default function OfflineAudioModal({
   const filteredSurahs = allSurahs.filter((s) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.trim().toLowerCase();
-    return s.name.includes(q) || s.number.toString().includes(q) || (s.englishName && s.englishName.toLowerCase().includes(q));
+    return (
+      s.name.includes(q) ||
+      s.number.toString().includes(q) ||
+      (s.englishName && s.englishName.toLowerCase().includes(q)) ||
+      getLocalizedSurahName(s.number, lang).toLowerCase().includes(q)
+    );
   });
 
   return (
@@ -183,7 +189,7 @@ export default function OfflineAudioModal({
           >
             {POPULAR_RECITERS.map((r) => (
               <option key={r.id} value={r.id} className="bg-[#123B2A] text-white">
-                {r.name}
+                {getLocalizedReciterName(r.id, lang)}
               </option>
             ))}
           </select>
@@ -211,7 +217,7 @@ export default function OfflineAudioModal({
               }`}
             >
               <span>{downloadedSurahs.includes(currentSurah) ? '✓' : '📥'}</span>
-              <span>{SURAH_METADATA[currentSurah]?.name || currentSurah}</span>
+              <span>{formatSurahLabel(currentSurah, lang)}</span>
             </button>
 
             {/* Full Mushaf or Sheikh Rifat 31 Surahs */}
@@ -312,7 +318,6 @@ export default function OfflineAudioModal({
           {filteredSurahs.map((meta) => {
             const isDownloaded = downloadedSurahs.includes(meta.number);
             const isCurrentlyDownloading = downloadingSurah === meta.number;
-            const sName = lang === 'en' ? meta.englishName : meta.name;
 
             return (
               <div
@@ -324,8 +329,8 @@ export default function OfflineAudioModal({
                     {meta.number}
                   </span>
                   <div className="truncate">
-                    <span className="font-bold text-white block text-sm" style={{ fontFamily: "'Amiri', serif" }}>
-                      {t('surah')} {sName}
+                    <span className="font-bold text-white block text-sm" style={{ fontFamily: lang === 'ar' ? "'Amiri', serif" : "'Tajawal', sans-serif" }}>
+                      {formatSurahLabel(meta.number, lang)} {lang !== 'ar' ? `(${meta.name})` : ''}
                     </span>
                     <span className="text-[10px] text-white/60">
                       {meta.versesCount} {t('ayah')} • {t('page')} {meta.startPage}

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { Verse } from '@/types/quran';
 import { SURAH_METADATA } from '@/lib/quran-meta';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedTafsirOption, formatSurahLabel } from '@/lib/localized-data';
 
 export interface TafsirOption {
   id: number;
@@ -135,7 +136,7 @@ export default function PageVersesTafsirDrawer({
   isPlayingAudio = false,
   playingVerseKey = null,
 }: PageVersesTafsirDrawerProps) {
-  const { t, isRtl } = useTranslation();
+  const { t, isRtl, lang } = useTranslation();
   const [selectedVerseIndex, setSelectedVerseIndex] = useState(0);
   const [activeTafsirId, setActiveTafsirId] = useState(selectedTafsirId || 16);
   const [tafsirText, setTafsirText] = useState<string>('');
@@ -173,9 +174,8 @@ export default function PageVersesTafsirDrawer({
   const surahNameDisplay = useMemo(() => {
     if (!selectedVerse) return '';
     const ch = selectedVerse.chapterId || selectedVerse.chapterNumber || (selectedVerse.verseKey ? parseInt(selectedVerse.verseKey.split(':')[0], 10) : 1);
-    const meta = SURAH_METADATA[ch];
-    return meta ? `سورة ${meta.name}` : `سورة ${ch}`;
-  }, [selectedVerse]);
+    return formatSurahLabel(ch, lang);
+  }, [selectedVerse, lang]);
 
   // Fetch tafsir whenever selectedVerse or activeTafsirId changes
   useEffect(() => {
@@ -252,19 +252,19 @@ export default function PageVersesTafsirDrawer({
     }
   };
 
+  const currentTafsirMeta = useMemo(() => {
+    const raw = TAFSIR_RESOURCES.find((t) => t.id === activeTafsirId) || TAFSIR_RESOURCES[0];
+    return getLocalizedTafsirOption(raw, lang);
+  }, [activeTafsirId, lang]);
+
   const handleCopy = () => {
     if (!selectedVerse) return;
-    const currentTafsir = TAFSIR_RESOURCES.find((t) => t.id === activeTafsirId);
     const plainTafsir = tafsirText.replace(/<[^>]*>?/gm, '').trim();
-    const content = `﴿ ${selectedVerse.textUthmani} ﴾ [${selectedVerse.verseKey}]\n\n【${currentTafsir?.name || 'التفسير'}】:\n${plainTafsir}\n\n— تطبيق نور القرآن`;
+    const content = `﴿ ${selectedVerse.textUthmani} ﴾ [${selectedVerse.verseKey}]\n\n【${currentTafsirMeta.name}】:\n${plainTafsir}\n\n— ${t('app_name')}`;
     navigator.clipboard.writeText(content).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-
-  const currentTafsirMeta = useMemo(() => {
-    return TAFSIR_RESOURCES.find((t) => t.id === activeTafsirId) || TAFSIR_RESOURCES[0];
-  }, [activeTafsirId]);
 
   if (!isOpen) return null;
 
@@ -500,11 +500,14 @@ export default function PageVersesTafsirDrawer({
                     fontFamily: "'Tajawal', sans-serif",
                   }}
                 >
-                  {TAFSIR_RESOURCES.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name} — {t.author}
-                    </option>
-                  ))}
+                  {TAFSIR_RESOURCES.map((t) => {
+                    const loc = getLocalizedTafsirOption(t, lang);
+                    return (
+                      <option key={t.id} value={t.id}>
+                        {loc.name} — {loc.author}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
@@ -512,6 +515,7 @@ export default function PageVersesTafsirDrawer({
               <div className="flex items-center gap-1 overflow-x-auto pb-0.5 no-scrollbar">
                 {TAFSIR_RESOURCES.map((res) => {
                   const isCur = res.id === activeTafsirId;
+                  const loc = getLocalizedTafsirOption(res, lang);
                   return (
                     <button
                       key={res.id}
@@ -524,7 +528,7 @@ export default function PageVersesTafsirDrawer({
                       }`}
                       style={{ fontFamily: "'Tajawal', sans-serif" }}
                     >
-                      {res.name}
+                      {loc.name}
                     </button>
                   );
                 })}

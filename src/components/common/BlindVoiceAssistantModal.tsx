@@ -75,21 +75,42 @@ export default function BlindVoiceAssistantModal({
     }
   };
 
+  const getListeningPrompt = useCallback(() => {
+    if (lang === 'en') return 'Listening now... speak a Surah or Radio name';
+    if (lang === 'tr') return 'Dinliyorum... Bir sure veya radyo adı söyleyin';
+    if (lang === 'ur') return 'میں سن رہا ہوں... سورۃ یا ریڈیو کا نام بولیں';
+    return 'أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة';
+  }, [lang]);
+
+  const getOpeningPrompt = useCallback(() => {
+    if (lang === 'en') return 'Opening voice input...';
+    if (lang === 'tr') return 'Sesli konuşma penceresi açılıyor...';
+    if (lang === 'ur') return 'بولنے کے لیے ونڈو کھل رہی ہے...';
+    return 'جاري فتح نافذة التحدث...';
+  }, [lang]);
+
+  const getRecognizedPrompt = useCallback(() => {
+    if (lang === 'en') return 'Your request was recognized successfully';
+    if (lang === 'tr') return 'İsteğiniz başarıyla tanındı';
+    if (lang === 'ur') return 'آپ کی درخواست کی کامیابی سے شناخت ہو گئی ہے';
+    return 'تم التعرف على طلبك بنجاح';
+  }, [lang]);
+
   const startListeningSession = useCallback((forceDialog = false) => {
     // Stop any ongoing speech synthesis so the mic doesn't capture the app's own voice
     stopAccessibilitySpeech();
 
     setTranscript('');
     setFeedback('');
-    setStatusText(forceDialog ? 'جاري فتح نافذة التحدث...' : 'أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة');
+    setStatusText(forceDialog ? getOpeningPrompt() : getListeningPrompt());
 
     const started = startVoiceListening({
       forceDialog,
       onStart: () => {
         setIsListening(true);
         setPermissionGranted(true);
-        setStatusText('أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة');
-        announceToScreenReader('المساعد الصوتي يستمع إليك الآن. تفضل بنطق اسم السورة أو إذاعة القرآن الكريم', true);
+        setStatusText(getListeningPrompt());
+        announceToScreenReader(getListeningPrompt(), true);
       },
       onInterimResult: (text) => {
         setTranscript(text);
@@ -106,7 +127,7 @@ export default function BlindVoiceAssistantModal({
           return;
         }
 
-        setStatusText('تم التعرف على طلبك بنجاح');
+        setStatusText(getRecognizedPrompt());
         speakAccessibility(result.feedbackMessage, { force: true });
         announceToScreenReader(result.feedbackMessage, true);
 
@@ -120,9 +141,16 @@ export default function BlindVoiceAssistantModal({
       },
       onError: (errMsg) => {
         setIsListening(false);
-        if (errMsg.includes('صلاحية الميكروفون') || errMsg.includes('إذن الميكروفون') || errMsg.includes('permission_denied')) {
+        if (errMsg.includes('صلاحية الميكروفون') || errMsg.includes('إذن الميكروفون') || errMsg.includes('permission_denied') || errMsg.includes('permission')) {
           setPermissionGranted(false);
-          setStatusText('يرجى منح صلاحية الميكروفون للتحدث');
+          const permMsg = lang === 'en'
+            ? 'Please grant microphone permission to speak'
+            : lang === 'tr'
+            ? 'Konuşmak için lütfen mikrofon izni verin'
+            : lang === 'ur'
+            ? 'بات کرنے کے لیے مائیکروفون کی اجازت دیں'
+            : 'يرجى منح صلاحية الميكروفون للتحدث';
+          setStatusText(permMsg);
         } else {
           setStatusText(errMsg);
         }
@@ -136,44 +164,69 @@ export default function BlindVoiceAssistantModal({
 
     if (!started) {
       setIsListening(false);
-      setStatusText('انقر على الميكروفون للتحدث');
+      setStatusText(lang === 'en' ? 'Click microphone to speak' : lang === 'tr' ? 'Konuşmak için mikrofona tıklayın' : lang === 'ur' ? 'بولنے کے لیے مائیکروفون دبائیں' : 'انقر على الميكروفون للتحدث');
     }
-  }, []);
+  }, [lang, getListeningPrompt, getOpeningPrompt, getRecognizedPrompt]);
 
   const handleRequestPermission = useCallback(async () => {
     triggerHaptic('tap');
-    speakAccessibility('جاري طلب صلاحية الميكروفون...');
+    const reqMsg = lang === 'en' ? 'Requesting microphone permission...' : lang === 'tr' ? 'Mikrofon izni isteniyor...' : lang === 'ur' ? 'مائیکروفون کی اجازت طلب کی جا رہی ہے...' : 'جاري طلب صلاحية الميكروفون...';
+    speakAccessibility(reqMsg);
     const granted = await requestNativeAudioPermission();
     if (granted) {
       setPermissionGranted(true);
       triggerHaptic('success');
-      setStatusText('تم تفعيل الميكروفون بنجاح، أستمع إليك الآن...');
-      speakAccessibility('تم تفعيل الميكروفون بنجاح، تفضل بنطق اسم السورة', { force: true });
+      const actMsg = lang === 'en' ? 'Microphone enabled, listening now...' : lang === 'tr' ? 'Mikrofon etkinleştirildi, dinliyorum...' : lang === 'ur' ? 'مائیکروفون فعال ہو گیا، سن رہا ہوں...' : 'تم تفعيل الميكروفون بنجاح، أستمع إليك الآن...';
+      setStatusText(actMsg);
+      speakAccessibility(actMsg, { force: true });
       startListeningSession(true);
     } else {
       setPermissionGranted(false);
-      setStatusText('يرجى تفعيل صلاحية الميكروفون من إعدادات الهاتف');
-      speakAccessibility('يرجى تفعيل صلاحية الميكروفون من إعدادات الهاتف');
+      const denMsg = lang === 'en' ? 'Please enable microphone permission in device settings' : lang === 'tr' ? 'Lütfen cihaz ayarlarından mikrofon iznini etkinleştirin' : lang === 'ur' ? 'براہ کرم ڈیوائس سیٹنگز سے مائیکروفون فعال کریں' : 'يرجى تفعيل صلاحية الميكروفون من إعدادات الهاتف';
+      setStatusText(denMsg);
+      speakAccessibility(denMsg);
       await openNativeAppSettings();
     }
-  }, [startListeningSession]);
+  }, [lang, startListeningSession]);
 
   useEffect(() => {
     let isCancelled = false;
 
     if (isOpen) {
       setSupported(isSpeechRecognitionSupported());
-      announceToScreenReader('تم فتح المساعد الصوتي للمكفوفين', true);
-      speakAccessibility('المساعد الصوتي، تفضل بنطق اسم السورة أو إذاعة القرآن الكريم', { force: true });
-      setStatusText('أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة');
+      const openAnnouncement = lang === 'en'
+        ? 'Voice Assistant for the blind opened'
+        : lang === 'tr'
+        ? 'Görme engelliler için Sesli Asistan açıldı'
+        : lang === 'ur'
+        ? 'نابینا افراد کے لیے صوتی معاون کھول دیا گیا ہے'
+        : 'تم فتح المساعد الصوتي للمكفوفين';
+      const greetingSpeech = lang === 'en'
+        ? 'Voice assistant: please speak a Surah or Quran Radio name'
+        : lang === 'tr'
+        ? 'Sesli asistan: lütfen bir sure veya Kuran radyosu adı söyleyin'
+        : lang === 'ur'
+        ? 'صوتی معاون: برائے مہربانی سورۃ یا قرآن ریڈیو کا نام بولیں'
+        : 'المساعد الصوتي، تفضل بنطق اسم السورة أو إذاعة القرآن الكريم';
+
+      announceToScreenReader(openAnnouncement, true);
+      speakAccessibility(greetingSpeech, { force: true });
+      setStatusText(getListeningPrompt());
 
       // Verify permission in background; only if explicitly false, show permission banner
       checkNativeAudioPermission().then((granted) => {
         if (isCancelled) return;
         setPermissionGranted(granted);
         if (!granted) {
-          setStatusText('يرجى النقر على زر منح الصلاحية لتشغيل الميكروفون');
-          speakAccessibility('يرجى منح صلاحية الميكروفون لتشغيل المساعد الصوتي', { force: true });
+          const permReq = lang === 'en'
+            ? 'Please click grant permission to enable microphone'
+            : lang === 'tr'
+            ? 'Mikrofonu açmak için lütfen izin ver düğmesine tıklayın'
+            : lang === 'ur'
+            ? 'مائیکروفون چلانے کے لیے براہ کرم اجازت دینے والے بٹن پر کلک کریں'
+            : 'يرجى النقر على زر منح الصلاحية لتشغيل الميكروفون';
+          setStatusText(permReq);
+          speakAccessibility(permReq, { force: true });
         }
       });
 
@@ -201,7 +254,7 @@ export default function BlindVoiceAssistantModal({
       }
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     }
-  }, [isOpen, startListeningSession]);
+  }, [isOpen, lang, getListeningPrompt, startListeningSession]);
 
   if (!isOpen) return null;
 
@@ -216,22 +269,22 @@ export default function BlindVoiceAssistantModal({
     startListeningSession(true);
   };
 
-  const sampleCommands = [
-    'سورة الكهف',
-    'إذاعة القرآن الكريم مصر',
-    'إذاعة السعودية',
-    'سورة يس بصوت العفاسي',
-    'إذاعات القرآن الكريم',
-    'أين توقفت',
-  ];
+  const sampleCommands = lang === 'en'
+    ? ['Surah Al-Kahf', 'Egypt Quran Radio', 'Saudi Quran Radio', 'Surah Yasin by Alafasy', 'Quran Radios', 'Where did I stop']
+    : lang === 'tr'
+    ? ['Kehf Suresi', 'Mısır Kuran Radyosu', 'Suudi Kuran Radyosu', 'Alafasy Yasin Suresi', 'Kuran Radyoları', 'Nerede kaldım']
+    : lang === 'ur'
+    ? ['سورۃ الکہف', 'مصر قرآن ریڈیو', 'سعودی قرآن ریڈیو', 'سورۃ یس قاری عفاسی', 'قرآن ریڈیو', 'میں کہاں رکا تھا']
+    : ['سورة الكهف', 'إذاعة القرآن الكريم مصر', 'إذاعة السعودية', 'سورة يس بصوت العفاسي', 'إذاعات القرآن الكريم', 'أين توقفت'];
 
   const handleSampleClick = (cmd: string) => {
     stopVoiceListening();
     triggerHaptic('tap');
-    speakAccessibility(`جاري طلب: ${cmd}`, { force: true });
+    const reqPrompt = lang === 'en' ? `Requesting: ${cmd}` : lang === 'tr' ? `İsteniyor: ${cmd}` : lang === 'ur' ? `درخواست کی جا رہی ہے: ${cmd}` : `جاري طلب: ${cmd}`;
+    speakAccessibility(reqPrompt, { force: true });
     // Parse sample directly
     import('@/lib/voice-command-engine').then(({ parseVoiceCommand }) => {
-      const res = parseVoiceCommand(cmd);
+      const res = parseVoiceCommand(cmd, lang);
       setTranscript(cmd);
       setFeedback(res.feedbackMessage);
       speakAccessibility(res.feedbackMessage, { force: true });
@@ -302,7 +355,7 @@ export default function BlindVoiceAssistantModal({
           >
             <span className="text-4xl mb-1">{isListening ? '🎙️' : '🎤'}</span>
             <span className="text-[11px] font-bold text-white tracking-wide">
-              {isListening ? (lang === 'en' ? 'Listening...' : lang === 'tr' ? 'Dinliyor...' : lang === 'ur' ? 'سن رہا ہوں...' : 'أستمع إليك...') : (lang === 'en' ? 'Speak now' : lang === 'tr' ? 'Şimdi Konuş' : lang === 'ur' ? 'ابھی بولیں' : 'تحدث الآن')}
+              {isListening ? t('voice_listening_now', 'أستمع إليك...') : t('voice_speaking_now', 'تحدث الآن')}
             </span>
           </button>
         </div>
@@ -320,7 +373,13 @@ export default function BlindVoiceAssistantModal({
             </p>
           ) : (
             <p className="text-xs text-white/60">
-              قل مثلاً: &ldquo;سورة الكهف&rdquo; أو &ldquo;إذاعة القرآن الكريم مصر&rdquo; أو &ldquo;إذاعات القرآن&rdquo;
+              {lang === 'en'
+                ? 'Say for example: "Surah Al-Kahf" or "Egypt Quran Radio" or "Quran Radios"'
+                : lang === 'tr'
+                ? 'Şöyle söyleyin: "Kehf Suresi" veya "Mısır Kuran Radyosu" veya "Kuran Radyoları"'
+                : lang === 'ur'
+                ? 'مثال کے طور پر بولیں: "سورۃ الکہف" یا "مصر قرآن ریڈیو" یا "قرآن ریڈیو"'
+                : 'قل مثلاً: «سورة الكهف» أو «إذاعة القرآن الكريم مصر» أو «إذاعات القرآن»'}
             </p>
           )}
 
@@ -336,10 +395,10 @@ export default function BlindVoiceAssistantModal({
           <div className="w-full bg-[#2A1515] border-2 border-red-400/50 rounded-2xl p-4 flex flex-col items-center gap-2.5 text-center shadow-lg animate-in fade-in">
             <span className="text-sm font-bold text-red-200 flex items-center gap-1.5">
               <span>🎙️</span>
-              <span>يلزم تفعيل إذن الميكروفون</span>
+              <span>{t('voice_permission_required', 'يلزم تفعيل إذن الميكروفون')}</span>
             </span>
             <p className="text-[11px] text-white/80 leading-relaxed">
-              لتتمكن من نطق اسم أي سورة أو إذاعة والاستماع إليها فوراً، يرجى السماح بصلاحية الميكروفون.
+              {t('voice_permission_desc', 'لتتمكن من نطق اسم أي سورة أو إذاعة والاستماع إليها فوراً، يرجى السماح بصلاحية الميكروفون.')}
             </p>
             <div className="flex w-full gap-2 pt-1">
               <button
@@ -348,7 +407,7 @@ export default function BlindVoiceAssistantModal({
                 className="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#C8A85B] via-[#dfc278] to-[#C8A85B] text-[#123B2A] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-98 transition cursor-pointer hover:brightness-105"
               >
                 <span>🎙️</span>
-                <span>منح الصلاحية الآن</span>
+                <span>{t('voice_grant_perm_now', 'منح الصلاحية الآن')}</span>
               </button>
               <button
                 type="button"
@@ -358,7 +417,7 @@ export default function BlindVoiceAssistantModal({
                 }}
                 className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold cursor-pointer transition"
               >
-                ⚙️ الإعدادات
+                ⚙️ {t('settings', 'الإعدادات')}
               </button>
             </div>
           </div>
@@ -366,7 +425,9 @@ export default function BlindVoiceAssistantModal({
 
         {/* Quick Sample Voice Pills */}
         <div className="w-full">
-          <p className="text-[11px] text-[#F7EED8]/80 mb-2 font-semibold">أو اختر سورة أو إذاعة بنقرة سريعة:</p>
+          <p className="text-[11px] text-[#F7EED8]/80 mb-2 font-semibold">
+            {t('voice_quick_samples', 'أو اختر سورة أو إذاعة بنقرة سريعة:')}
+          </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {sampleCommands.map((cmd) => (
               <button
@@ -385,19 +446,26 @@ export default function BlindVoiceAssistantModal({
         <div className="w-full bg-[#0A2318] p-2.5 rounded-xl border border-[#C8A85B]/40 flex items-center justify-between gap-2 text-[11px] text-white">
           <div className="flex items-center gap-1.5 truncate">
             <span>🗣️</span>
-            <span className="truncate">بصمة الصوت (Hey Google) لفتح التطبيق:</span>
+            <span className="truncate">{t('voice_match_label', 'بصمة الصوت (Hey Google) لفتح التطبيق:')}</span>
           </div>
           <button
             type="button"
             onClick={async () => {
               stopVoiceListening();
               triggerHaptic('tap');
-              speakAccessibility('جاري فتح إعدادات بصمة الصوت في هاتفك...');
+              const voiceMatchMsg = lang === 'en'
+                ? 'Opening Voice Match settings on your phone...'
+                : lang === 'tr'
+                ? 'Telefonunuzda Ses Eşleme ayarları açılıyor...'
+                : lang === 'ur'
+                ? 'آپ کے فون میں وائس میچ کی ترتیبات کھولی جا رہی ہیں...'
+                : 'جاري فتح إعدادات بصمة الصوت في هاتفك...';
+              speakAccessibility(voiceMatchMsg);
               await openNativeVoiceMatchSettings();
             }}
             className="px-2.5 py-1 rounded-lg bg-[#C8A85B] text-[#123B2A] font-extrabold text-[11px] cursor-pointer hover:bg-[#dfc278] transition shadow-xs whitespace-nowrap shrink-0"
           >
-            تفعيل بنقرة واحدة
+            {t('voice_match_action', 'تفعيل بنقرة واحدة')}
           </button>
         </div>
 
@@ -405,7 +473,7 @@ export default function BlindVoiceAssistantModal({
         <div className="w-full bg-[#0A2318] p-2.5 rounded-xl border border-white/10 flex items-center justify-between text-[11px] text-white">
           <div className="flex items-center gap-1.5 truncate">
             <span>⚡</span>
-            <span className="truncate">فتح المساعد الصوتي دائماً عند تشغيل التطبيق:</span>
+            <span className="truncate">{t('voice_auto_launch_label', 'فتح المساعد الصوتي دائماً عند تشغيل التطبيق:')}</span>
           </div>
           <button
             type="button"
@@ -414,17 +482,27 @@ export default function BlindVoiceAssistantModal({
               setAutoLaunch(next);
               setAutoVoiceAssistantOnLaunch(next);
               triggerHaptic('tap');
-              speakAccessibility(
-                next
-                  ? 'تم تفعيل فتح المساعد الصوتي تلقائياً عند تشغيل التطبيق'
-                  : 'تم إيقاف الفتح التلقائي',
-                { force: true }
-              );
+              const autoLaunchMsg = next
+                ? (lang === 'en'
+                    ? 'Voice assistant on launch enabled'
+                    : lang === 'tr'
+                    ? 'Açılışta sesli asistan etkinleştirildi'
+                    : lang === 'ur'
+                    ? 'ایپ کھلنے پر صوتی معاون کا آغاز فعال ہو گیا ہے'
+                    : 'تم تفعيل فتح المساعد الصوتي تلقائياً عند تشغيل التطبيق')
+                : (lang === 'en'
+                    ? 'Auto launch disabled'
+                    : lang === 'tr'
+                    ? 'Otomatik başlatma devre dışı'
+                    : lang === 'ur'
+                    ? 'خودکار آغاز غیر فعال ہو گیا ہے'
+                    : 'تم إيقاف الفتح التلقائي');
+              speakAccessibility(autoLaunchMsg, { force: true });
             }}
             className={`w-11 h-6 flex items-center rounded-full p-0.5 transition cursor-pointer shrink-0 ${
               autoLaunch ? 'bg-[#C8A85B] justify-end' : 'bg-white/20 justify-start'
             }`}
-            aria-label="الفتح التلقائي للمساعد الصوتي"
+            aria-label={t('voice_auto_launch_label', 'الفتح التلقائي للمساعد الصوتي')}
           >
             <div className="w-5 h-5 rounded-full bg-white shadow-md transform transition" />
           </button>
@@ -432,7 +510,7 @@ export default function BlindVoiceAssistantModal({
 
         {/* Guidance Footer */}
         <div className="w-full bg-[#0D281C]/90 p-2.5 rounded-xl border border-white/10 text-[11px] text-white/80 flex items-center justify-between">
-          <span>💡 يمكنك نطق: &ldquo;افتح إذاعة القرآن الكريم مصر&rdquo; أو &ldquo;سورة الكهف بصوت العفاسي&rdquo;</span>
+          <span>{t('voice_guidance_footer', '💡 يمكنك نطق: «افتح إذاعة القرآن الكريم مصر» أو «سورة الكهف بصوت العفاسي»')}</span>
           <button
             type="button"
             onClick={() => {
@@ -443,7 +521,7 @@ export default function BlindVoiceAssistantModal({
             }}
             className="text-xs text-[#C8A85B] font-bold underline cursor-pointer"
           >
-            إغلاق
+            {t('close', 'إغلاق')}
           </button>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import type { Verse } from '@/types/quran';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedTafsirOption } from '@/lib/localized-data';
 
 interface TafsirModalProps {
   verse: Verse;
@@ -32,7 +33,7 @@ export default function TafsirModal({
   onPlayVerse,
   isPlayingAudio = false,
 }: TafsirModalProps) {
-  const { t, isRtl } = useTranslation();
+  const { t, isRtl, lang } = useTranslation();
   const [tafsir, setTafsir] = useState<TafsirData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -162,11 +163,14 @@ export default function TafsirModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            {AVAILABLE_TAFSIRS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name} — {item.author}
-              </option>
-            ))}
+            {AVAILABLE_TAFSIRS.map((item) => {
+              const localized = getLocalizedTafsirOption(item, lang);
+              return (
+                <option key={item.id} value={item.id}>
+                  {localized.name} — {localized.author}
+                </option>
+              );
+            })}
           </select>
         </div>
 

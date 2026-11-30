@@ -52,14 +52,17 @@ public class PrayerFlipToMuteHelper implements SensorEventListener {
             accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
             proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY);
 
+            Handler mainHandler = new Handler(Looper.getMainLooper());
+
             if (accelerometer != null) {
-                sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_NORMAL);
+                // Use SENSOR_DELAY_UI (~50ms) with explicit main Looper for instant, reliable flip detection
+                sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI, mainHandler);
                 isListening = true;
-                Log.i(TAG, "FlipToMute accelerometer registered successfully.");
+                Log.i(TAG, "FlipToMute accelerometer registered successfully with UI delay.");
             }
 
             if (proximitySensor != null) {
-                sensorManager.registerListener(this, proximitySensor, SensorManager.SENSOR_DELAY_NORMAL);
+                sensorManager.registerListener(this, proximitySensor, SensorManager.SENSOR_DELAY_UI, mainHandler);
             }
         } catch (Exception e) {
             Log.w(TAG, "Could not register sensors for FlipToMute: " + e.getMessage());
@@ -88,7 +91,8 @@ public class PrayerFlipToMuteHelper implements SensorEventListener {
         if (event.sensor.getType() == Sensor.TYPE_PROXIMITY) {
             float distance = event.values[0];
             float maxRange = event.sensor.getMaximumRange();
-            isProximityNear = (distance < 3.0f || distance < maxRange);
+            // Sensor is near if distance is less than 3cm or strictly less than maxRange when maxRange is small
+            isProximityNear = (distance < 3.0f) || (maxRange > 0 && maxRange <= 5.0f && distance < maxRange / 2.0f);
             return;
         }
 
@@ -99,23 +103,26 @@ public class PrayerFlipToMuteHelper implements SensorEventListener {
 
             // In Android: Z points straight out from the screen.
             // Face UP: z ≈ +9.8 m/s²
-            // Face DOWN (screen facing floor or surface): z ≈ -9.8 m/s²
-            boolean isCurrentlyFaceDown = (z < -7.0f && Math.abs(x) < 6.5f && Math.abs(y) < 6.5f);
+            // Face DOWN: z ≈ -9.8 m/s²
+            // Phone is face down when Z is negative, dominant over X & Y, and z < -5.5 m/s² (or z < -4.5 with proximity covered)
+            boolean isFaceDownDominant = (z < -5.5f && Math.abs(z) > Math.abs(x) && Math.abs(z) > Math.abs(y));
+            boolean isProximityFaceDown = (z < -4.5f && isProximityNear);
+            boolean isCurrentlyFaceDown = isFaceDownDominant || isProximityFaceDown;
 
             // Allow flip trigger if:
-            // 1. Phone was observed face up or upright (z > -4.0) after start, OR
-            // 2. At least 1.2 seconds have passed since Adhan audio started
+            // 1. Phone was observed face up or tilted/moved (z > -2.5 or horizontal movement), OR
+            // 2. At least 800ms have elapsed since Adhan started
             long timeElapsed = System.currentTimeMillis() - startTime;
-            if (z > -4.0f || timeElapsed > 1200L) {
+            if (z > -2.5f || Math.abs(x) > 4.0f || Math.abs(y) > 4.0f || timeElapsed > 800L) {
                 wasFaceUpOrMoved = true;
             }
 
             if (wasFaceUpOrMoved && isCurrentlyFaceDown) {
                 faceDownConsecutiveCount++;
-                // If confirmed face down for 2 samples, or face down + proximity near
+                // Trigger when confirmed face down for 2 rapid samples (~100ms) or 1 sample with proximity near
                 if (faceDownConsecutiveCount >= 2 || (isProximityNear && faceDownConsecutiveCount >= 1)) {
                     isTriggered = true;
-                    Log.i(TAG, "Device flipped face down detected! Triggering Adhan stop.");
+                    Log.i(TAG, "Device flipped face down detected! Triggering Adhan stop immediately.");
                     triggerMute();
                 }
             } else if (!isCurrentlyFaceDown) {
@@ -125,6 +132,18 @@ public class PrayerFlipToMuteHelper implements SensorEventListener {
     }
 
     private void triggerMute() {
+        // Execute mute action IMMEDIATELY without delay
+        Runnable action = onFlipAction;
+        stop(); // Unregister sensors immediately to prevent further callbacks
+
+        if (action != null) {
+            try {
+                action.run();
+            } catch (Exception e) {
+                Log.e(TAG, "Error running onFlipAction: " + e.getMessage());
+            }
+        }
+
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
                 // Short gentle haptic feedback
@@ -151,13 +170,6 @@ public class PrayerFlipToMuteHelper implements SensorEventListener {
                 }
                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
             } catch (Exception ignored) {}
-
-            Runnable action = onFlipAction;
-            stop(); // Unregister sensors immediately
-
-            if (action != null) {
-                action.run();
-            }
         });
     }
 

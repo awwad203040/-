@@ -145,14 +145,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
                 activeCpuLock.acquire(300000L); // 300s safety timeout (adhan is 246s)
             } catch (Exception ignored) {}
 
-            try {
-                if (activeScreenLock != null && activeScreenLock.isHeld()) activeScreenLock.release();
-                activeScreenLock = pm.newWakeLock(
-                        PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE,
-                        "NoorAlQuran:AdhanDirectFallbackScreenLock"
-                );
-                activeScreenLock.acquire(10000L); // Light up screen for 10s
-            } catch (Exception ignored) {}
+            // Screen bright wake lock removed per user request to prevent screen flash during Adhan
         }
 
         final PendingResult pendingResult = goAsync();

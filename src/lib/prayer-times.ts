@@ -1,5 +1,7 @@
 // Prayer Times Calculation Engine for Noor-AlQuran
 // محرك حساب مواقيت الصلاة الفلكي المدمج - يعمل بدقة تامة وبدون إنترنت
+import type { SupportedLanguage } from '@/lib/i18n';
+import { getLocalizedCityName, getLocalizedPrayerName } from '@/lib/localized-data';
 
 export interface CityPreset {
   id: string;
@@ -162,6 +164,10 @@ export interface PrayerTimesResult {
   gregorianDate: string;
   cityName: string;
   isGps: boolean;
+  qiblaDirection: number;
+  distanceToKaabaKm: number;
+  latitude: number;
+  longitude: number;
 }
 
 export interface UserPrayerSettings {
@@ -262,6 +268,63 @@ function fixHour(h: number) {
   return a < 0 ? a + 24.0 : a;
 }
 
+// ============================================================================
+// High-Precision Qibla Compass & Kaaba Spherical Trigonometry
+// ============================================================================
+export const KAABA_LATITUDE = 21.422487;
+export const KAABA_LONGITUDE = 39.826206;
+
+/**
+ * Calculates high-precision Qibla direction (true bearing in degrees clockwise from True North: 0° - 360°)
+ * using exact spherical trigonometry.
+ */
+export function calculateQiblaDirection(lat: number, lng: number): number {
+  const phiK = degToRad(KAABA_LATITUDE);
+  const lambdaK = degToRad(KAABA_LONGITUDE);
+  const phi = degToRad(lat);
+  const lambda = degToRad(lng);
+
+  const deltaLambda = lambdaK - lambda;
+  const y = Math.sin(deltaLambda) * Math.cos(phiK);
+  const x = Math.cos(phi) * Math.sin(phiK) - Math.sin(phi) * Math.cos(phiK) * Math.cos(deltaLambda);
+
+  let qibla = radToDeg(Math.atan2(y, x));
+  qibla = (qibla + 360) % 360;
+  return Math.round(qibla * 10) / 10;
+}
+
+/**
+ * Calculates great-circle distance to the Kaaba in kilometers using the Haversine formula
+ */
+export function calculateDistanceToKaaba(lat: number, lng: number): number {
+  const R = 6371; // Earth mean radius in km
+  const dLat = degToRad(KAABA_LATITUDE - lat);
+  const dLng = degToRad(KAABA_LONGITUDE - lng);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(degToRad(lat)) * Math.cos(degToRad(KAABA_LATITUDE)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c);
+}
+
+/**
+ * Returns localized compass cardinal direction (e.g. N, NE, E, SE, S, SW, W, NW)
+ */
+export function getCompassCardinalName(bearing: number, lang: SupportedLanguage = 'ar'): string {
+  const normalized = (bearing % 360 + 360) % 360;
+  const index = Math.round(normalized / 45) % 8;
+
+  const names: Record<SupportedLanguage, string[]> = {
+    ar: ['شمال', 'شمال شرق', 'شرق', 'جنوب شرق', 'جنوب', 'جنوب غرب', 'غرب', 'شمال غرب'],
+    en: ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'],
+    tr: ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'],
+    ur: ['شمال', 'شمال مشرق', 'مشرق', 'جنوب مشرق', 'جنوب', 'جنوب مغرب', 'مغرب', 'شمال مغرب'],
+  };
+
+  const list = names[lang] || names.ar;
+  return list[index];
+}
+
 // Convert Julian Day from Date
 function getJulianDay(year: number, month: number, day: number): number {
   if (month <= 2) {
@@ -310,11 +373,19 @@ function formatTime24(h: number): string {
   return `${String(adjHours).padStart(2, '0')}:${String(adjMinutes).padStart(2, '0')}`;
 }
 
-export function formatTime12(time24: string): string {
+export function formatTime12(time24: string, lang: SupportedLanguage = 'ar'): string {
   const [hStr, mStr] = time24.split(':');
-  let h = parseInt(hStr, 10);
-  const suffix = h >= 12 ? 'م' : 'ص';
-  h = h % 12;
+  const h24 = parseInt(hStr, 10);
+  if (lang === 'tr') {
+    return `${String(h24).padStart(2, '0')}:${mStr}`;
+  }
+  const suffix =
+    lang === 'en'
+      ? (h24 >= 12 ? 'PM' : 'AM')
+      : lang === 'ur'
+        ? (h24 >= 12 ? 'شام' : 'صبح')
+        : (h24 >= 12 ? 'م' : 'ص');
+  let h = h24 % 12;
   if (h === 0) h = 12;
   return `${h}:${mStr} ${suffix}`;
 }
@@ -331,34 +402,43 @@ export function formatTime12Clean(time24: string): string {
   return `${String(h).padStart(2, '0')}:${mStr}`;
 }
 
-export function getHijriDate(date?: Date): string {
+const LOCALE_MAP: Record<SupportedLanguage, { islamic: string; islamicFallback: string; gregorian: string }> = {
+  ar: { islamic: 'ar-SA-u-ca-islamic-umalqura', islamicFallback: 'ar-SA-u-ca-islamic', gregorian: 'ar-SA' },
+  en: { islamic: 'en-US-u-ca-islamic-umalqura', islamicFallback: 'en-US-u-ca-islamic', gregorian: 'en-US' },
+  ur: { islamic: 'ur-PK-u-ca-islamic-umalqura', islamicFallback: 'ur-PK-u-ca-islamic', gregorian: 'ur-PK' },
+  tr: { islamic: 'tr-TR-u-ca-islamic-umalqura', islamicFallback: 'tr-TR-u-ca-islamic', gregorian: 'tr-TR' },
+};
+
+export function getHijriDate(date?: Date, lang: SupportedLanguage = 'ar'): string {
+  const loc = LOCALE_MAP[lang] || LOCALE_MAP.ar;
   try {
     const d = date || new Date();
-    const str = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+    const str = new Intl.DateTimeFormat(loc.islamic, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     }).format(d);
-    return str.replace(/\s*هـ?\s*$/, '').trim();
+    return str.replace(/\s*(هـ?|AH|H)\s*$/i, '').trim();
   } catch {
     try {
       const d = date || new Date();
-      const str = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+      const str = new Intl.DateTimeFormat(loc.islamicFallback, {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
       }).format(d);
-      return str.replace(/\s*هـ?\s*$/, '').trim();
+      return str.replace(/\s*(هـ?|AH|H)\s*$/i, '').trim();
     } catch {
       return '';
     }
   }
 }
 
-export function getGregorianDate(date?: Date): string {
+export function getGregorianDate(date?: Date, lang: SupportedLanguage = 'ar'): string {
+  const loc = LOCALE_MAP[lang] || LOCALE_MAP.ar;
   try {
     const d = date || new Date();
-    return new Intl.DateTimeFormat('ar-SA', {
+    return new Intl.DateTimeFormat(loc.gregorian, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -366,7 +446,7 @@ export function getGregorianDate(date?: Date): string {
     }).format(d);
   } catch {
     const d = date || new Date();
-    return d.toLocaleDateString('ar-SA');
+    return d.toLocaleDateString(loc.gregorian);
   }
 }
 
@@ -417,7 +497,7 @@ export function calculatePrayerTimes(
   // Isha
   let ishaTime: number;
   if (methodConfig.ishaInterval) {
-    const isRamadan = getHijriDate(targetDate).includes('رمضان');
+    const isRamadan = getHijriDate(targetDate, 'ar').includes('رمضان');
     const intervalMinutes = (method === 'umm_al_qura' && isRamadan) ? 120 : methodConfig.ishaInterval;
     ishaTime = maghribTime + intervalMinutes / 60.0;
   } else if (methodConfig.ishaAngle) {
@@ -444,7 +524,8 @@ function arccotD(x: number) {
 // Compute Complete Detailed State with Next Prayer & Countdown
 export function getFullPrayerTimes(
   settings: UserPrayerSettings,
-  now?: Date
+  now?: Date,
+  lang: SupportedLanguage = 'ar'
 ): PrayerTimesResult {
   const currentDate = now || new Date();
   const times = calculatePrayerTimes(settings.customLat, settings.customLng, currentDate, settings.method);
@@ -454,12 +535,12 @@ export function getFullPrayerTimes(
     name: string;
     time24: string;
   }> = [
-    { key: 'fajr', name: 'الفجر', time24: times.fajr },
-    { key: 'sunrise', name: 'الشروق', time24: times.sunrise },
-    { key: 'dhuhr', name: 'الظهر', time24: times.dhuhr },
-    { key: 'asr', name: 'العصر', time24: times.asr },
-    { key: 'maghrib', name: 'المغرب', time24: times.maghrib },
-    { key: 'isha', name: 'العشاء', time24: times.isha },
+    { key: 'fajr', name: getLocalizedPrayerName('fajr', lang), time24: times.fajr },
+    { key: 'sunrise', name: getLocalizedPrayerName('sunrise', lang), time24: times.sunrise },
+    { key: 'dhuhr', name: getLocalizedPrayerName('dhuhr', lang), time24: times.dhuhr },
+    { key: 'asr', name: getLocalizedPrayerName('asr', lang), time24: times.asr },
+    { key: 'maghrib', name: getLocalizedPrayerName('maghrib', lang), time24: times.maghrib },
+    { key: 'isha', name: getLocalizedPrayerName('isha', lang), time24: times.isha },
   ];
 
   const nowMinutes = currentDate.getHours() * 60 + currentDate.getMinutes();
@@ -489,32 +570,49 @@ export function getFullPrayerTimes(
   const remMinutes = Math.floor((remainingSec % 3600) / 60);
   const remSec = remainingSec % 60;
 
+  const dueNowLabel =
+    lang === 'en' ? 'Due Now' : lang === 'ur' ? 'ابھی وقت ہے' : lang === 'tr' ? 'Vakit Girdi' : 'حان الآن';
+
   const formattedRem =
     remainingSec <= 0
-      ? 'حان الآن'
-      : `${remHours} س : ${remMinutes} د : ${remSec} ث`;
+      ? dueNowLabel
+      : lang === 'en'
+        ? `${remHours}h : ${remMinutes}m : ${remSec}s`
+        : lang === 'ur'
+          ? `${remHours} گھ : ${remMinutes} م : ${remSec} س`
+          : lang === 'tr'
+            ? `${remHours} sa : ${remMinutes} dk : ${remSec} sn`
+            : `${remHours} س : ${remMinutes} د : ${remSec} ث`;
+
+  const resolvedCity = !settings.useGps && settings.cityId
+    ? getLocalizedCityName(settings.cityId, lang)
+    : getLocalizedCityName(settings.customCityName || settings.cityId || 'makkah', lang);
 
   return {
     ...times,
-    fajr12: formatTime12(times.fajr),
-    sunrise12: formatTime12(times.sunrise),
-    dhuhr12: formatTime12(times.dhuhr),
-    asr12: formatTime12(times.asr),
-    maghrib12: formatTime12(times.maghrib),
-    isha12: formatTime12(times.isha),
+    fajr12: formatTime12(times.fajr, lang),
+    sunrise12: formatTime12(times.sunrise, lang),
+    dhuhr12: formatTime12(times.dhuhr, lang),
+    asr12: formatTime12(times.asr, lang),
+    maghrib12: formatTime12(times.maghrib, lang),
+    isha12: formatTime12(times.isha, lang),
     nextPrayer: {
       key: nextP.key,
       name: nextP.name,
-      time12: formatTime12(nextP.time24),
+      time12: formatTime12(nextP.time24, lang),
       remainingHours: remHours,
       remainingMinutes: remMinutes,
       remainingSeconds: remSec,
       remainingTotalSeconds: remainingSec,
       remainingFormatted: formattedRem,
     },
-    hijriDate: getHijriDate(currentDate),
-    gregorianDate: getGregorianDate(currentDate),
-    cityName: settings.customCityName || 'مكة المكرمة',
+    hijriDate: getHijriDate(currentDate, lang),
+    gregorianDate: getGregorianDate(currentDate, lang),
+    cityName: resolvedCity,
     isGps: settings.useGps,
+    qiblaDirection: calculateQiblaDirection(settings.customLat, settings.customLng),
+    distanceToKaabaKm: calculateDistanceToKaaba(settings.customLat, settings.customLng),
+    latitude: settings.customLat,
+    longitude: settings.customLng,
   };
 }

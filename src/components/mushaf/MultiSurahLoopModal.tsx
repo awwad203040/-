@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { SURAH_METADATA } from '@/lib/quran-meta';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedSurahName, formatSurahLabel } from '@/lib/localized-data';
 
 interface MultiSurahLoopModalProps {
   isOpen: boolean;
@@ -37,9 +38,10 @@ export default function MultiSurahLoopModal({
       (s) =>
         s.name.includes(q) ||
         s.number.toString().includes(q) ||
-        (s.englishName && s.englishName.toLowerCase().includes(q))
+        (s.englishName && s.englishName.toLowerCase().includes(q)) ||
+        getLocalizedSurahName(s.number, lang).toLowerCase().includes(q)
     );
-  }, [allSurahs, searchQuery]);
+  }, [allSurahs, searchQuery, lang]);
 
   if (!isOpen) return null;
 
@@ -209,7 +211,6 @@ export default function MultiSurahLoopModal({
         <div className="flex-1 overflow-y-auto p-4 space-y-1.5">
           {filteredSurahs.map((surah) => {
             const isSelected = selectedList.includes(surah.number);
-            const sName = lang === 'en' ? surah.englishName : surah.name;
             return (
               <button
                 key={surah.number}
@@ -232,8 +233,8 @@ export default function MultiSurahLoopModal({
                     ✓
                   </span>
                   <div>
-                    <span className="font-bold text-sm text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                      {surah.number}. {t('surah')} {sName}
+                    <span className="font-bold text-sm text-[#123B2A]" style={{ fontFamily: lang === 'ar' ? "'Amiri', serif" : "'Tajawal', sans-serif" }}>
+                      {surah.number}. {formatSurahLabel(surah.number, lang)} {lang !== 'ar' ? `(${surah.name})` : ''}
                     </span>
                     <span className="text-[11px] text-[#17231D]/60 mx-2">
                       ({surah.versesCount} {t('ayah')} • {surah.revelationPlace === 'makkah' ? t('meccan') : t('medinan')})

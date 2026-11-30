@@ -5,6 +5,7 @@ import type { Verse } from '@/types/quran';
 import { useRecitationListener } from '@/hooks/useRecitationListener';
 import { getSurahName, POPULAR_RECITERS } from '@/lib/quran-meta';
 import { useTranslation } from '@/lib/i18n';
+import { formatSurahLabel, getLocalizedReciterName } from '@/lib/localized-data';
 
 interface RecitationCorrectionModalProps {
   verse: Verse;
@@ -53,8 +54,9 @@ export default function RecitationCorrectionModal({
   });
 
   const surahNum = verse.chapterId || verse.chapterNumber || verse.chapter_id || parseInt((verse.verseKey || verse.verse_key || '1:1').split(':')[0], 10);
-  const surahName = getSurahName(surahNum);
+  const surahName = formatSurahLabel(surahNum, lang);
   const reciter = POPULAR_RECITERS.find((r) => r.id === selectedReciterId) || POPULAR_RECITERS[0];
+  const reciterName = getLocalizedReciterName(selectedReciterId, lang);
   const verseKey = verse.verseKey || verse.verse_key || `${surahNum}:${verse.verseNumber || verse.verse_number || 1}`;
 
   useEffect(() => {
@@ -315,7 +317,7 @@ export default function RecitationCorrectionModal({
                   {t('listen_quran')}
                 </p>
                 <p className="text-[11px] opacity-70">
-                  {t('reciter_prefix')} {reciter.name}
+                  {t('reciter_prefix')} {reciterName}
                 </p>
               </div>
             </div>

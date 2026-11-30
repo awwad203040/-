@@ -14,6 +14,7 @@ import KhatmahTracker from '@/components/mushaf/KhatmahTracker';
 import RecitationPracticeHub from '@/components/home/RecitationPracticeHub';
 import { triggerHaptic, stopAccessibilitySpeech, announceToScreenReader } from '@/lib/accessibility';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedSurahName, formatSurahLabel } from '@/lib/localized-data';
 
 interface ReadQuranModalProps {
   isOpen: boolean;
@@ -69,9 +70,11 @@ export default function ReadQuranModal({
   const filteredSurahs = Object.values(SURAH_METADATA).filter((s) => {
     if (!searchQuery.trim()) return true;
     const query = searchQuery.trim().toLowerCase();
+    const locName = getLocalizedSurahName(s.number, lang).toLowerCase();
     return (
       s.name.includes(query) ||
       s.englishName.toLowerCase().includes(query) ||
+      locName.includes(query) ||
       s.number.toString() === query
     );
   });
@@ -269,7 +272,7 @@ export default function ReadQuranModal({
                         const s = getSurahForPage(p);
                         return (
                           <option key={p} value={p}>
-                            {t('page', 'ص')} {p} {s ? `(${s.name})` : ''}
+                            {t('page', 'ص')} {p} {s ? `(${getLocalizedSurahName(s.number, lang)})` : ''}
                           </option>
                         );
                       })}
@@ -351,7 +354,7 @@ export default function ReadQuranModal({
                       }}
                       role="button"
                       tabIndex={0}
-                      aria-label={`${t('surah', 'سورة')} ${meta.name}، ${meta.revelationPlace === 'makkah' ? t('meccan', 'مكية') : t('medinan', 'مدنية')}، ${meta.versesCount} ${t('ayah', 'آية')}، ${t('page', 'صفحة')} ${meta.startPage}`}
+                      aria-label={`${formatSurahLabel(meta.number, lang)}، ${meta.revelationPlace === 'makkah' ? t('meccan', 'مكية') : t('medinan', 'مدنية')}، ${meta.versesCount} ${t('ayah', 'آية')}، ${t('page', 'صفحة')} ${meta.startPage}`}
                       className={`w-full flex items-center justify-between px-5 py-3.5 hover:bg-[#123B2A]/5 transition-colors cursor-pointer group ${isRtl ? 'text-right' : 'text-left'}`}
                     >
                       <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -365,9 +368,9 @@ export default function ReadQuranModal({
                           <div className="flex items-center gap-2">
                             <p
                               className="font-bold text-lg text-[#17231D]"
-                              style={{ fontFamily: "'Amiri', serif" }}
+                              style={{ fontFamily: lang === 'ar' ? "'Amiri', serif" : "'Tajawal', sans-serif" }}
                             >
-                              {t('surah', 'سورة')} {meta.name}
+                              {formatSurahLabel(meta.number, lang)}
                             </p>
                             <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#123B2A]/8 text-[#123B2A] font-medium">
                               {meta.revelationPlace === 'makkah' ? t('meccan', 'مكية') : t('medinan', 'مدنية')}
@@ -389,8 +392,8 @@ export default function ReadQuranModal({
                               ? 'bg-[#123B2A] text-[#C8A85B] border-[#123B2A] ring-2 ring-[#C8A85B]'
                               : 'bg-white hover:bg-[#C8A85B]/20 text-[#123B2A] border-[#123B2A]/10'
                           }`}
-                          title={isThisSurahPlaying ? t('listening_stop', 'إيقاف') : `${t('listen', 'استمع')} ${meta.name}`}
-                          aria-label={`${t('listen', 'استمع')} ${meta.name}`}
+                          title={isThisSurahPlaying ? t('listening_stop', 'إيقاف') : `${t('listen', 'استمع')} ${getLocalizedSurahName(meta.number, lang)}`}
+                          aria-label={`${t('listen', 'استمع')} ${getLocalizedSurahName(meta.number, lang)}`}
                           style={{ fontFamily: "'Tajawal', sans-serif" }}
                         >
                           {isThisSurahPlaying ? (
@@ -408,7 +411,7 @@ export default function ReadQuranModal({
 
                         <div className="text-left hidden md:block" dir="ltr">
                           <span className="text-xs opacity-40 font-medium" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                            {meta.englishName}
+                            {lang === 'ar' ? meta.englishName : meta.name}
                           </span>
                         </div>
                       </div>
@@ -448,7 +451,10 @@ export default function ReadQuranModal({
                       «{juz.name}»
                     </p>
                     <p className="text-xs opacity-60 mt-0.5" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                      {t('surah', 'سورة')} {juz.startSurah} • {t('page', 'صفحة')} {juz.startPage}
+                      {(() => {
+                        const sMeta = getSurahForPage(juz.startPage);
+                        return sMeta ? formatSurahLabel(sMeta.number, lang) : `${t('surah', 'سورة')} ${juz.startSurah}`;
+                      })()} • {t('page', 'صفحة')} {juz.startPage}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -520,9 +526,9 @@ export default function ReadQuranModal({
                         <div className="flex items-center justify-between mb-1">
                           <span
                             className="text-base font-bold text-[#123B2A]"
-                            style={{ fontFamily: "'Amiri', serif" }}
+                            style={{ fontFamily: lang === 'ar' ? "'Amiri', serif" : "'Tajawal', sans-serif" }}
                           >
-                            {t('surah', 'سورة')} {surahMeta?.name || bm.surahNumber} — {t('ayah', 'الآية')} {bm.ayahNumber}
+                            {formatSurahLabel(bm.surahNumber, lang)} — {t('ayah', 'الآية')} {bm.ayahNumber}
                           </span>
                           <span
                             className="text-xs px-2.5 py-1 rounded-full font-bold bg-[#C8A85B]/20 text-[#123B2A]"

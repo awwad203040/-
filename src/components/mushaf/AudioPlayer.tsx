@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import MultiSurahLoopModal from './MultiSurahLoopModal';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedReciterName, formatSurahLabel } from '@/lib/localized-data';
 
 interface AudioPlayerProps {
   isPlaying: boolean;
@@ -11,6 +12,7 @@ interface AudioPlayerProps {
   isLoading: boolean;
   surahName: string;
   reciterName: string;
+  currentReciterId?: number;
   playbackRate: number;
   isRepeat: boolean;
   repeatCount?: number;
@@ -65,6 +67,7 @@ export default function AudioPlayer({
   isLoading,
   surahName,
   reciterName,
+  currentReciterId,
   playbackRate,
   isRepeat,
   repeatCount = 1,
@@ -96,9 +99,17 @@ export default function AudioPlayer({
   onOpenReciterSelect,
   onOpenOfflineAudio,
 }: AudioPlayerProps) {
-  const { t, isRtl } = useTranslation();
+  const { t, isRtl, lang } = useTranslation();
   const [showRepeatMenu, setShowRepeatMenu] = useState(false);
   const [showMultiSurahModal, setShowMultiSurahModal] = useState(false);
+
+  const displaySurah = (currentSurah && currentSurah > 0)
+    ? formatSurahLabel(currentSurah, lang)
+    : (surahName ? `${t('surah')} ${surahName}` : '');
+
+  const displayReciter = currentReciterId
+    ? getLocalizedReciterName(currentReciterId, lang)
+    : reciterName;
 
   const speeds = [0.75, 1, 1.25, 1.5];
   const nextSpeed = speeds[(speeds.indexOf(playbackRate) + 1) % speeds.length] || 1;
@@ -127,7 +138,7 @@ export default function AudioPlayer({
             </div>
             <div className={isRtl ? 'text-right' : 'text-left'}>
               <div className="font-bold text-xs md:text-sm text-[#C8A85B] leading-tight flex items-center gap-1.5 flex-wrap">
-                <span>{t('surah')} {surahName}</span>
+                <span>{displaySurah}</span>
 
                 {/* Multi-Surah Loop Active Badge */}
                 {isMultiSurahLoop && selectedSurahsToLoop.length > 0 && (
@@ -190,12 +201,12 @@ export default function AudioPlayer({
                   title={t('change_reciter')}
                 >
                   <span className="underline decoration-dotted decoration-white/30 group-hover:decoration-[#C8A85B]">
-                    {reciterName}
+                    {displayReciter}
                   </span>
                   <span className="text-[9px] opacity-60 group-hover:opacity-100">▼</span>
                 </button>
               ) : (
-                <div className="text-[11px] text-white/70">{reciterName}</div>
+                <div className="text-[11px] text-white/70">{displayReciter}</div>
               )}
             </div>
           </div>

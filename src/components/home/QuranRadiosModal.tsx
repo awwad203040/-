@@ -5,6 +5,7 @@ import { QURAN_RADIO_STATIONS, type QuranRadioStation } from '@/lib/quran-radios
 import { useQuranRadio } from '@/hooks/useQuranRadio';
 import { triggerHaptic } from '@/lib/accessibility';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedRadioStation } from '@/lib/localized-data';
 
 interface QuranRadiosModalProps {
   isOpen: boolean;
@@ -32,14 +33,18 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
     return QURAN_RADIO_STATIONS.filter((s) => {
       const matchCat = activeCategory === 'all' || s.category === activeCategory;
       const q = searchQuery.trim().toLowerCase();
+      if (!q) return matchCat;
+      const loc = getLocalizedRadioStation(s, lang);
       const matchSearch =
-        !q ||
         s.name.toLowerCase().includes(q) ||
         s.country.toLowerCase().includes(q) ||
-        s.description.toLowerCase().includes(q);
+        s.description.toLowerCase().includes(q) ||
+        loc.name.toLowerCase().includes(q) ||
+        loc.country.toLowerCase().includes(q) ||
+        loc.description.toLowerCase().includes(q);
       return matchCat && matchSearch;
     });
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, searchQuery, lang]);
 
   if (!isOpen) return null;
 
@@ -160,7 +165,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
               }}
               className="px-2 py-1 bg-amber-600 text-white rounded-lg font-bold text-[11px]"
             >
-              إعادة المحاولة
+              {t('retry', 'إعادة المحاولة')}
             </button>
           </div>
         )}
@@ -170,14 +175,15 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
           {filteredStations.length === 0 ? (
             <div className="py-12 text-center text-gray-500 space-y-2">
               <span className="text-3xl">📻</span>
-              <p className="text-sm font-bold">لم نجد إذاعات مطابقة لبحثك</p>
-              <p className="text-xs text-gray-400">جرب البحث باسم دولة أو قارئ آخر</p>
+              <p className="text-sm font-bold">{t('no_radios_found', 'لم نجد إذاعات مطابقة لبحثك')}</p>
+              <p className="text-xs text-gray-400">{t('try_different_radio_search', 'جرب البحث باسم دولة أو قارئ آخر')}</p>
             </div>
           ) : (
             filteredStations.map((station) => {
               const isCurrent = currentStation?.id === station.id;
               const isCurrentlyPlaying = isCurrent && isPlaying;
               const isCurrentlyLoading = isCurrent && isLoading;
+              const loc = getLocalizedRadioStation(station, lang);
 
               return (
                 <div
@@ -212,13 +218,13 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
                           }`}
                           style={{ fontFamily: "'Tajawal', sans-serif" }}
                         >
-                          {station.name}
+                          {loc.name}
                         </h3>
 
                         {isCurrentlyPlaying && (
                           <span className="flex items-center gap-1 bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 text-[10px] px-2 py-0.5 rounded-full font-bold animate-pulse">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                            <span>يعمل الآن</span>
+                            <span>{t('playing_now', 'يعمل الآن')}</span>
                           </span>
                         )}
                       </div>
@@ -229,7 +235,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
                         }`}
                         style={{ fontFamily: "'Tajawal', sans-serif" }}
                       >
-                        {station.description}
+                        {loc.description}
                       </p>
                     </div>
                   </div>
@@ -249,8 +255,8 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
                         ? 'bg-[#C8A85B] text-[#123B2A] border-[#C8A85B]'
                         : 'bg-[#123B2A] text-[#C8A85B] border-[#C8A85B]/30 hover:bg-[#1b4b38]'
                     }`}
-                    title={isCurrentlyPlaying ? 'إيقاف مؤقت' : 'استماع الآن'}
-                    aria-label={isCurrentlyPlaying ? 'إيقاف مؤقت' : 'استماع الآن'}
+                    title={isCurrentlyPlaying ? t('pause', 'إيقاف مؤقت') : t('listen_now', 'استماع الآن')}
+                    aria-label={isCurrentlyPlaying ? t('pause', 'إيقاف مؤقت') : t('listen_now', 'استماع الآن')}
                   >
                     {isCurrentlyLoading ? (
                       <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
@@ -272,45 +278,47 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
         </div>
 
         {/* Active Radio Sticky Bar at Bottom when a station is selected */}
-        {currentStation && (
-          <div
-            className="p-3 sm:p-4 text-white border-t-2 border-[#C8A85B] flex flex-wrap items-center justify-between gap-3 shadow-lg"
-            style={{ backgroundColor: '#102F22' }}
-          >
-            {/* Station info */}
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <span className="text-2xl shrink-0">{currentStation.flag}</span>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-[#C8A85B] font-bold">{t('live_broadcast', 'بث مباشر:')}</span>
-                  <p className="text-sm font-bold truncate text-[#F7EED8]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                    {currentStation.name}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-white/70">
-                  <span>{currentStation.country}</span>
-                  <span>•</span>
-                  <span>{lang === 'en' ? 'Media stream connected' : lang === 'tr' ? 'Medya akışı bağlı' : lang === 'ur' ? 'میڈیا اسٹریم فعال' : 'متصل بصوت الوسائط (STREAM_MUSIC)'}</span>
+        {currentStation && (() => {
+          const curLoc = getLocalizedRadioStation(currentStation, lang);
+          return (
+            <div
+              className="p-3 sm:p-4 text-white border-t-2 border-[#C8A85B] flex flex-wrap items-center justify-between gap-3 shadow-lg"
+              style={{ backgroundColor: '#102F22' }}
+            >
+              {/* Station info */}
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <span className="text-2xl shrink-0">{currentStation.flag}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-[#C8A85B] font-bold">{t('live_broadcast', 'بث مباشر:')}</span>
+                    <p className="text-sm font-bold truncate text-[#F7EED8]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
+                      {curLoc.name}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 text-[11px] text-white/70">
+                    <span>{curLoc.country}</span>
+                    <span>•</span>
+                    <span>{lang === 'en' ? 'Media stream connected' : lang === 'tr' ? 'Medya akışı bağlı' : lang === 'ur' ? 'میڈیا اسٹریم فعال' : 'متصل بصوت الوسائط (STREAM_MUSIC)'}</span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Play/Pause & Volume & Stop Controls */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              {/* Volume Slider */}
-              <div className="hidden sm:flex items-center gap-1.5 text-xs bg-black/30 px-2.5 py-1.5 rounded-xl border border-white/10">
-                <span>🔊</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={volume}
-                  onChange={(e) => setVolume(parseFloat(e.target.value))}
-                  className="w-16 accent-[#C8A85B] cursor-pointer"
-                  title="مستوى الصوت"
-                />
-              </div>
+              {/* Play/Pause & Volume & Stop Controls */}
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                {/* Volume Slider */}
+                <div className="hidden sm:flex items-center gap-1.5 text-xs bg-black/30 px-2.5 py-1.5 rounded-xl border border-white/10">
+                  <span>🔊</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={volume}
+                    onChange={(e) => setVolume(parseFloat(e.target.value))}
+                    className="w-16 accent-[#C8A85B] cursor-pointer"
+                    title={t('volume', 'مستوى الصوت')}
+                  />
+                </div>
 
               {/* Main Play / Pause Button */}
               <button
@@ -353,7 +361,8 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
               </button>
             </div>
           </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );

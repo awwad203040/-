@@ -15,6 +15,21 @@ import {
 import { getOfflineAudioBlob, isAudioDownloaded } from '@/lib/offline-audio-manager';
 import { triggerHaptic, stopAccessibilitySpeech, announceToScreenReader, speakAccessibility, getAccessibilitySettings } from '@/lib/accessibility';
 import { updateNativeMediaNotification, dismissNativeMediaNotification } from '@/lib/adhan-native-bridge';
+import type { SupportedLanguage } from '@/lib/i18n';
+import {
+  getLocalizedSurahName,
+  getLocalizedReciterName,
+  formatSurahLabel,
+} from '@/lib/localized-data';
+
+function getActiveLang(): SupportedLanguage {
+  if (typeof window === 'undefined') return 'ar';
+  try {
+    const l = localStorage.getItem('noor_language');
+    if (l === 'en' || l === 'ur' || l === 'tr') return l;
+  } catch {}
+  return 'ar';
+}
 
 export interface AudioPlayerState {
   isPlaying: boolean;
@@ -320,10 +335,19 @@ export function useAudioPlayer() {
               currentTime: 0,
             }));
             triggerHaptic('next');
-            announceToScreenReader(`الانتقال للآية ${nextAyah} (تكرار 1 من ${repeatCount})`);
+            const lang = getActiveLang();
+            const iterMsg = lang === 'en'
+              ? `Moving to Ayah ${nextAyah} (Repeat 1 of ${repeatCount})`
+              : lang === 'tr'
+              ? `${nextAyah}. ayete geçiliyor (${repeatCount} tekrardan 1.'si)`
+              : lang === 'ur'
+              ? `آیت ${nextAyah} پر منتقلی (${repeatCount} میں سے پہلا تکرار)`
+              : `الانتقال للآية ${nextAyah} (تكرار 1 من ${repeatCount})`;
+            announceToScreenReader(iterMsg);
             const verseKey = `${currentSurah}:${nextAyah}`;
-            const surahName = getSurahName(currentSurah);
-            loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, reciterName, verseKey, true);
+            const surahName = getLocalizedSurahName(currentSurah, lang);
+            const rName = getLocalizedReciterName(currentReciter, lang);
+            loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, rName, verseKey, true);
             return;
           }
 
@@ -336,7 +360,15 @@ export function useAudioPlayer() {
           audio.pause();
           audio.currentTime = 0;
           triggerHaptic('success');
-          announceToScreenReader('اكتمل تكرار الآيات بنجاح');
+          const lang = getActiveLang();
+          const completeMsg = lang === 'en'
+            ? 'Ayah repetition completed successfully'
+            : lang === 'tr'
+            ? 'Ayet tekrarları başarıyla tamamlandı'
+            : lang === 'ur'
+            ? 'آیات کا تکرار کامیابی سے مکمل ہوا'
+            : 'اكتمل تكرار الآيات بنجاح';
+          announceToScreenReader(completeMsg);
           setState((prev) => ({
             ...prev,
             isPlaying: false,
@@ -358,10 +390,12 @@ export function useAudioPlayer() {
           loopRef.current.currentAyahNumber = nextAyah;
           setState((prev) => ({ ...prev, currentAyahNumber: nextAyah }));
           triggerHaptic('tap');
-          announceToScreenReader(`الآية ${nextAyah}`);
+          const lang = getActiveLang();
+          announceToScreenReader(lang === 'en' ? `Ayah ${nextAyah}` : lang === 'tr' ? `${nextAyah}. Ayet` : lang === 'ur' ? `آیت ${nextAyah}` : `الآية ${nextAyah}`);
           const verseKey = `${currentSurah}:${nextAyah}`;
-          const surahName = getSurahName(currentSurah);
-          loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, reciterName, verseKey, true);
+          const surahName = getLocalizedSurahName(currentSurah, lang);
+          const rName = getLocalizedReciterName(currentReciter, lang);
+          loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, rName, verseKey, true);
           return;
         }
 
@@ -369,10 +403,12 @@ export function useAudioPlayer() {
           loopRef.current.currentAyahNumber = ayahRangeStart;
           setState((prev) => ({ ...prev, currentAyahNumber: ayahRangeStart }));
           triggerHaptic('repeat');
-          announceToScreenReader('إعادة تكرار كامل المقطع');
+          const lang = getActiveLang();
+          announceToScreenReader(lang === 'en' ? 'Repeating whole range' : lang === 'tr' ? 'Tüm aralık tekrarlanıyor' : lang === 'ur' ? 'مکمل حصے کا اعادہ' : 'إعادة تكرار كامل المقطع');
           const verseKey = `${currentSurah}:${ayahRangeStart}`;
-          const surahName = getSurahName(currentSurah);
-          loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, reciterName, verseKey, true);
+          const surahName = getLocalizedSurahName(currentSurah, lang);
+          const rName = getLocalizedReciterName(currentReciter, lang);
+          loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, rName, verseKey, true);
           return;
         }
 
@@ -386,10 +422,19 @@ export function useAudioPlayer() {
             currentAyahNumber: ayahRangeStart,
           }));
           triggerHaptic('repeat');
-          announceToScreenReader(`تكرار كامل المقطع: متبقي ${nextRemaining} مرات`);
+          const lang = getActiveLang();
+          const repeatLeftMsg = lang === 'en'
+            ? `Range repetition: ${nextRemaining} left`
+            : lang === 'tr'
+            ? `Aralık tekrarı: ${nextRemaining} kaldı`
+            : lang === 'ur'
+            ? `مکمل حصے کا تکرار: ${nextRemaining} بار باقی`
+            : `تكرار كامل المقطع: متبقي ${nextRemaining} مرات`;
+          announceToScreenReader(repeatLeftMsg);
           const verseKey = `${currentSurah}:${ayahRangeStart}`;
-          const surahName = getSurahName(currentSurah);
-          loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, reciterName, verseKey, true);
+          const surahName = getLocalizedSurahName(currentSurah, lang);
+          const rName = getLocalizedReciterName(currentReciter, lang);
+          loadAndPlayRef.current?.(currentSurah, currentReciter, surahName, rName, verseKey, true);
           return;
         }
 
@@ -442,13 +487,15 @@ export function useAudioPlayer() {
       // 2) Multi-Surah Group Repetition (تكرار عدة سور محددة بالتتابع)
       // =========================================================================
       if (!wasSingleRepeatActive && isMultiSurahLoop && selectedSurahsToLoop.length > 0) {
+        const lang = getActiveLang();
         const curIdx = selectedSurahsToLoop.indexOf(currentSurah);
         const nextIdx = curIdx === -1 ? 0 : (curIdx + 1) % selectedSurahsToLoop.length;
         const nextSurah = selectedSurahsToLoop[nextIdx];
-        const nextSurahName = getSurahName(nextSurah);
+        const nextSurahName = getLocalizedSurahName(nextSurah, lang);
+        const rName = getLocalizedReciterName(currentReciter, lang);
 
         if (loadAndPlayRef.current) {
-          loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, reciterName);
+          loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, rName);
         }
         return;
       }
@@ -457,8 +504,10 @@ export function useAudioPlayer() {
       // 3) Standard Sequential Auto-play Next Surah (التتابع التلقائي للسورة التالية)
       // =========================================================================
       if (!wasSingleRepeatActive && autoPlayNext && currentSurah > 0) {
+        const lang = getActiveLang();
         const nextSurah = getNextSurahForReciter(currentReciter, currentSurah);
-        const nextSurahName = getSurahName(nextSurah);
+        const nextSurahName = getLocalizedSurahName(nextSurah, lang);
+        const rName = getLocalizedReciterName(currentReciter, lang);
         setState((prev) => ({
           ...prev,
           repeatCount: 1,
@@ -466,15 +515,22 @@ export function useAudioPlayer() {
           isRepeat: false,
         }));
         triggerHaptic('next');
-        announceToScreenReader(`انتقال تلقائي إلى سورة ${nextSurahName}`);
+        const transitionMsg = lang === 'en'
+          ? `Auto transition to Surah ${nextSurahName}`
+          : lang === 'tr'
+          ? `${nextSurahName} Suresine otomatik geçiş`
+          : lang === 'ur'
+          ? `سورۃ ${nextSurahName} پر خودکار منتقلی`
+          : `انتقال تلقائي إلى سورة ${nextSurahName}`;
+        announceToScreenReader(transitionMsg);
         try {
           const accSettings = getAccessibilitySettings();
           if (accSettings.blindMode || accSettings.voiceGuidance) {
-            speakAccessibility(`سورة ${nextSurahName}`);
+            speakAccessibility(formatSurahLabel(nextSurah, lang));
           }
         } catch {}
         if (loadAndPlayRef.current) {
-          loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, reciterName);
+          loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, rName);
         }
         return;
       } else {
@@ -751,46 +807,50 @@ export function useAudioPlayer() {
   loadAndPlayRef.current = loadAndPlay;
 
   const playNextSurah = useCallback(() => {
-    const { currentSurah, isMultiSurahLoop, selectedSurahsToLoop, currentReciter, reciterName } = loopRef.current;
+    const { currentSurah, isMultiSurahLoop, selectedSurahsToLoop, currentReciter } = loopRef.current;
+    const lang = getActiveLang();
+    const rName = getLocalizedReciterName(currentReciter, lang);
 
     // If multi-surah loop is active, jump to next selected surah
     if (isMultiSurahLoop && selectedSurahsToLoop.length > 0) {
       const curIdx = selectedSurahsToLoop.indexOf(currentSurah);
       const nextIdx = curIdx === -1 ? 0 : (curIdx + 1) % selectedSurahsToLoop.length;
       const nextSurah = selectedSurahsToLoop[nextIdx];
-      const nextSurahName = getSurahName(nextSurah);
+      const nextSurahName = getLocalizedSurahName(nextSurah, lang);
       if (loadAndPlayRef.current) {
-        loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, reciterName);
+        loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, rName);
       }
       return;
     }
 
     const nextSurah = getNextSurahForReciter(currentReciter, currentSurah);
-    const nextSurahName = getSurahName(nextSurah);
+    const nextSurahName = getLocalizedSurahName(nextSurah, lang);
     if (loadAndPlayRef.current) {
-      loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, reciterName);
+      loadAndPlayRef.current(nextSurah, currentReciter, nextSurahName, rName);
     }
   }, []);
 
   const playPreviousSurah = useCallback(() => {
-    const { currentSurah, isMultiSurahLoop, selectedSurahsToLoop, currentReciter, reciterName } = loopRef.current;
+    const { currentSurah, isMultiSurahLoop, selectedSurahsToLoop, currentReciter } = loopRef.current;
+    const lang = getActiveLang();
+    const rName = getLocalizedReciterName(currentReciter, lang);
 
     // If multi-surah loop is active, jump to previous selected surah
     if (isMultiSurahLoop && selectedSurahsToLoop.length > 0) {
       const curIdx = selectedSurahsToLoop.indexOf(currentSurah);
       const prevIdx = curIdx === -1 ? selectedSurahsToLoop.length - 1 : (curIdx - 1 + selectedSurahsToLoop.length) % selectedSurahsToLoop.length;
       const prevSurah = selectedSurahsToLoop[prevIdx];
-      const prevSurahName = getSurahName(prevSurah);
+      const prevSurahName = getLocalizedSurahName(prevSurah, lang);
       if (loadAndPlayRef.current) {
-        loadAndPlayRef.current(prevSurah, currentReciter, prevSurahName, reciterName);
+        loadAndPlayRef.current(prevSurah, currentReciter, prevSurahName, rName);
       }
       return;
     }
 
     const prevSurah = getPreviousSurahForReciter(currentReciter, currentSurah);
-    const prevSurahName = getSurahName(prevSurah);
+    const prevSurahName = getLocalizedSurahName(prevSurah, lang);
     if (loadAndPlayRef.current) {
-      loadAndPlayRef.current(prevSurah, currentReciter, prevSurahName, reciterName);
+      loadAndPlayRef.current(prevSurah, currentReciter, prevSurahName, rName);
     }
   }, []);
 
@@ -817,10 +877,11 @@ export function useAudioPlayer() {
     stopAccessibilitySpeech();
     if (!audioRef.current) return;
     const audio = audioRef.current;
+    const lang = getActiveLang();
     if (!audio.src || audio.error) {
       const sNum = state.currentSurah || 1;
       const recId = state.currentReciter || 7;
-      loadAndPlay(sNum, recId, getSurahName(sNum), state.reciterName || 'محمد صديق المنشاوي');
+      loadAndPlay(sNum, recId, getLocalizedSurahName(sNum, lang), getLocalizedReciterName(recId, lang));
       return;
     }
     const p = audio.play();
@@ -831,7 +892,7 @@ export function useAudioPlayer() {
         console.warn('Audio play error, retrying via loadAndPlay:', err);
         const sNum = state.currentSurah || 1;
         const recId = state.currentReciter || 7;
-        loadAndPlay(sNum, recId, getSurahName(sNum), state.reciterName || 'محمد صديق المنشاوي');
+        loadAndPlay(sNum, recId, getLocalizedSurahName(sNum, lang), getLocalizedReciterName(recId, lang));
       });
     }
   }, [state.currentSurah, state.currentReciter, state.reciterName, loadAndPlay]);
@@ -966,9 +1027,11 @@ export function useAudioPlayer() {
       }));
 
       const verseKey = `${surahNumber}:${validStart}`;
-      const sName = getSurahName(surahNumber);
+      const lang = getActiveLang();
+      const sName = getLocalizedSurahName(surahNumber, lang);
+      const rName = getLocalizedReciterName(reciterId, lang);
       if (loadAndPlayRef.current) {
-        loadAndPlayRef.current(surahNumber, reciterId, sName, reciterName, verseKey, true);
+        loadAndPlayRef.current(surahNumber, reciterId, sName, rName, verseKey, true);
       }
     },
     []
@@ -1040,8 +1103,11 @@ export function useAudioPlayer() {
     if (typeof window === 'undefined') return;
 
     if (state.currentSurah > 0 && state.surahName) {
-      const title = `سورة ${state.surahName}`;
-      const artist = state.reciterName || 'نور القرآن';
+      const lang = getActiveLang();
+      const title = formatSurahLabel(state.currentSurah, lang);
+      const artist = state.currentReciter
+        ? getLocalizedReciterName(state.currentReciter, lang)
+        : (state.reciterName || 'نور القرآن');
 
       // 1. Web Standard MediaSession API
       if ('mediaSession' in navigator) {

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { POPULAR_RECITERS, type ReciterInfo } from '@/lib/quran-meta';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedReciterName } from '@/lib/localized-data';
 
 interface ReciterModalProps {
   isOpen: boolean;
@@ -21,7 +22,7 @@ export default function ReciterModal({
   nightMode = false,
   onOpenOfflineAudio,
 }: ReciterModalProps) {
-  const { t, isRtl } = useTranslation();
+  const { t, isRtl, lang } = useTranslation();
   const [reciters, setReciters] = useState<ReciterInfo[]>(POPULAR_RECITERS);
   const [search, setSearch] = useState('');
 
@@ -65,7 +66,8 @@ export default function ReciterModal({
     if (!query) return true;
     const nameStr = (r.name || '').toLowerCase();
     const engStr = (r.englishName || '').toLowerCase();
-    return nameStr.includes(query) || engStr.includes(query);
+    const locStr = getLocalizedReciterName(r.id, lang).toLowerCase();
+    return nameStr.includes(query) || engStr.includes(query) || locStr.includes(query);
   });
 
   const bgColor = nightMode ? '#142A1F' : '#FBF8EF';
@@ -154,11 +156,12 @@ export default function ReciterModal({
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {filtered.map((reciter) => {
             const isSelected = reciter.id === selectedReciterId;
+            const locName = getLocalizedReciterName(reciter.id, lang);
             return (
               <button
                 key={reciter.id}
                 onClick={() => {
-                  onSelectReciter(reciter.id, reciter.name);
+                  onSelectReciter(reciter.id, locName || reciter.name);
                   onClose();
                 }}
                 className={`w-full flex items-center justify-between p-3.5 rounded-xl transition-all border cursor-pointer ${isRtl ? 'text-right' : 'text-left'}`}
@@ -177,11 +180,13 @@ export default function ReciterModal({
                       color: isSelected ? '#C8A85B' : textColor,
                     }}
                   >
-                    {reciter.name}
+                    {locName}
                   </p>
-                  {reciter.englishName && (
+                  {lang !== 'ar' && reciter.name && reciter.name !== locName ? (
+                    <p className="text-xs opacity-60 mt-0.5" style={{ fontFamily: "'Amiri', serif" }}>{reciter.name}</p>
+                  ) : reciter.englishName ? (
                     <p className="text-xs opacity-60 mt-0.5">{reciter.englishName}</p>
-                  )}
+                  ) : null}
                 </div>
 
                 {isSelected && (

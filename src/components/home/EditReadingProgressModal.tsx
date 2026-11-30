@@ -4,6 +4,7 @@ import { useState, useId } from 'react';
 import { getSurahForPage, parseArabicOrWesternNumber } from '@/lib/quran-meta';
 import { setRealReadingPosition, setManualPagesReadCount } from '@/lib/storage';
 import { useTranslation } from '@/lib/i18n';
+import { formatSurahLabel } from '@/lib/localized-data';
 
 interface EditReadingProgressModalProps {
   isOpen: boolean;
@@ -105,7 +106,7 @@ export default function EditReadingProgressModal({
           <div>
             <span className="text-white/60 block text-[11px]">{t('current_progress_title', 'موضع التوقف الحالي:')}</span>
             <span className="text-[#C8A85B] font-bold text-sm">
-              {t('page', 'صفحة')} {currentPage} {currentSurah ? `(${currentSurah.name})` : ''}
+              {t('page', 'صفحة')} {currentPage} {currentSurah ? `(${formatSurahLabel(currentSurah.number, lang)})` : ''}
             </span>
           </div>
           <div className={isRtl ? 'text-left' : 'text-right'}>
@@ -119,10 +120,10 @@ export default function EditReadingProgressModal({
         {/* New Page Input */}
         <div className="flex flex-col gap-2">
           <label className="text-xs font-bold text-[#F7EED8] flex items-center justify-between">
-            <span>اختر الصفحة التي وقفت عندها فعلياً:</span>
+            <span>{t('choose_page_stopped', 'اختر الصفحة التي وقفت عندها فعلياً:')}</span>
             {isValidPage && currentSurah && (
               <span className="text-[#C8A85B] font-medium text-[11px]">
-                سورة {currentSurah.name} (الجزء {currentSurah.startPage})
+                {formatSurahLabel(currentSurah.number, lang)} ({t('juz', 'الجزء')} {currentSurah.startPage})
               </span>
             )}
           </label>
@@ -134,7 +135,7 @@ export default function EditReadingProgressModal({
               value={targetPageInput}
               onChange={(e) => setTargetPageInput(e.target.value)}
               className="flex-1 bg-black/40 border border-[#C8A85B]/50 rounded-xl px-4 py-2.5 text-center text-lg font-bold text-[#C8A85B] focus:outline-none focus:ring-2 focus:ring-[#C8A85B]"
-              placeholder="رقم الصفحة (1 - 604)"
+              placeholder={t('page_number_placeholder', 'رقم الصفحة (1 - 604)')}
             />
             <span className="text-xs text-white/60 font-mono">/ 604</span>
           </div>
@@ -153,8 +154,8 @@ export default function EditReadingProgressModal({
               className="w-4 h-4 rounded text-[#C8A85B] accent-[#C8A85B] cursor-pointer"
             />
             <span>
-              مزامنة عدد الصفحات المقروءة تلقائياً لتساوي صفحة التوقف{' '}
-              {isValidPage ? `(${parsedPage} صفحة)` : ''}
+              {t('sync_pages_with_stop', 'مزامنة عدد الصفحات المقروءة تلقائياً لتساوي صفحة التوقف')}{' '}
+              {isValidPage ? `(${parsedPage} ${t('page', 'صفحة')})` : ''}
             </span>
           </label>
 
@@ -168,12 +169,12 @@ export default function EditReadingProgressModal({
               }}
               className="w-4 h-4 rounded text-[#C8A85B] accent-[#C8A85B] cursor-pointer"
             />
-            <span>تحديد عدد الصفحات المقروءة يدوياً</span>
+            <span>{t('manual_count_pages', 'تحديد عدد الصفحات المقروءة يدوياً')}</span>
           </label>
 
           {manualCountMode && (
             <div className="flex items-center gap-2 mt-1 pr-6">
-              <span className="text-[11px] text-white/70">عدد الصفحات المقروءة:</span>
+              <span className="text-[11px] text-white/70">{t('read_pages_count', 'الصفحات المقروءة:')}</span>
               <input
                 type="number"
                 min={0}
@@ -195,15 +196,15 @@ export default function EditReadingProgressModal({
             className="flex-1 py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-[#C8A85B] via-[#dfc278] to-[#C8A85B] text-[#123B2A] hover:brightness-105 active:scale-95 transition shadow-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <span>✓</span>
-            <span>حفظ صفحة التوقف والتقدم</span>
+            <span>{t('save_progress_btn', 'حفظ صفحة التوقف والتقدم')}</span>
           </button>
           <button
             type="button"
             onClick={handleResetKhatmah}
             className="py-3 px-3 rounded-xl font-bold text-xs bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-500/30 transition cursor-pointer"
-            title="بدء ختمة جديدة من البداية"
+            title={t('new_start_title', 'بدء ختمة جديدة من البداية')}
           >
-            🔄 بداية جديدة
+            🔄 {t('new_start', 'بداية جديدة')}
           </button>
         </div>
       </div>

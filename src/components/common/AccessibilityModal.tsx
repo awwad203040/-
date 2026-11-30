@@ -23,13 +23,188 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
   const [settings, setSettings] = useState<AccessibilitySettings>(getAccessibilitySettings);
   const [isTestingVoice, setIsTestingVoice] = useState(false);
 
+  const copy = {
+    ar: {
+      openAnnounce: 'تم فتح نافذة إعدادات تسهيل الوصول وخدمة المكفوفين',
+      openSpeak: 'نافذة إعدادات تسهيل الوصول وخدمة المكفوفين',
+      blindOn: 'تم تفعيل وضع المكفوفين الشامل، وسيعمل المساعد الصوتي تلقائياً عند فتح التطبيق',
+      blindOff: 'تم إيقاف وضع المكفوفين الشامل، ولن يفتح المساعد الصوتي تلقائياً',
+      voiceOn: 'تم تشغيل المساعد الصوتي',
+      voiceOff: 'تم إيقاف المساعد الصوتي',
+      hapticOn: 'تم تفعيل الاهتزاز اللمسي',
+      blindTitle: 'وضع المكفوفين الشامل',
+      blindDesc: 'تفعيل المساعد الصوتي الذكي والاهتزازات عند كل إجراء',
+      blindAria: 'تبديل وضع المكفوفين الشامل',
+      voiceTitle: 'المساعد الصوتي الناطق',
+      voiceDesc: 'نطق أسماء السور، الآيات، والإجراءات',
+      cmdTitle: 'التعرف على الأوامر الصوتية',
+      cmdDesc: 'تشغيل أي سورة بمجرد نطق اسمها بصوتك',
+      cmdOn: 'تم تفعيل التعرف على الأوامر الصوتية',
+      cmdOff: 'تم إيقاف التعرف على الأوامر الصوتية',
+      hapticTitle: 'الاهتزاز اللمسي الذكي (Haptics)',
+      hapticDesc: 'اهتزاز خفيف لتأكيد النقر والتبديل',
+      hapticAria: 'الاهتزاز اللمسي الذكي',
+      rateLabel: 'سرعة الناطق الصوتي:',
+      rates: [
+        { label: 'بطيء', rate: 0.85 },
+        { label: 'طبيعي', rate: 1.0 },
+        { label: 'سريع', rate: 1.2 },
+      ],
+      rateSpeakPrefix: 'سرعة الصوت',
+      testPhrase: 'أهلاً بك في تطبيق نور القرآن، الناطق الصوتي مضبوط الآن بنجاح بصوت نقي وواضح',
+      testAria: 'تجربة نطق الصوت الآن',
+      testingBtn: 'جاري نطق الصوت بوضوح الآن...',
+      testBtn: 'تجربة نطق الصوت الآن (استماع)',
+      voiceMatchTitle: 'الفتح الصوتي ببصمة الصوت (Hey Google):',
+      voiceMatchDescPre: 'عندما يكون الجوال مفتوحاً، يمكنك نطق:',
+      voiceMatchCmd: 'Hey Google, افتح نور القرآن',
+      voiceMatchDescPost: 'وسيفتح التطبيق فوراً، ثم انطق اسم السورة التي تريدها ليتم تشغيلها مباشرة.',
+      voiceMatchOpening: 'جاري فتح إعدادات بصمة الصوت في هاتفك...',
+      voiceMatchBtn: 'تفعيل بصمة الصوت في هاتفي بنقرة واحدة (Voice Match)',
+      gesturesTitle: 'الإيماءات اللمسية السريعة:',
+      doubleTapLabel: 'النقر المزدوج (Double Tap):',
+      doubleTapDesc: 'تشغيل أو إيقاف التلاوة فوراً',
+      swipeLabel: 'السحب لليسار / لليمين:',
+      swipeDesc: 'الانتقال السريع للسورة التالية أو السابقة',
+    },
+    en: {
+      openAnnounce: 'Opened Accessibility & Blind Assistance settings window',
+      openSpeak: 'Accessibility and Blind Assistance settings',
+      blindOn: 'Comprehensive Blind Mode enabled; Voice Assistant will launch automatically on startup',
+      blindOff: 'Comprehensive Blind Mode disabled; Voice Assistant will not auto-launch',
+      voiceOn: 'Voice guidance enabled',
+      voiceOff: 'Voice guidance disabled',
+      hapticOn: 'Haptic feedback enabled',
+      blindTitle: 'Comprehensive Blind Mode',
+      blindDesc: 'Enable smart voice guidance and haptic feedback on every action',
+      blindAria: 'Toggle Comprehensive Blind Mode',
+      voiceTitle: 'Spoken Voice Guidance',
+      voiceDesc: 'Announces Surah names, verses, and actions aloud',
+      cmdTitle: 'Voice Command Recognition',
+      cmdDesc: 'Play any Surah just by speaking its name',
+      cmdOn: 'Voice command recognition enabled',
+      cmdOff: 'Voice command recognition disabled',
+      hapticTitle: 'Smart Haptic Feedback',
+      hapticDesc: 'Gentle vibration to confirm taps and toggles',
+      hapticAria: 'Smart Haptic Feedback',
+      rateLabel: 'Speech Speed:',
+      rates: [
+        { label: 'Slow', rate: 0.85 },
+        { label: 'Normal', rate: 1.0 },
+        { label: 'Fast', rate: 1.2 },
+      ],
+      rateSpeakPrefix: 'Speech speed set to',
+      testPhrase: 'Welcome to Noor Al-Quran. The voice reader is working clearly.',
+      testAria: 'Test spoken voice now',
+      testingBtn: 'Speaking clearly now...',
+      testBtn: 'Test Voice Output Now (Listen)',
+      voiceMatchTitle: 'Hands-Free Launch via Voice Match (Hey Google):',
+      voiceMatchDescPre: 'When your phone is unlocked, you can say:',
+      voiceMatchCmd: 'Hey Google, open Noor Al-Quran',
+      voiceMatchDescPost: 'and the app will open immediately, then speak any Surah name to play it.',
+      voiceMatchOpening: 'Opening Voice Match settings on your phone...',
+      voiceMatchBtn: 'Enable Voice Match on My Phone in 1 Click',
+      gesturesTitle: 'Quick Touch Gestures:',
+      doubleTapLabel: 'Double Tap:',
+      doubleTapDesc: 'Instantly play or pause recitation',
+      swipeLabel: 'Swipe Left / Right:',
+      swipeDesc: 'Quickly skip to the next or previous Surah',
+    },
+    ur: {
+      openAnnounce: 'رسائی اور بصارت سے محروم افراد کی معاونت کی ترتیبات کھل گئیں',
+      openSpeak: 'رسائی اور بصارت سے محروم افراد کی ترتیبات',
+      blindOn: 'مکمل نابینا موڈ فعال ہو گیا، ایپ کھولنے پر صوتی معاون خودکار چلے گا',
+      blindOff: 'مکمل نابینا موڈ بند کر دیا گیا، صوتی معاون خودکار نہیں کھلے گا',
+      voiceOn: 'صوتی رہنمائی چالو کر دی گئی',
+      voiceOff: 'صوتی رہنمائی بند کر دی گئی',
+      hapticOn: 'لمسی وائبریشن فعال کر دی گئی',
+      blindTitle: 'مکمل نابینا موڈ (Blind Mode)',
+      blindDesc: 'ہر عمل پر سمارٹ صوتی رہنمائی اور وائبریشن فعال کریں',
+      blindAria: 'مکمل نابینا موڈ تبدیل کریں',
+      voiceTitle: 'بولنے والا صوتی معاون',
+      voiceDesc: 'سورتوں کے نام، آیات اور اعمال بلند آواز سے بتائے',
+      cmdTitle: 'صوتی احکامات کی شناخت',
+      cmdDesc: 'صرف نام بول کر کوئی بھی سورۃ چلائیں',
+      cmdOn: 'صوتی احکامات کی شناخت فعال ہو گئی',
+      cmdOff: 'صوتی احکامات کی شناخت بند کر دی گئی',
+      hapticTitle: 'اسمارٹ لمسی وائبریشن (Haptics)',
+      hapticDesc: 'ٹیپ اور تبدیلی کی تصدیق کے لیے ہلکی وائبریشن',
+      hapticAria: 'اسمارٹ لمسی وائبریشن',
+      rateLabel: 'بولنے کی رفتار:',
+      rates: [
+        { label: 'آہستہ', rate: 0.85 },
+        { label: 'معمول', rate: 1.0 },
+        { label: 'تیز', rate: 1.2 },
+      ],
+      rateSpeakPrefix: 'آواز کی رفتار',
+      testPhrase: 'نور القرآن ایپ میں خوش آمدید، صوتی معاون اب بالکل واضح کام کر رہا ہے',
+      testAria: 'ابھی آواز کا تجربہ کریں',
+      testingBtn: 'آواز واضح طور پر سنائی جا رہی ہے...',
+      testBtn: 'ابھی آواز چیک کریں (سنیں)',
+      voiceMatchTitle: 'آواز سے ایپ کھولنا (Hey Google):',
+      voiceMatchDescPre: 'جب فون کھلا ہو تو آپ کہہ سکتے ہیں:',
+      voiceMatchCmd: 'Hey Google, open Noor Al-Quran',
+      voiceMatchDescPost: 'ایپ فوراً کھل جائے گی، پھر مطلوبہ سورۃ کا نام بولیں۔',
+      voiceMatchOpening: 'فون میں وائس میچ کی ترتیبات کھولی جا رہی ہیں...',
+      voiceMatchBtn: 'فون میں ایک کلک سے وائس میچ فعال کریں (Voice Match)',
+      gesturesTitle: 'فوری لمسی اشارے (Gestures):',
+      doubleTapLabel: 'ڈبل ٹیپ (Double Tap):',
+      doubleTapDesc: 'تلاوت فوراً شروع یا بند کریں',
+      swipeLabel: 'بائیں / دائیں سوائپ:',
+      swipeDesc: 'اگلی یا پچھلی سورۃ پر فوری منتقلی',
+    },
+    tr: {
+      openAnnounce: 'Erişilebilirlik ve Görme Engelli Desteği ayarları açıldı',
+      openSpeak: 'Erişilebilirlik ve Görme Engelli Desteği ayarları',
+      blindOn: 'Kapsamlı Görme Engelli Modu açıldı; uygulama açılışta sesli asistanı otomatik başlatacak',
+      blindOff: 'Kapsamlı Görme Engelli Modu kapatıldı; sesli asistan otomatik açılmayacak',
+      voiceOn: 'Sesli rehberlik açıldı',
+      voiceOff: 'Sesli rehberlik kapatıldı',
+      hapticOn: 'Dokunsal titreşim açıldı',
+      blindTitle: 'Kapsamlı Görme Engelli Modu',
+      blindDesc: 'Her işlemde akıllı sesli yönlendirme ve titreşimi etkinleştir',
+      blindAria: 'Kapsamlı Görme Engelli Modunu Değiştir',
+      voiceTitle: 'Sesli Yönlendirme',
+      voiceDesc: 'Sure adlarını, ayetleri ve işlemleri sesli okur',
+      cmdTitle: 'Sesli Komut Tanıma',
+      cmdDesc: 'Sadece sure adını söyleyerek tilaveti başlatın',
+      cmdOn: 'Sesli komut tanıma açıldı',
+      cmdOff: 'Sesli komut tanıma kapatıldı',
+      hapticTitle: 'Akıllı Dokunsal Titreşim (Haptics)',
+      hapticDesc: 'Dokunma ve değişimleri onaylamak için hafif titreşim',
+      hapticAria: 'Akıllı Dokunsal Titreşim',
+      rateLabel: 'Konuşma Hızı:',
+      rates: [
+        { label: 'Yavaş', rate: 0.85 },
+        { label: 'Normal', rate: 1.0 },
+        { label: 'Hızlı', rate: 1.2 },
+      ],
+      rateSpeakPrefix: 'Konuşma hızı',
+      testPhrase: 'Noor Al-Quran uygulamasına hoş geldiniz, sesli okuyucu şu an net bir şekilde çalışıyor.',
+      testAria: 'Sesi şimdi test et',
+      testingBtn: 'Ses net bir şekilde okunuyor...',
+      testBtn: 'Sesi Şimdi Test Et (Dinle)',
+      voiceMatchTitle: 'Ses İzi ile Eller Serbest Açılış (Hey Google):',
+      voiceMatchDescPre: 'Telefonunuzun kilidi açıkken şunu söyleyebilirsiniz:',
+      voiceMatchCmd: 'Hey Google, open Noor Al-Quran',
+      voiceMatchDescPost: 'uygulama hemen açılır; ardından çalmak istediğiniz surenin adını söyleyin.',
+      voiceMatchOpening: 'Telefonunuzdaki Voice Match ayarları açılıyor...',
+      voiceMatchBtn: 'Telefonumda Voice Match’i Tek Tıkla Etkinleştir',
+      gesturesTitle: 'Hızlı Dokunma Hareketleri:',
+      doubleTapLabel: 'Çift Dokunma (Double Tap):',
+      doubleTapDesc: 'Tilaveti anında başlat veya duraklat',
+      swipeLabel: 'Sola / Sağa Kaydırma:',
+      swipeDesc: 'Sonraki veya önceki sureye hızlı geçiş',
+    },
+  }[lang];
+
   useEffect(() => {
     if (isOpen) {
       setSettings(getAccessibilitySettings());
-      announceToScreenReader('تم فتح نافذة إعدادات تسهيل الوصول وخدمة المكفوفين', true);
-      speakAccessibility('نافذة إعدادات تسهيل الوصول وخدمة المكفوفين');
+      announceToScreenReader(copy.openAnnounce, true);
+      speakAccessibility(copy.openSpeak);
     }
-  }, [isOpen]);
+  }, [isOpen, copy.openAnnounce, copy.openSpeak]);
 
   if (!isOpen) return null;
 
@@ -43,9 +218,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
     setAutoVoiceAssistantOnLaunch(newVal);
     setSettings(updated);
     triggerHaptic('success');
-    const msg = newVal
-      ? 'تم تفعيل وضع المكفوفين الشامل، وسيعمل المساعد الصوتي تلقائياً عند فتح التطبيق'
-      : 'تم إيقاف وضع المكفوفين الشامل، ولن يفتح المساعد الصوتي تلقائياً';
+    const msg = newVal ? copy.blindOn : copy.blindOff;
     speakAccessibility(msg, { force: true });
     announceToScreenReader(msg, true);
   };
@@ -55,7 +228,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
     const updated = saveAccessibilitySettings({ voiceGuidance: newVal });
     setSettings(updated);
     triggerHaptic('tap');
-    const msg = newVal ? 'تم تشغيل المساعد الصوتي' : 'تم إيقاف المساعد الصوتي';
+    const msg = newVal ? copy.voiceOn : copy.voiceOff;
     speakAccessibility(msg, { force: true });
     announceToScreenReader(msg, true);
   };
@@ -66,7 +239,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
     setSettings(updated);
     if (newVal) {
       triggerHaptic('success');
-      speakAccessibility('تم تفعيل الاهتزاز اللمسي');
+      speakAccessibility(copy.hapticOn);
     }
   };
 
@@ -101,21 +274,19 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           </button>
         </div>
 
-        {/* Master Toggle: وضع المكفوفين */}
+        {/* Master Toggle: Blind Mode */}
         <div className="bg-[#0D281C] p-3.5 rounded-xl border border-[#C8A85B]/50 flex items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <span className="font-bold text-[#C8A85B] text-sm">وضع المكفوفين الشامل</span>
-            <span className="text-[11px] text-white/80">
-              تفعيل المساعد الصوتي الذكي والاهتزازات عند كل إجراء
-            </span>
+            <span className="font-bold text-[#C8A85B] text-sm">{copy.blindTitle}</span>
+            <span className="text-[11px] text-white/80">{copy.blindDesc}</span>
           </div>
           <button
             type="button"
             onClick={handleToggleBlindMode}
             aria-checked={settings.blindMode}
             role="switch"
-            aria-label="تبديل وضع المكفوفين الشامل"
-            className={`w-14 h-8 rounded-full transition-colors p-1 cursor-pointer flex items-center ${
+            aria-label={copy.blindAria}
+            className={`w-14 h-8 rounded-full transition-colors p-1 cursor-pointer flex items-center shrink-0 ${
               settings.blindMode ? 'bg-[#C8A85B] justify-end' : 'bg-white/20 justify-start'
             }`}
           >
@@ -126,12 +297,12 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
         {/* Individual Switches */}
         <div className="flex flex-col gap-2.5">
           {/* Voice Guidance Toggle */}
-          <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between">
+          <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-lg">🔊</span>
               <div className="flex flex-col">
-                <span className="text-xs font-bold text-white">المساعد الصوتي الناطق</span>
-                <span className="text-[10px] text-white/70">نطق أسماء السور، الآيات، والإجراءات</span>
+                <span className="text-xs font-bold text-white">{copy.voiceTitle}</span>
+                <span className="text-[10px] text-white/70">{copy.voiceDesc}</span>
               </div>
             </div>
             <button
@@ -139,8 +310,8 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
               onClick={handleToggleVoice}
               role="switch"
               aria-checked={settings.voiceGuidance}
-              aria-label="المساعد الصوتي الناطق"
-              className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer flex items-center ${
+              aria-label={copy.voiceTitle}
+              className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer flex items-center shrink-0 ${
                 settings.voiceGuidance ? 'bg-emerald-500 justify-end' : 'bg-white/20 justify-start'
               }`}
             >
@@ -148,13 +319,13 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
             </button>
           </div>
 
-          {/* Voice Commands Toggle (نطق اسم السورة) */}
-          <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between">
+          {/* Voice Commands Toggle */}
+          <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-lg">🎙️</span>
               <div className="flex flex-col">
-                <span className="text-xs font-bold text-[#C8A85B]">التعرف على الأوامر الصوتية</span>
-                <span className="text-[10px] text-white/70">تشغيل أي سورة بمجرد نطق اسمها بصوتك</span>
+                <span className="text-xs font-bold text-[#C8A85B]">{copy.cmdTitle}</span>
+                <span className="text-[10px] text-white/70">{copy.cmdDesc}</span>
               </div>
             </div>
             <button
@@ -164,14 +335,14 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
                 const updated = saveAccessibilitySettings({ voiceCommandsEnabled: newVal });
                 setSettings(updated);
                 triggerHaptic('tap');
-                const msg = newVal ? 'تم تفعيل التعرف على الأوامر الصوتية' : 'تم إيقاف التعرف على الأوامر الصوتية';
+                const msg = newVal ? copy.cmdOn : copy.cmdOff;
                 speakAccessibility(msg, { force: true });
                 announceToScreenReader(msg, true);
               }}
               role="switch"
               aria-checked={settings.voiceCommandsEnabled ?? true}
-              aria-label="التعرف على الأوامر الصوتية"
-              className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer flex items-center ${
+              aria-label={copy.cmdTitle}
+              className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer flex items-center shrink-0 ${
                 (settings.voiceCommandsEnabled ?? true) ? 'bg-emerald-500 justify-end' : 'bg-white/20 justify-start'
               }`}
             >
@@ -180,12 +351,12 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           </div>
 
           {/* Haptic Feedback Toggle */}
-          <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between">
+          <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-lg">📳</span>
               <div className="flex flex-col">
-                <span className="text-xs font-bold text-white">الاهتزاز اللمسي الذكي (Haptics)</span>
-                <span className="text-[10px] text-white/70">اهتزاز خفيف لتأكيد النقر والتبديل</span>
+                <span className="text-xs font-bold text-white">{copy.hapticTitle}</span>
+                <span className="text-[10px] text-white/70">{copy.hapticDesc}</span>
               </div>
             </div>
             <button
@@ -193,8 +364,8 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
               onClick={handleToggleHaptic}
               role="switch"
               aria-checked={settings.hapticFeedback}
-              aria-label="الاهتزاز اللمسي الذكي"
-              className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer flex items-center ${
+              aria-label={copy.hapticAria}
+              className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer flex items-center shrink-0 ${
                 settings.hapticFeedback ? 'bg-emerald-500 justify-end' : 'bg-white/20 justify-start'
               }`}
             >
@@ -204,25 +375,21 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
 
           {/* Speech Rate Control & Test Voice Button */}
           <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
                 <span>⏱️</span>
-                <span>سرعة الناطق الصوتي:</span>
+                <span>{copy.rateLabel}</span>
               </span>
               <div className="flex items-center gap-1 bg-black/40 p-1 rounded-lg">
-                {[
-                  { label: 'بطيء', rate: 0.85 },
-                  { label: 'طبيعي', rate: 1.0 },
-                  { label: 'سريع', rate: 1.2 },
-                ].map((s) => (
+                {copy.rates.map((s) => (
                   <button
-                    key={s.label}
+                    key={s.rate}
                     type="button"
                     onClick={() => {
                       const updated = saveAccessibilitySettings({ speechRate: s.rate });
                       setSettings(updated);
                       triggerHaptic('tap');
-                      speakAccessibility(`سرعة الصوت ${s.label}`, { force: true, rate: s.rate });
+                      speakAccessibility(`${copy.rateSpeakPrefix} ${s.label}`, { force: true, rate: s.rate });
                     }}
                     className={`px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer transition ${
                       (settings.speechRate || 1.0) === s.rate
@@ -244,14 +411,14 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
                 setIsTestingVoice(true);
                 triggerHaptic('success');
                 try {
-                  await speakAccessibility('أهلاً بك في تطبيق نور القرآن، الناطق الصوتي مضبوط الآن بنجاح بصوت نقي وواضح', {
+                  await speakAccessibility(copy.testPhrase, {
                     force: true,
                     rate: settings.speechRate || 1.0,
                   });
                 } catch {}
                 setTimeout(() => setIsTestingVoice(false), 3500);
               }}
-              aria-label="تجربة نطق الصوت الآن"
+              aria-label={copy.testAria}
               className={`w-full py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition shadow-md ${
                 isTestingVoice
                   ? 'bg-emerald-500/40 border-emerald-300 text-white animate-pulse'
@@ -259,7 +426,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
               }`}
             >
               <span className="text-base">{isTestingVoice ? '🔊' : '🗣️'}</span>
-              <span>{isTestingVoice ? 'جاري نطق الصوت بوضوح الآن...' : 'تجربة نطق الصوت الآن (استماع)'}</span>
+              <span>{isTestingVoice ? copy.testingBtn : copy.testBtn}</span>
             </button>
           </div>
         </div>
@@ -268,22 +435,24 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
         <div className="bg-[#0A2318] p-3.5 rounded-xl border border-[#C8A85B]/40 flex flex-col gap-2.5 text-[11px] text-white/90">
           <span className="font-bold text-[#C8A85B] flex items-center gap-1.5">
             <span>🗣️</span>
-            <span>الفتح الصوتي ببصمة الصوت (Hey Google):</span>
+            <span>{copy.voiceMatchTitle}</span>
           </span>
           <p className="text-white/80 leading-relaxed">
-            عندما يكون الجوال مفتوحاً، يمكنك نطق: <strong className="text-emerald-300">&ldquo;Hey Google, افتح نور القرآن&rdquo;</strong> وسيفتح التطبيق فوراً، ثم انطق اسم السورة التي تريدها ليتم تشغيلها مباشرة.
+            {copy.voiceMatchDescPre}{' '}
+            <strong className="text-emerald-300">&ldquo;{copy.voiceMatchCmd}&rdquo;</strong>{' '}
+            {copy.voiceMatchDescPost}
           </p>
           <button
             type="button"
             onClick={async () => {
               triggerHaptic('tap');
-              speakAccessibility('جاري فتح إعدادات بصمة الصوت في هاتفك...');
+              speakAccessibility(copy.voiceMatchOpening);
               await openNativeVoiceMatchSettings();
             }}
             className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#C8A85B] via-[#dfc278] to-[#C8A85B] text-[#123B2A] font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-98 transition cursor-pointer hover:brightness-105"
           >
             <span className="text-base">🎙️</span>
-            <span>تفعيل بصمة الصوت في هاتفي بنقرة واحدة (Voice Match)</span>
+            <span>{copy.voiceMatchBtn}</span>
           </button>
         </div>
 
@@ -291,16 +460,16 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
         <div className="bg-[#0D281C]/80 p-3 rounded-xl border border-white/15 flex flex-col gap-2">
           <span className="text-xs font-bold text-[#C8A85B] flex items-center gap-1.5">
             <span>👆</span>
-            <span>الإيماءات اللمسية السريعة:</span>
+            <span>{copy.gesturesTitle}</span>
           </span>
           <div className="grid grid-cols-1 gap-1.5 text-[11px] text-white/90">
-            <div className="flex items-center gap-2 bg-black/20 p-1.5 rounded-lg">
-              <span className="font-bold text-emerald-300 shrink-0">النقر المزدوج (Double Tap):</span>
-              <span>تشغيل أو إيقاف التلاوة فوراً</span>
+            <div className="flex items-center gap-2 bg-black/20 p-1.5 rounded-lg flex-wrap">
+              <span className="font-bold text-emerald-300 shrink-0">{copy.doubleTapLabel}</span>
+              <span>{copy.doubleTapDesc}</span>
             </div>
-            <div className="flex items-center gap-2 bg-black/20 p-1.5 rounded-lg">
-              <span className="font-bold text-emerald-300 shrink-0">السحب لليسار / لليمين:</span>
-              <span>الانتقال السريع للسورة التالية أو السابقة</span>
+            <div className="flex items-center gap-2 bg-black/20 p-1.5 rounded-lg flex-wrap">
+              <span className="font-bold text-emerald-300 shrink-0">{copy.swipeLabel}</span>
+              <span>{copy.swipeDesc}</span>
             </div>
           </div>
         </div>

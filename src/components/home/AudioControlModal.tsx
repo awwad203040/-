@@ -10,6 +10,7 @@ import {
 } from '@/lib/quran-meta';
 import { triggerHaptic, announceToScreenReader } from '@/lib/accessibility';
 import { useTranslation } from '@/lib/i18n';
+import { getLocalizedReciterName, getLocalizedSurahName, formatSurahLabel } from '@/lib/localized-data';
 
 interface AudioControlModalProps {
   isOpen: boolean;
@@ -182,10 +183,10 @@ export default function AudioControlModal({
                 )}
               </div>
               <h3 className="text-sm font-bold text-[#FFD700] truncate">
-                {t('surah', 'سورة')} {currentSurahMeta.name} {lang === 'en' ? `(${currentSurahMeta.englishName})` : ''}
+                {formatSurahLabel(currentSurahMeta.number, lang)} {lang !== 'ar' ? `(${currentSurahMeta.name})` : ''}
               </h3>
               <p className="text-xs text-[#F7EED8]/80 truncate">
-                {t('reciter_prefix', 'الشيخ:')} {currentReciter.name}
+                {t('reciter_prefix', 'الشيخ:')} {getLocalizedReciterName(currentReciter.id, lang)}
               </p>
             </div>
           </div>
@@ -238,7 +239,7 @@ export default function AudioControlModal({
               >
                 {POPULAR_RECITERS.map((r) => (
                   <option key={r.id} value={r.id} className="bg-[#123B2A] text-white py-1">
-                    {t('reciter_prefix', 'الشيخ:')} {r.name}
+                    {t('reciter_prefix', 'الشيخ:')} {getLocalizedReciterName(r.id, lang)}
                   </option>
                 ))}
               </select>
@@ -254,7 +255,7 @@ export default function AudioControlModal({
               <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 flex items-center gap-2">
                 <span className="text-sm">📻</span>
                 <span className="leading-relaxed">
-                  <strong>التسجيلات الإذاعية النادرة للشيخ محمد رفعت:</strong> متوفر 31 سورة فقط للإذاعة المصرية (بسبب وفاته 1950 قبل تسجيل المصحف كاملاً). السور الأخرى غير مسجلة.
+                  <strong>{lang === 'en' ? 'Rare Radio Recordings of Sheikh Muhammad Rifat:' : lang === 'tr' ? 'Şeyh Muhammed Rifat’ın Nadir Radyo Kayıtları:' : lang === 'ur' ? 'شیخ محمد رفعت کی نایاب ریڈیو ریکارڈنگز:' : 'التسجيلات الإذاعية النادرة للشيخ محمد رفعت:'}</strong> {lang === 'en' ? 'Only 31 surahs available from Egyptian Radio archive (due to his passing in 1950 before recording the full studio mushaf).' : lang === 'tr' ? 'Mısır Radyosu arşivinde sadece 31 sure mevcuttur.' : lang === 'ur' ? 'مصری ریڈیو کے ریکارڈ سے صرف 31 سورتیں دستیاب ہیں۔' : 'متوفر 31 سورة فقط للإذاعة المصرية (بسبب وفاته 1950 قبل تسجيل المصحف كاملاً). السور الأخرى غير مسجلة.'}
                 </span>
               </div>
             )}
@@ -292,7 +293,16 @@ export default function AudioControlModal({
                   onChange={(e) => {
                     const sNum = parseInt(e.target.value, 10);
                     if (selectedReciterId === 114 && !isSurahAvailableForReciter(114, sNum)) {
-                      alert(`سورة ${SURAH_METADATA[sNum]?.name || sNum} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت (متوفر 31 سورة فقط).`);
+                      const surahNameStr = getLocalizedSurahName(sNum, lang);
+                      alert(
+                        lang === 'en'
+                          ? `Surah ${surahNameStr} is not available in Sheikh Muhammad Rifat's rare radio archive (only 31 surahs available).`
+                          : lang === 'tr'
+                          ? `${surahNameStr} Suresi Şeyh Muhammed Rifat radyo arşivinde mevcut değildir (sadece 31 sure mevcuttur).`
+                          : lang === 'ur'
+                          ? `سورۃ ${surahNameStr} شیخ محمد رفعت کے نایاب ریڈیو ریکارڈ میں دستیاب نہیں ہے (صرف 31 سورتیں دستیاب ہیں)۔`
+                          : `سورة ${SURAH_METADATA[sNum]?.name || sNum} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت (متوفر 31 سورة فقط).`
+                      );
                       return;
                     }
                     onPlaySurah(sNum);
@@ -309,9 +319,9 @@ export default function AudioControlModal({
                       >
                         {selectedReciterId === 114
                           ? isAvail
-                            ? `📻 ${s.number}. ${t('surah', 'سورة')} ${s.name} (متوفرة)`
-                            : `⚠️ ${s.number}. ${t('surah', 'سورة')} ${s.name} (غير مسجلة بالإذاعة)`
-                          : `${s.number}. ${t('surah', 'سورة')} ${s.name} ${lang === 'en' ? `(${s.englishName})` : ''}`}
+                            ? `📻 ${s.number}. ${formatSurahLabel(s.number, lang)} (${lang === 'en' ? 'Available' : lang === 'tr' ? 'Mevcut' : lang === 'ur' ? 'دستیاب' : 'متوفرة'})`
+                            : `⚠️ ${s.number}. ${formatSurahLabel(s.number, lang)} (${lang === 'en' ? 'Not recorded' : lang === 'tr' ? 'Kayıt yok' : lang === 'ur' ? 'غیر ریکارڈ شدہ' : 'غير مسجلة بالإذاعة'})`
+                          : `${s.number}. ${formatSurahLabel(s.number, lang)}${lang !== 'ar' ? ` (${s.name})` : ''}`}
                       </option>
                     );
                   })}

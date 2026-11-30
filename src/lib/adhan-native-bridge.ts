@@ -68,6 +68,90 @@ export interface AdhanNativePluginInterface {
 const AdhanNative = registerPlugin<AdhanNativePluginInterface>('AdhanNative');
 
 let webAdhanAudio: HTMLAudioElement | null = null;
+let activeWebFlipCleanup: (() => void) | null = null;
+
+function startWebFlipToMute(onFlip: () => void) {
+  if (typeof window === 'undefined') return;
+  if (activeWebFlipCleanup) {
+    activeWebFlipCleanup();
+    activeWebFlipCleanup = null;
+  }
+
+  let wasFaceUpOrMoved = false;
+  const startTime = Date.now();
+  let consecutiveCount = 0;
+
+  const handleMotion = (e: DeviceMotionEvent) => {
+    const acc = e.accelerationIncludingGravity;
+    if (!acc || acc.z === null) return;
+    const z = acc.z;
+    const x = acc.x ?? 0;
+    const y = acc.y ?? 0;
+
+    const timeElapsed = Date.now() - startTime;
+    if (z > -2.5 || Math.abs(x) > 4.0 || Math.abs(y) > 4.0 || timeElapsed > 800) {
+      wasFaceUpOrMoved = true;
+    }
+
+    const isFaceDown = z < -5.5 && Math.abs(z) > Math.abs(x) && Math.abs(z) > Math.abs(y);
+
+    if (wasFaceUpOrMoved && isFaceDown) {
+      consecutiveCount++;
+      if (consecutiveCount >= 2) {
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          try {
+            navigator.vibrate(120);
+          } catch {}
+        }
+        cleanup();
+        onFlip();
+      }
+    } else if (!isFaceDown) {
+      consecutiveCount = 0;
+    }
+  };
+
+  const handleOrientation = (e: DeviceOrientationEvent) => {
+    const beta = e.beta; // [-180, 180]
+    if (beta === null) return;
+    const timeElapsed = Date.now() - startTime;
+    if (Math.abs(beta) < 60 || timeElapsed > 800) {
+      wasFaceUpOrMoved = true;
+    }
+    // Screen facing down if |beta| > 140
+    if (wasFaceUpOrMoved && Math.abs(beta) > 140) {
+      consecutiveCount++;
+      if (consecutiveCount >= 2) {
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          try {
+            navigator.vibrate(120);
+          } catch {}
+        }
+        cleanup();
+        onFlip();
+      }
+    }
+  };
+
+  const cleanup = () => {
+    window.removeEventListener('devicemotion', handleMotion);
+    window.removeEventListener('deviceorientation', handleOrientation);
+    if (activeWebFlipCleanup === cleanup) {
+      activeWebFlipCleanup = null;
+    }
+  };
+
+  window.addEventListener('devicemotion', handleMotion, { passive: true });
+  window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+  activeWebFlipCleanup = cleanup;
+}
+
+function stopWebFlipToMute() {
+  if (activeWebFlipCleanup) {
+    activeWebFlipCleanup();
+    activeWebFlipCleanup = null;
+  }
+}
 
 export async function scheduleNativeAdhanAlarms(params: {
   fajr: string;
@@ -109,8 +193,20 @@ export async function cancelNativeAdhanAlarms() {
 }
 
 export async function playTestAdhanSound(onEnded?: () => void) {
+  // Start web flip-to-mute detector in both web and native wrapper modes
+  startWebFlipToMute(() => {
+    stopAdhanSound();
+    onEnded?.();
+  });
+
+  const wrappedOnEnded = () => {
+    stopWebFlipToMute();
+    onEnded?.();
+  };
+
   try {
-    return await AdhanNative.playTestAdhan();
+    const res = await AdhanNative.playTestAdhan();
+    return res;
   } catch {
     // Web fallback
     if (typeof window !== 'undefined') {
@@ -121,18 +217,14 @@ export async function playTestAdhanSound(onEnded?: () => void) {
         }
         webAdhanAudio = new Audio('/audio/adhan.ogg?v=mohamed-jazi-trimmed-v4');
         webAdhanAudio.volume = 1.0;
-        if (onEnded) {
-          webAdhanAudio.onended = onEnded;
-        }
+        webAdhanAudio.onended = wrappedOnEnded;
         await webAdhanAudio.play();
       } catch (e) {
         console.warn('Web Adhan playback with version failed, attempting clean url:', e);
         try {
           webAdhanAudio = new Audio('/audio/adhan.ogg');
           webAdhanAudio.volume = 1.0;
-          if (onEnded) {
-            webAdhanAudio.onended = onEnded;
-          }
+          webAdhanAudio.onended = wrappedOnEnded;
           await webAdhanAudio.play();
         } catch (err2) {
           console.error('All web adhan playback attempts failed:', err2);
@@ -144,6 +236,8 @@ export async function playTestAdhanSound(onEnded?: () => void) {
 }
 
 export async function stopAdhanSound() {
+  stopWebFlipToMute();
+
   try {
     await AdhanNative.stopAdhan();
   } catch {}

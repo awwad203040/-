@@ -4,6 +4,7 @@ import type { UserSettings } from '@/types/quran';
 import { POPULAR_RECITERS } from '@/lib/quran-meta';
 import { TAFSIR_RESOURCES } from '@/components/mushaf/PageVersesTafsirDrawer';
 import { SUPPORTED_LANGUAGES, setAppLanguage, useTranslation } from '@/lib/i18n';
+import { getLocalizedReciterName, getLocalizedTafsirOption } from '@/lib/localized-data';
 
 interface SettingsPanelProps {
   settings: UserSettings;
@@ -18,9 +19,9 @@ export default function SettingsPanel({
   onUpdateSettings,
   onOpenReciterSelect,
 }: SettingsPanelProps) {
-  const { t, isRtl } = useTranslation();
-  const reciterName =
-    POPULAR_RECITERS.find((r) => r.id === settings.selectedReciterId)?.name || 'مشاري راشد العفاسي';
+  const { t, isRtl, lang } = useTranslation();
+  const reciterObj = POPULAR_RECITERS.find((r) => r.id === settings.selectedReciterId);
+  const reciterName = reciterObj ? getLocalizedReciterName(reciterObj.id, lang) : getLocalizedReciterName(7, lang);
   return (
     <>
       <div
@@ -207,11 +208,14 @@ export default function SettingsPanel({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            {TAFSIR_RESOURCES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} — {t.author}
-              </option>
-            ))}
+            {TAFSIR_RESOURCES.map((item) => {
+              const loc = getLocalizedTafsirOption(item, lang);
+              return (
+                <option key={item.id} value={item.id}>
+                  {loc.name} — {loc.author}
+                </option>
+              );
+            })}
           </select>
         </div>
 
