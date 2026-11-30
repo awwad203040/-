@@ -18,7 +18,7 @@ export default function MushafSkeleton() {
             className="text-2xl font-bold mb-2"
             style={{ color: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
           >
-            نور القرآن
+            أنيس المحراب - نور وهدى
           </h2>
           <p className="text-sm" style={{ color: '#C8A85B', fontFamily: "'Tajawal', sans-serif" }}>
             جاري تحميل المصحف...

@@ -634,7 +634,7 @@ export default function PageVersesTafsirDrawer({
                   />
                   <div className="mt-6 pt-3 border-t border-[#C8A85B]/30 flex items-center justify-between text-[11px] text-gray-500 font-sans">
                     <span>{currentTafsirMeta.author}</span>
-                    <span className="font-bold text-[#C8A85B]">نور القرآن</span>
+                    <span className="font-bold text-[#C8A85B]">أنيس المحراب</span>
                   </div>
                 </div>
               )}

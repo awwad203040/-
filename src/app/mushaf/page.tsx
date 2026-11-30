@@ -848,7 +848,7 @@ function MushafReaderInner() {
   }, [bookmarks, currentPage]);
 
   const handleCopy = useCallback((verse: Verse) => {
-    const text = `${verse.textUthmani}\n\n[${verse.verseKey}] — نور القرآن`;
+    const text = `${verse.textUthmani}\n\n[${verse.verseKey}] — أنيس المحراب - نور وهدى`;
     navigator.clipboard.writeText(text).catch(() => {});
     setSelectedVerse(null);
   }, []);
@@ -856,7 +856,7 @@ function MushafReaderInner() {
   const handleShare = useCallback(async (verse: Verse) => {
     const chNum = getChapterNumber(verse);
     const surahName = formatSurahLabel(chNum, lang);
-    const text = `${verse.textUthmani}\n\n${surahName} - ${t('ayah')} ${verse.verseNumber}\nنور القرآن`;
+    const text = `${verse.textUthmani}\n\n${surahName} - ${t('ayah')} ${verse.verseNumber}\nأنيس المحراب - نور وهدى`;
 
     if (typeof navigator.share === 'function') {
       try {

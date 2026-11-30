@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 
 export async function GET() {
   return NextResponse.json({
-    versionCode: 26,
-    versionName: '3.7.7',
+    versionCode: 27,
+    versionName: '3.8.0',
     apkUrl: 'https://awwad2030.vercel.app/Noor-AlQuran.apk',
     releaseDate: '2026-11-30',
-    title: 'بوصلة القبلة المشرفة وإصلاح إيقاف الأذان بقلب الهاتف ومنع الفلاش',
-    notes: 'إضافة بوصلة صلاة تفاعلية فائقة الدقة في نافذة مواقيت الصلاة، وإصلاح إيقاف الأذان بقلب الجهاز، ومنع وميض الفلاش تماماً أثناء الأذان.',
+    title: 'تحديث الهوية البصرية: أنيس المحراب - نور وهدى',
+    notes: 'تحديث الاسم والشعار الجديدين (أنيس المحراب - نور وهدى) مع التأثيرات الضوئية الملكية والفلاش والحفاظ التام على جميع الإعدادات.',
   });
 }

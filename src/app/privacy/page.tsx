@@ -9,12 +9,12 @@ export default function PrivacyPolicyPage() {
 
   const content = {
     ar: {
-      title: 'سياسة الخصوصية — تطبيق نور القرآن',
-      subtitle: 'Privacy Policy — Noor Al-Quran Application',
+      title: 'سياسة الخصوصية — تطبيق أنيس المحراب - نور وهدى',
+      subtitle: 'Privacy Policy — Anis Al-Mihrab Application',
       lastUpdated: 'آخر تحديث: نوفمبر 2026',
       introTitle: 'مقدمة والتزامنا بالخصوصية',
       introText:
-        'تطبيق «نور القرآن» (Noor Al-Quran) هو تطبيق إسلامي مجاني بالكامل خالي من الإعلانات، تم تطويره كـ صدقة جارية لخدمة كتاب الله عز وجل والمسلمين حول العالم. نؤكد التزامنا التام بحماية خصوصية وأمان مستخدمينا، وتوضيح كيفية التعامل مع أي بيانات.',
+        'تطبيق «أنيس المحراب - نور وهدى» (Anis Al-Mihrab) هو تطبيق إسلامي مجاني بالكامل خالي من الإعلانات، تم تطويره كـ صدقة جارية لخدمة كتاب الله عز وجل والمسلمين حول العالم. نؤكد التزامنا التام بحماية خصوصية وأمان مستخدمينا، وتوضيح كيفية التعامل مع أي بيانات.',
       dataTitle: 'جمع واستخدام البيانات (Data Collection)',
       dataHighlight: 'نحن لا نجمع أو نشارك أو نبيع أي بيانات شخصية أو معلومات تعريفية بالمستخدم نهائياً.',
       dataItems: [
@@ -42,22 +42,22 @@ export default function PrivacyPolicyPage() {
       ],
       childrenTitle: 'خصوصية الأطفال (Children’s Privacy)',
       childrenText:
-        'تطبيق نور القرآن آمن ومناسب لجميع الأعمار بما في ذلك الأطفال وجميع أفراد الأسرة، حيث لا يحتوي على أي إعلانات، ولا يجمع أي معلومات، ومتوافق تماماً مع سياسات حماية الأطفال (COPPA).',
+        'تطبيق أنيس المحراب - نور وهدى آمن ومناسب لجميع الأعمار بما في ذلك الأطفال وجميع أفراد الأسرة، حيث لا يحتوي على أي إعلانات، ولا يجمع أي معلومات، ومتوافق تماماً مع سياسات حماية الأطفال (COPPA).',
       securityTitle: 'خدمات الطرف الثالث والأمان',
       securityText:
         'يعتمد التطبيق على خوادم ومصادر موثوقة ومفتوحة مثل خوادم مجمع الملك فهد لطباعة المصحف الشريف وQuran Foundation وEveryAyah لجلب التلاوات القرآنية وبيانات السور. جميع الاتصالات مشفرة ببروتوكول الأمان العالي (HTTPS).',
       contactTitle: 'التواصل والاستفسارات',
       contactText:
-        'إذا كان لديك أي سؤال أو استفسار حول سياسة الخصوصية أو تطبيق نور القرآن، يسعدنا تواصلكم عبر البريد الإلكتروني:',
+        'إذا كان لديك أي سؤال أو استفسار حول سياسة الخصوصية أو تطبيق أنيس المحراب، يسعدنا تواصلكم عبر البريد الإلكتروني:',
       backHome: 'العودة للصفحة الرئيسية للتطبيق',
     },
     en: {
-      title: 'Privacy Policy — Noor Al-Quran App',
+      title: 'Privacy Policy — Anis Al-Mihrab App',
       subtitle: 'Privacy Policy & User Data Protection',
       lastUpdated: 'Last Updated: November 2026',
       introTitle: 'Introduction & Our Privacy Commitment',
       introText:
-        'Noor Al-Quran is a 100% free Islamic app with absolutely no advertisements, developed as an ongoing charity (Sadaqah Jariyah) to serve the Holy Quran and Muslims worldwide. We are completely committed to protecting the privacy and security of our users and being fully transparent about data handling.',
+        'Anis Al-Mihrab is a 100% free Islamic app with absolutely no advertisements, developed as an ongoing charity (Sadaqah Jariyah) to serve the Holy Quran and Muslims worldwide. We are completely committed to protecting the privacy and security of our users and being fully transparent about data handling.',
       dataTitle: 'Data Collection & Usage',
       dataHighlight: 'We do not collect, share, track, or sell any personal data or personally identifiable information whatsoever.',
       dataItems: [
@@ -95,12 +95,12 @@ export default function PrivacyPolicyPage() {
       backHome: 'Return to Home Page',
     },
     ur: {
-      title: 'رازداری کی پالیسی — نور القرآن ایپ',
-      subtitle: 'Privacy Policy — Noor Al-Quran Application',
+      title: 'رازداری کی پالیسی — انیس المحراب ایپ',
+      subtitle: 'Privacy Policy — Anis Al-Mihrab Application',
       lastUpdated: 'آخری اپ ڈیٹ: نومبر 2026',
       introTitle: 'تعارف اور رازداری کا عزم',
       introText:
-        '«نور القرآن» ایک مکمل طور پر مفت، اشتہارات سے پاک اسلامی ایپ ہے جو قرآن مجید اور دنیا بھر کے مسلمانوں کی خدمت کے لیے بطور صدقہ جاریہ بنائی گئی ہے۔ ہم اپنے صارفین کے ڈیٹا اور رازداری کے مکمل تحفظ کے پابند ہیں۔',
+        '«انیس المحراب - نور و ہدیٰ» ایک مکمل طور پر مفت، اشتہارات سے پاک اسلامی ایپ ہے جو قرآن مجید اور دنیا بھر کے مسلمانوں کی خدمت کے لیے بطور صدقہ جاریہ بنائی گئی ہے۔ ہم اپنے صارفین کے ڈیٹا اور رازداری کے مکمل تحفظ کے پابند ہیں۔',
       dataTitle: 'ڈیٹا کا جمع اور استعمال',
       dataHighlight: 'ہم صارفین کا کوئی بھی ذاتی ڈیٹا، شناختی معلومات یا سرگرمی نہ تو جمع کرتے ہیں، نہ شیئر کرتے ہیں اور نہ ہی فروخت کرتے ہیں۔',
       dataItems: [
@@ -138,12 +138,12 @@ export default function PrivacyPolicyPage() {
       backHome: 'مرکزی صفحہ پر واپس جائیں',
     },
     tr: {
-      title: 'Gizlilik Politikası — Noor Al-Quran Uygulaması',
-      subtitle: 'Privacy Policy — Noor Al-Quran Application',
+      title: 'Gizlilik Politikası — Enîsü’l-Mihrâb Uygulaması',
+      subtitle: 'Privacy Policy — Anis Al-Mihrab Application',
       lastUpdated: 'Son Güncelleme: Kasım 2026',
       introTitle: 'Giriş ve Gizlilik Taahhüdümüz',
       introText:
-        '«Noor Al-Quran», Kur’an-ı Kerim’e ve dünya Müslümanlarına hizmet amacıyla sadaka-i cariye olarak geliştirilmiş, tamamen ücretsiz ve reklamsız bir İslami uygulamadır. Kullanıcılarımızın gizliliğini ve güvenliğini korumayı en üst düzeyde taahhüt ediyoruz.',
+        '«Enîsü’l-Mihrâb», Kur’an-ı Kerim’e ve dünya Müslümanlarına hizmet amacıyla sadaka-i cariye olarak geliştirilmiş, tamamen ücretsiz ve reklamsız bir İslami uygulamadır. Kullanıcılarımızın gizliliğini ve güvenliğini korumayı en üst düzeyde taahhüt ediyoruz.',
       dataTitle: 'Veri Toplama ve Kullanımı',
       dataHighlight: 'Kullanıcılara ait hiçbir kişisel veri veya kimlik bilgisi kesinlikle toplanmaz, paylaşılmaz veya satılmaz.',
       dataItems: [

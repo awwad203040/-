@@ -55,7 +55,7 @@ export default function DownloadPage() {
         <div className="relative">
           <img
             src="/logo.png"
-            alt={lang === 'en' ? 'Noor Al-Quran logo' : lang === 'tr' ? 'Noor Al-Quran logosu' : lang === 'ur' ? 'لوگو نور القرآن' : 'شعار نور القرآن'}
+            alt={lang === 'en' ? 'Anis Al-Mihrab logo' : lang === 'tr' ? 'Enîsü’l-Mihrâb logosu' : lang === 'ur' ? 'لوگو انیس المحراب' : 'شعار أنيس المحراب - نور وهدى'}
             className="w-24 h-24 rounded-3xl border-3 border-[#C8A85B] shadow-xl object-cover"
           />
           <div className="absolute -bottom-2 -right-2 bg-[#C8A85B] text-[#123B2A] rounded-full p-1.5 shadow-md">
@@ -67,12 +67,12 @@ export default function DownloadPage() {
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-[#F7EED8]" style={{ fontFamily: "'Amiri', serif" }}>
             {lang === 'en'
-              ? 'Noor Al-Quran App'
+              ? 'Anis Al-Mihrab App'
               : lang === 'tr'
-              ? 'Noor Al-Quran Uygulaması'
+              ? 'Enîsü’l-Mihrâb Uygulaması'
               : lang === 'ur'
-              ? 'تطبيق نُور القُرآن'
-              : 'تطبيق نُور القُرآن'}
+              ? 'تطبيق أَنِيس المِحْرَاب'
+              : 'تطبيق أَنِيس المِحْرَاب - نور وهدى'}
           </h1>
           <p className="text-xs text-[#C8A85B] font-medium">
             {lang === 'en'

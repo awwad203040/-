@@ -6,13 +6,13 @@ import GlobalMediaController from "@/components/common/GlobalMediaController";
 import AutoOfflineSync from "@/components/common/AutoOfflineSync";
 
 export const metadata: Metadata = {
-  title: "نور القرآن — رفيقك مع القرآن",
-  description: "المصحف الشريف — نور القرآن | Quran Mushaf — Noor Al-Quran",
+  title: "أنيس المحراب - نور وهدى — رفيقك مع القرآن",
+  description: "المصحف الشريف — أنيس المحراب - نور وهدى | Anis Al-Mihrab",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "نور القرآن",
+    title: "أنيس المحراب",
   },
 };
 

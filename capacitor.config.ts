@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'org.noor.alquran',
-  appName: 'نور القرآن',
+  appName: 'أنيس المحراب',
   webDir: 'public',
   server: {
     url: 'https://awwad2030.vercel.app',

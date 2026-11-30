@@ -808,13 +808,13 @@ export default function HomePage() {
               className="text-2xl sm:text-3xl font-black text-[#F7EED8] mt-0.5 tracking-wide"
               style={{ fontFamily: "'Amiri', serif" }}
             >
-              نور القرآن
+              {t('app_name', 'أنيس المحراب')}
             </h1>
             <p
               className="text-xs text-[#C8A85B] font-bold mt-0.5"
               style={{ fontFamily: "'Tajawal', sans-serif" }}
             >
-              المصحف الشريف • رفيقك مع القرآن الكريم
+              {t('app_subtitle', 'نور وهدى • رفيقك مع القرآن الكريم')}
             </p>
           </div>
 
@@ -1435,8 +1435,8 @@ export default function HomePage() {
             setShowVoiceAssistantModal(true);
           }}
           className="relative group flex items-center gap-2 p-3 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-[#C8A85B] to-[#997732] text-[#123B2A] font-bold shadow-2xl border-2 border-[#F7EED8] hover:scale-105 active:scale-95 transition-all cursor-pointer ring-4 ring-[#C8A85B]/30"
-          aria-label="المساعد الصوتي لنور القرآن - انطق اسم السورة لتشغيلها بصوتك"
-          title="المساعد الصوتي لنور القرآن - انطق اسم السورة لتشغيلها"
+          aria-label="المساعد الصوتي لأنيس المحراب - انطق اسم السورة لتشغيلها بصوتك"
+          title="المساعد الصوتي لأنيس المحراب - انطق اسم السورة لتشغيلها"
         >
           <span className="text-xl sm:text-2xl animate-bounce">🎙️</span>
           <span className="hidden sm:inline text-xs font-black tracking-wide text-[#123B2A] whitespace-nowrap">

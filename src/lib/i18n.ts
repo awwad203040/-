@@ -22,8 +22,8 @@ export const SUPPORTED_LANGUAGES: LanguageInfo[] = [
 export const TRANSLATIONS = {
   ar: {
     // App & Header
-    app_name: 'نور القرآن',
-    app_subtitle: 'رفيقك مع القرآن ومواقيت الصلاة',
+    app_name: 'أنيس المحراب',
+    app_subtitle: 'نور وهدى • رفيقك مع القرآن ومواقيت الصلاة',
     sadaqah_title: 'صدقة جارية',
     sadaqah_subtitle: 'لوالديَّ أرجو الدعاء لهما بالرحمة والمغفرة ولجميع موتى المسلمين',
     download_app: 'حمّل التطبيق',
@@ -395,8 +395,8 @@ export const TRANSLATIONS = {
 
   en: {
     // App & Header
-    app_name: 'Noor Al-Quran',
-    app_subtitle: 'Your companion with the Quran & Prayer Times',
+    app_name: 'Anis Al-Mihrab',
+    app_subtitle: 'Noor & Huda • Your companion with the Quran & Prayer Times',
     sadaqah_title: 'Ongoing Charity (Sadaqah Jariyah)',
     sadaqah_subtitle: 'For my parents, please pray for mercy and forgiveness for them and all deceased Muslims',
     download_app: 'Download App',
@@ -768,8 +768,8 @@ export const TRANSLATIONS = {
 
   ur: {
     // App & Header
-    app_name: 'نور القرآن',
-    app_subtitle: 'قرآن پاک اور اوقاتِ نماز کا آپ کا ہم سفر',
+    app_name: 'انیس المحراب',
+    app_subtitle: 'نور و ہدیٰ • قرآن پاک اور اوقاتِ نماز کا آپ کا ہم سفر',
     sadaqah_title: 'صدقہ جاریہ',
     sadaqah_subtitle: 'میرے والدین کے لیے، برائے مہربانی ان کے لیے اور تمام مرحوم مسلمانوں کے لیے مغفرت کی دعا کریں',
     download_app: 'ایپ ڈاؤن لوڈ کریں',
@@ -1141,8 +1141,8 @@ export const TRANSLATIONS = {
 
   tr: {
     // App & Header
-    app_name: "Nur'ul Kur'an",
-    app_subtitle: "Kur'an-ı Kerim ve Namaz Vakitleri Rehberiniz",
+    app_name: "Enîsü'l-Mihrâb",
+    app_subtitle: "Nur ve Hüda • Kur'an-ı Kerim ve Namaz Vakitleri Rehberiniz",
     sadaqah_title: 'Sadaka-i Cariye',
     sadaqah_subtitle: 'Anne ve babam için; lütfen onlar ve tüm vefat etmiş Müslümanlar için mağfiret duası ediniz',
     download_app: 'Uygulamayı İndir',

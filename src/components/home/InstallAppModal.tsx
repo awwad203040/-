@@ -109,7 +109,7 @@ export default function InstallAppModal({
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
-              alt="نور القرآن"
+              alt="أنيس المحراب"
               className="w-14 h-14 rounded-2xl border-2 border-[#C8A85B]/50 shadow-md object-cover"
             />
             <div>
@@ -192,12 +192,12 @@ export default function InstallAppModal({
               </div>
               <p className="text-xs leading-relaxed opacity-85" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                 {lang === 'en'
-                  ? 'Your mobile browser automatically installs Noor Al-Quran to your app drawer just like any official app, preserving all your reading progress and settings without needing APK downloads.'
+                  ? 'Your mobile browser automatically installs Anis Al-Mihrab to your app drawer just like any official app, preserving all your reading progress and settings without needing APK downloads.'
                   : lang === 'tr'
-                  ? 'Mobil tarayıcınız, Noor Al-Quran uygulamasını cihazınızın uygulama çekmecesine otomatik olarak yükler; okuma ilerlemeniz ve ayarlarınız korunur, APK indirmenize gerek kalmaz.'
+                  ? 'Mobil tarayıcınız, Enîsü’l-Mihrâb uygulamasını cihazınızın uygulama çekmecesine otomatik olarak yükler; okuma ilerlemeniz ve ayarlarınız korunur, APK indirmenize gerek kalmaz.'
                   : lang === 'ur'
-                  ? 'آپ کا موبائل براؤزر خودکار طور پر نور القرآن کو آپ کے آلے میں باقاعدہ ایپ کی طرح انسٹال کر دیتا ہے، جس سے آپ کے تمام صفحات اور ترتیبات محفوظ رہتی ہیں۔'
-                  : 'يقوم متصفح هاتفك تلقائياً بتثبيت تطبيق نور القرآن في قائمة التطبيقات على شاشة جهازك كأي تطبيق رسمي، مع حفظ كافة صفحاتك وإعداداتك وتحديثاتها التلقائية، وبدون الحاجة لتنزيل ملفات APK.'}
+                  ? 'آپ کا موبائل براؤزر خودکار طور پر انیس المحراب کو آپ کے آلے میں باقاعدہ ایپ کی طرح انسٹال کر دیتا ہے، جس سے آپ کے تمام صفحات اور ترتیبات محفوظ رہتی ہیں۔'
+                  : 'يقوم متصفح هاتفك تلقائياً بتثبيت تطبيق أنيس المحراب في قائمة التطبيقات على شاشة جهازك كأي تطبيق رسمي، مع حفظ كافة صفحاتك وإعداداتك وتحديثاتها التلقائية، وبدون الحاجة لتنزيل ملفات APK.'}
               </p>
             </div>
 
@@ -265,7 +265,7 @@ export default function InstallAppModal({
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
                   <span className="text-xl">📲</span>
-                  <span>{lang === 'en' ? 'Install Noor Al-Quran Instantly on Phone' : lang === 'tr' ? 'Noor Al-Quran’ı Telefona Anında Yükle' : lang === 'ur' ? 'فون پر نور القرآن فوراً انسٹال کریں' : 'تثبيت تطبيق نور القرآن فورياً على الجوال'}</span>
+                  <span>{lang === 'en' ? 'Install Anis Al-Mihrab Instantly on Phone' : lang === 'tr' ? 'Enîsü’l-Mihrâb’ı Telefona Anında Yükle' : lang === 'ur' ? 'فون پر انیس المحراب فوراً انسٹال کریں' : 'تثبيت تطبيق أنيس المحراب فورياً على الجوال'}</span>
                 </button>
 
                 <button
@@ -297,7 +297,7 @@ export default function InstallAppModal({
                 </div>
                 <div className="flex items-start gap-2">
                   <span className="font-bold text-[#123B2A]">3.</span>
-                  <span>{lang === 'en' ? 'The official Noor Al-Quran icon will be added to your home screen, working offline with all settings intact!' : lang === 'tr' ? 'Resmi Noor Al-Quran simgesi ana ekranınıza eklenecek ve tüm ayarlarınız korunarak çevrimdışı çalışacaktır!' : lang === 'ur' ? 'نور القرآن کا آفیشل آئیکن آپ کی ہوم اسکرین پر شامل ہو جائے گا اور تمام سیٹنگز کے ساتھ ہمیشہ کام کرے گا!' : 'سيتم تثبيت أيقونة نور القرآن الرسمية فوراً على جوالك، وتعمل معك دائماً مع حفظ كامل الإعدادات!'}</span>
+                  <span>{lang === 'en' ? 'The official Anis Al-Mihrab icon will be added to your home screen, working offline with all settings intact!' : lang === 'tr' ? 'Resmi Enîsü’l-Mihrâb simgesi ana ekranınıza eklenecek ve tüm ayarlarınız korunarak çevrimdışı çalışacaktır!' : lang === 'ur' ? 'انیس المحراب کا آفیشل آئیکن آپ کی ہوم اسکرین پر شامل ہو جائے گا اور تمام سیٹنگز کے ساتھ ہمیشہ کام کرے گا!' : 'سيتم تثبيت أيقونة أنيس المحراب الرسمية فوراً على جوالك، وتعمل معك دائماً مع حفظ كامل الإعدادات!'}</span>
                 </div>
               </div>
             </div>
@@ -327,11 +327,11 @@ export default function InstallAppModal({
             <div className="bg-white p-4 rounded-3xl border-2 border-[#C8A85B] shadow-md inline-block mx-auto">
               <img
                 src="/noor-download-qr.png"
-                alt={lang === 'en' ? 'Noor Al-Quran download QR code' : lang === 'tr' ? 'Noor Al-Quran indirme QR kodu' : lang === 'ur' ? 'نور القرآن ڈاؤن لوڈ کیو آر کوڈ' : 'باركود تحميل تطبيق نور القرآن'}
+                alt={lang === 'en' ? 'Anis Al-Mihrab download QR code' : lang === 'tr' ? 'Enîsü’l-Mihrâb indirme QR kodu' : lang === 'ur' ? 'انیس المحراب ڈاؤن لوڈ کیو آر کوڈ' : 'باركود تحميل تطبيق أنيس المحراب'}
                 className="w-56 h-56 mx-auto object-contain rounded-xl"
               />
               <div className="mt-2 text-[11px] font-bold text-[#123B2A]">
-                نور القرآن • Noor-AlQuran.apk
+                أنيس المحراب - نور وهدى
               </div>
             </div>
 

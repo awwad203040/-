@@ -9,7 +9,7 @@ interface AnimatedLogoProps {
 export default function AnimatedLogo({
   size = 'lg',
   className = '',
-  alt = 'شعار نور القرآن',
+  alt = 'شعار أنيس المحراب - نور وهدى',
 }: AnimatedLogoProps) {
   // Dimensions & styling mapping
   const sizeConfig = {
