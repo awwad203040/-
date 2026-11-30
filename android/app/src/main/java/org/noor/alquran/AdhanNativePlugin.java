@@ -189,10 +189,10 @@ public class AdhanNativePlugin extends Plugin {
             android.app.DownloadManager.Request req = new android.app.DownloadManager.Request(uri);
             req.setAllowedNetworkTypes(android.app.DownloadManager.Request.NETWORK_WIFI | android.app.DownloadManager.Request.NETWORK_MOBILE);
             req.setAllowedOverRoaming(true);
-            req.setTitle("تحديث نور القرآن");
+            req.setTitle("تحديث أنيس المحراب");
             req.setDescription("جاري تحميل التحديث الجديد وتثبيته تلقائياً...");
             req.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "Noor-AlQuran.apk");
+            req.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "Anis-AlMihrab.apk");
             req.setMimeType("application/vnd.android.package-archive");
 
             long downloadId = dm.enqueue(req);
@@ -354,7 +354,7 @@ public class AdhanNativePlugin extends Plugin {
         try {
             Context context = getContext();
             String title = call.getString("title", "القرآن الكريم");
-            String artist = call.getString("artist", "نور القرآن");
+            String artist = call.getString("artist", "أنيس المحراب");
             boolean isPlaying = Boolean.TRUE.equals(call.getBoolean("isPlaying", false));
 
             MediaNotificationHelper.showOrUpdate(context, title, artist, isPlaying);

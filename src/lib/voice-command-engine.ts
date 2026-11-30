@@ -1,5 +1,5 @@
 // Centralized Arabic Voice Command & Speech Recognition Engine
-// محرك التعرف الصوتي والأوامر المنطوقة للمكفوفين وضعاف البصر - تطبيق نور القرآن
+// محرك التعرف الصوتي والأوامر المنطوقة للمكفوفين وضعاف البصر - تطبيق أنيس المحراب
 
 import { Capacitor } from '@capacitor/core';
 import { SURAH_METADATA, POPULAR_RECITERS } from './quran-meta';

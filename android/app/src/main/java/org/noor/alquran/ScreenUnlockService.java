@@ -84,7 +84,7 @@ public class ScreenUnlockService extends Service {
         if (channel == null) {
             channel = new NotificationChannel(
                     CHANNEL_UNLOCK_ID,
-                    "خدمة نور القرآن الدائمة (الصلاة على النبي ومواقيت الصلاة)",
+                    "خدمة أنيس المحراب الدائمة (الصلاة على النبي ومواقيت الصلاة)",
                     NotificationManager.IMPORTANCE_LOW
             );
             channel.setDescription("تشغيل صوت الصلاة على النبي عند فتح الجوال وعرض مواقيت الصلاة الدائمة في شريط الإشعارات");
@@ -148,7 +148,7 @@ public class ScreenUnlockService extends Service {
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_UNLOCK_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("نور القرآن 📿 • الصلاة على النبي محمد")
+                .setContentTitle("أنيس المحراب 📿 • الصلاة على النبي محمد")
                 .setContentText("الصوت نشط تلقائياً عند فتح وتشغيل شاشة الجوال (مثل الشفيع)")
                 .setColor(Color.parseColor("#123B2A"))
                 .setContentIntent(openPi)

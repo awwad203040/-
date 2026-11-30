@@ -285,7 +285,7 @@ export function useQuranRadio() {
 
     if (state.currentStation) {
       const title = state.currentStation.name;
-      const artist = state.currentStation.description || 'بث مباشر • نور القرآن';
+      const artist = state.currentStation.description || 'بث مباشر • أنيس المحراب';
 
       if ('mediaSession' in navigator) {
         try {

@@ -327,7 +327,7 @@ export async function updateNativeMediaNotification(options: {
   try {
     return await AdhanNative.updateMediaNotification({
       title: options.title,
-      artist: options.artist || 'نور القرآن',
+      artist: options.artist || 'أنيس المحراب',
       isPlaying: options.isPlaying,
     });
   } catch {

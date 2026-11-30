@@ -1107,7 +1107,7 @@ export function useAudioPlayer() {
       const title = formatSurahLabel(state.currentSurah, lang);
       const artist = state.currentReciter
         ? getLocalizedReciterName(state.currentReciter, lang)
-        : (state.reciterName || 'نور القرآن');
+        : (state.reciterName || 'أنيس المحراب');
 
       // 1. Web Standard MediaSession API
       if ('mediaSession' in navigator) {
@@ -1115,7 +1115,7 @@ export function useAudioPlayer() {
           navigator.mediaSession.metadata = new MediaMetadata({
             title,
             artist,
-            album: 'نور القرآن الكريم',
+            album: 'أنيس المحراب - نور وهدى',
             artwork: [
               { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
               { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

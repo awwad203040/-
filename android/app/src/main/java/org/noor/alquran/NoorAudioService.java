@@ -325,7 +325,7 @@ public class NoorAudioService extends Service {
 
         return new NotificationCompat.Builder(this, CHANNEL_ATHKAR_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("نور القرآن 📿 • " + title)
+                .setContentTitle("أنيس المحراب 📿 • " + title)
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -358,7 +358,7 @@ public class NoorAudioService extends Service {
         // Athkar Channel
         NotificationChannel athkarChannel = new NotificationChannel(
                 CHANNEL_ATHKAR_ID,
-                "أذكار نور القرآن (صوتي)",
+                "أذكار أنيس المحراب (صوتي)",
                 NotificationManager.IMPORTANCE_HIGH
         );
         athkarChannel.setDescription("تنبيهات الأذكار والتسبيحات الصوتية الدورية");

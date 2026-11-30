@@ -54,7 +54,7 @@ async function ensureNotificationChannels(soundBase?: string): Promise<void> {
     // 1. Silent Channel for visual-only notifications (avoids overlapping with in-app audio or MediaPlayer)
     await LocalNotifications.createChannel({
       id: SILENT_ATHKAR_CHANNEL_ID,
-      name: 'أذكار نور القرآن (إشعارات هادئة)',
+      name: 'أذكار أنيس المحراب (إشعارات هادئة)',
       description: 'عرض نص الذكر المبارك دون تشغيل صوت مكرر',
       importance: 4, // High importance (heads-up banner) without sound
       visibility: 1, // Public on lockscreen
@@ -68,7 +68,7 @@ async function ensureNotificationChannels(soundBase?: string): Promise<void> {
     if (soundBase) {
       await LocalNotifications.createChannel({
         id: `${AUDIO_ATHKAR_CHANNEL_ID}_${soundBase}`,
-        name: 'أذكار نور القرآن الصوتية',
+        name: 'أذكار أنيس المحراب الصوتية',
         description: 'تنبيهات صوتية للأذكار اليومية',
         importance: 5, // High importance with sound
         visibility: 1,
@@ -156,7 +156,7 @@ export async function showSingleThikrNotification(
         notifications: [
           {
             id: 9999,
-            title: 'نور القرآن 📿',
+            title: 'أنيس المحراب 📿',
             body: thikr.textDisplay,
             channelId: channelId,
             sound: soundBase,
@@ -172,7 +172,7 @@ export async function showSingleThikrNotification(
     } else if ('Notification' in window && Notification.permission === 'granted') {
       if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         const reg = await navigator.serviceWorker.ready;
-        reg.showNotification('نور القرآن 📿', {
+        reg.showNotification('أنيس المحراب 📿', {
           body: thikr.textDisplay,
           icon: '/icon-192.png',
           badge: '/icon-192.png',
@@ -182,7 +182,7 @@ export async function showSingleThikrNotification(
           data: { url: '/', thikrId: thikr.id, audioUrl: thikr.audioUrl },
         } as unknown as NotificationOptions);
       } else {
-        new Notification('نور القرآن 📿', {
+        new Notification('أنيس المحراب 📿', {
           body: thikr.textDisplay,
           icon: '/icon-192.png',
         });

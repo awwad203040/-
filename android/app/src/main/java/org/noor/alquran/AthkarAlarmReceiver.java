@@ -197,7 +197,7 @@ public class AthkarAlarmReceiver extends BroadcastReceiver {
                 if (channel == null) {
                     channel = new NotificationChannel(
                             CHANNEL_ID,
-                            "أذكار نور القرآن الصوتية",
+                            "أذكار أنيس المحراب الصوتية",
                             NotificationManager.IMPORTANCE_HIGH
                     );
                     channel.setDescription("تنبيهات الأذكار والتسبيحات الدورية مع إيقاظ شاشة القفل");
@@ -223,7 +223,7 @@ public class AthkarAlarmReceiver extends BroadcastReceiver {
 
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.mipmap.ic_launcher)
-                    .setContentTitle("نور القرآن 📿 • " + (item.title != null ? item.title : "ذكر"))
+                    .setContentTitle("أنيس المحراب 📿 • " + (item.title != null ? item.title : "ذكر"))
                     .setContentText(item.body != null ? item.body : "")
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(item.body != null ? item.body : ""))
                     .setColor(Color.parseColor("#C8A85B"))

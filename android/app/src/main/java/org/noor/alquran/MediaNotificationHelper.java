@@ -44,7 +44,7 @@ public class MediaNotificationHelper {
     private static boolean lastPlayingState = false;
 
     public static String getLastTitle() { return lastTitle != null ? lastTitle : "القرآن الكريم"; }
-    public static String getLastArtist() { return lastArtist != null ? lastArtist : "نور القرآن"; }
+    public static String getLastArtist() { return lastArtist != null ? lastArtist : "أنيس المحراب"; }
     public static boolean getLastPlayingState() { return lastPlayingState; }
 
     public static boolean isLiveRadioStream() {
@@ -139,7 +139,7 @@ public class MediaNotificationHelper {
             ensureMediaSession(context);
 
             if (title == null || title.trim().isEmpty()) title = "القرآن الكريم";
-            if (artist == null || artist.trim().isEmpty()) artist = "نور القرآن";
+            if (artist == null || artist.trim().isEmpty()) artist = "أنيس المحراب";
 
             lastTitle = title;
             lastArtist = artist;
@@ -171,7 +171,7 @@ public class MediaNotificationHelper {
                 mediaSession.setMetadata(new MediaMetadataCompat.Builder()
                         .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
                         .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
-                        .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "نور القرآن")
+                        .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "أنيس المحراب")
                         .build());
 
                 mediaSession.setActive(true);
@@ -244,7 +244,7 @@ public class MediaNotificationHelper {
                     .setSmallIcon(R.mipmap.ic_launcher)
                     .setContentTitle(title)
                     .setContentText(artist)
-                    .setSubText("نور القرآن")
+                    .setSubText("أنيس المحراب")
                     .setContentIntent(openPi)
                     .setDeleteIntent(stopPi)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
