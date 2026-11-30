@@ -62,6 +62,7 @@ export interface AdhanNativePluginInterface {
   getAppVersion(): Promise<{ versionCode: number; versionName: string }>;
   checkNotificationPolicyAccess(): Promise<{ granted: boolean; error?: string }>;
   openNotificationPolicySettings(): Promise<{ success: boolean }>;
+  setAppLanguage(options: { language: string }): Promise<{ success: boolean }>;
 }
 
 const AdhanNative = registerPlugin<AdhanNativePluginInterface>('AdhanNative');
@@ -346,6 +347,14 @@ export async function openNativeNotificationPolicySettings(): Promise<boolean> {
   }
 }
 
-
-
-
+/**
+ * Synchronizes the user's selected language to native Android SharedPreferences
+ */
+export async function syncAppLanguageToNative(language: string): Promise<boolean> {
+  try {
+    const res = await AdhanNative.setAppLanguage({ language });
+    return Boolean(res && res.success);
+  } catch {
+    return false;
+  }
+}

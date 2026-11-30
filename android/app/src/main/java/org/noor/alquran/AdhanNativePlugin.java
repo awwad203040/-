@@ -505,5 +505,21 @@ public class AdhanNativePlugin extends Plugin {
             }
         }
     }
+
+    @PluginMethod
+    public void setAppLanguage(PluginCall call) {
+        try {
+            String language = call.getString("language", "ar");
+            SharedPreferences prefs = getContext().getSharedPreferences("NoorSilentPrefs", Context.MODE_PRIVATE);
+            prefs.edit().putString("app_language", language).apply();
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            JSObject ret = new JSObject();
+            ret.put("success", false);
+            call.resolve(ret);
+        }
+    }
 }
 

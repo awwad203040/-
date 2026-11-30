@@ -3,6 +3,7 @@
 import type { UserSettings } from '@/types/quran';
 import { POPULAR_RECITERS } from '@/lib/quran-meta';
 import { TAFSIR_RESOURCES } from '@/components/mushaf/PageVersesTafsirDrawer';
+import { SUPPORTED_LANGUAGES, setAppLanguage } from '@/lib/i18n';
 
 interface SettingsPanelProps {
   settings: UserSettings;
@@ -212,6 +213,33 @@ export default function SettingsPanel({
               </option>
             ))}
           </select>
+        </div>
+
+        {/* App Language Selector */}
+        <div className="mb-6">
+          <label className="block text-sm font-medium mb-2" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
+            لغة التطبيق / Language / زبان / Dil
+          </label>
+          <div className="grid grid-cols-2 gap-2">
+            {SUPPORTED_LANGUAGES.map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => {
+                  setAppLanguage(item.code);
+                  onUpdateSettings({ language: item.code });
+                }}
+                className={`py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
+                  (settings.language || 'ar') === item.code
+                    ? 'bg-[#123B2A] text-[#FFD700] border-[#C8A85B]'
+                    : 'bg-white text-[#123B2A] border-[#C8A85B]/40 hover:bg-[#123B2A]/5'
+                }`}
+              >
+                <span>{item.flag}</span>
+                <span>{item.nativeName}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <button

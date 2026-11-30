@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Noor Al-Quran</string>
+    <string name="title_activity_main">Noor Al-Quran</string>
+    <string name="package_name">org.noor.alquran</string>
+    <string name="custom_url_scheme">org.noor.alquran</string>
+    <string name="shortcut_voice_short">Voice Search</string>
+    <string name="shortcut_voice_long">Noor Al-Quran Voice Assistant</string>
+    <string name="shortcut_read_short">Read Quran</string>
+    <string name="shortcut_read_long">Holy Quran Mushaf &amp; Surah Index</string>
+</resources>

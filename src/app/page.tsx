@@ -43,6 +43,8 @@ import { downloadAndInstallNativeUpdate } from '@/lib/adhan-native-bridge';
 import { requestNativePermissions } from '@/lib/athkar-native-bridge';
 import { requestNotificationPermission } from '@/lib/athkar-notifications';
 import { Capacitor } from '@capacitor/core';
+import { useTranslation } from '@/lib/i18n';
+import LanguageModal from '@/components/common/LanguageModal';
 
 export default function HomePage() {
   const router = useRouter();
@@ -75,6 +77,8 @@ export default function HomePage() {
   const [showAudioModal, setShowAudioModal] = useState(false);
   const quranRadio = useQuranRadio();
   const [showRadiosModal, setShowRadiosModal] = useState(false);
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const { t, lang, isRtl, currentLanguageInfo } = useTranslation();
 
   // Refresh reading progress freshly from localStorage
   const refreshProgress = useCallback(() => {
@@ -441,6 +445,7 @@ export default function HomePage() {
     showEditProgressModal,
     showBarcodeModal,
     showInstallModal,
+    showLanguageModal,
   });
 
   useEffect(() => {
@@ -459,6 +464,7 @@ export default function HomePage() {
       showEditProgressModal,
       showBarcodeModal,
       showInstallModal,
+      showLanguageModal,
     };
   });
 
@@ -478,6 +484,7 @@ export default function HomePage() {
     setShowEditProgressModal(false);
     setShowBarcodeModal(false);
     setShowInstallModal(false);
+    setShowLanguageModal(false);
   }, []);
 
   const isAnyHomeModalOpen = Boolean(
@@ -494,7 +501,8 @@ export default function HomePage() {
     showMultiSurahModal ||
     showEditProgressModal ||
     showBarcodeModal ||
-    showInstallModal
+    showInstallModal ||
+    showLanguageModal
   );
 
   const modalHistoryPushedRef = useRef(false);
@@ -538,7 +546,8 @@ export default function HomePage() {
         s.showMultiSurahModal ||
         s.showEditProgressModal ||
         s.showBarcodeModal ||
-        s.showInstallModal
+        s.showInstallModal ||
+        s.showLanguageModal
       );
 
       if (anyOpen) {
@@ -571,7 +580,8 @@ export default function HomePage() {
         s.showMultiSurahModal ||
         s.showEditProgressModal ||
         s.showBarcodeModal ||
-        s.showInstallModal
+        s.showInstallModal ||
+        s.showLanguageModal
       );
 
       if (anyOpen) {
@@ -643,7 +653,7 @@ export default function HomePage() {
   const totalVerses = currentSurahMeta?.versesCount || 7;
 
   return (
-    <div className={`min-h-screen ${audio.currentSurah > 0 ? 'pb-28' : 'pb-8'}`} style={{ backgroundColor: '#FBF8EF' }}>
+    <div className={`min-h-screen ${audio.currentSurah > 0 ? 'pb-28' : 'pb-8'}`} style={{ backgroundColor: '#FBF8EF' }} dir={isRtl ? 'rtl' : 'ltr'}>
       {/* Main Container */}
       <header
         className="px-4 sm:px-6 pt-2.5 pb-5 shadow-md"
@@ -698,24 +708,37 @@ export default function HomePage() {
                     className="text-base sm:text-lg font-black text-[#F7EED8] tracking-wider"
                     style={{ fontFamily: "'Amiri', serif" }}
                   >
-                    صدقة جارية
+                    {t('sadaqah_title')}
                   </h2>
                   <span className="text-base sm:text-lg text-[#C8A85B]">🤲</span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-[#C8A85B] font-medium mt-0.5 truncate max-w-full" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  لوالديَّ أرجو الدعاء لهما بالرحمة والمغفرة ولجميع موتى المسلمين
+                  {t('sadaqah_subtitle')}
                 </p>
-                {/* نافذة صغيرة: حمّل التطبيق (تحولك إلى باركود التحميل) */}
-                <button
-                  type="button"
-                  onClick={() => setShowBarcodeModal(true)}
-                  className="mt-1.5 inline-flex items-center gap-1.5 px-3.5 py-0.5 rounded-full text-xs font-bold bg-[#C8A85B] hover:bg-[#dfc278] text-[#123B2A] border border-[#C8A85B] active:scale-95 transition-all shadow-xs cursor-pointer"
-                  style={{ fontFamily: "'Tajawal', sans-serif" }}
-                  title="اضغط للانتقال إلى باركود تحميل التطبيق"
-                >
-                  <span>📲</span>
-                  <span>حمّل التطبيق</span>
-                </button>
+                {/* نافذة صغيرة: حمّل التطبيق + زر لغة التطبيق */}
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 mt-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => setShowBarcodeModal(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-[#C8A85B] hover:bg-[#dfc278] text-[#123B2A] border border-[#C8A85B] active:scale-95 transition-all shadow-xs cursor-pointer"
+                    style={{ fontFamily: "'Tajawal', sans-serif" }}
+                    title="اضغط للانتقال إلى باركود تحميل التطبيق"
+                  >
+                    <span>📲</span>
+                    <span>{t('download_app')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowLanguageModal(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 text-[#F7EED8] border border-[#C8A85B]/60 active:scale-95 transition-all shadow-xs cursor-pointer"
+                    style={{ fontFamily: "'Tajawal', sans-serif" }}
+                    title={t('select_language')}
+                  >
+                    <span>{currentLanguageInfo.flag}</span>
+                    <span>{currentLanguageInfo.nativeName}</span>
+                  </button>
+                </div>
               </div>
 
               {/* Flashing Islamic Star on the Left (نجمة فلاشية على الشمال قوية ومطابقة لليمين) */}
@@ -789,10 +812,7 @@ export default function HomePage() {
                   className="text-sm sm:text-base font-extrabold text-[#123B2A] flex items-center gap-2"
                   style={{ fontFamily: "'Amiri', serif" }}
                 >
-                  <span>تقدمك في القراءة</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#123B2A] text-[#FFD700] border border-[#C8A85B]/60 shadow-2xs">
-                    صاحب الجوال
-                  </span>
+                  <span>{t('current_progress_title')}</span>
                 </span>
               </div>
 
@@ -807,7 +827,7 @@ export default function HomePage() {
                   title="تعديل صفحة التوقف وعدد الصفحات المقروءة"
                 >
                   <span>✏️</span>
-                  <span>تعديل</span>
+                  <span>{t('edit')}</span>
                 </button>
               </div>
             </div>
@@ -816,16 +836,16 @@ export default function HomePage() {
             <div className="flex items-center justify-between text-xs mb-1.5 bg-white/85 rounded-xl px-2.5 py-1.5 border border-[#C8A85B]/40 shadow-2xs">
               <div className="flex items-center gap-2 min-w-0 truncate">
                 <span className="text-[#123B2A] font-black text-sm sm:text-base shrink-0" style={{ fontFamily: "'Amiri', serif" }}>
-                  صفحة {currentStoppedPage}
+                  {t('page')} {currentStoppedPage}
                 </span>
                 {stoppedSurahMeta && (
                   <span className="text-xs text-[#7A5C1E] font-bold truncate">
-                    ({stoppedSurahMeta.name} • جزء {stoppedSurahMeta.startPage})
+                    ({stoppedSurahMeta.name} • {t('juz')} {stoppedSurahMeta.startPage})
                   </span>
                 )}
               </div>
               <div className="text-[11px] text-[#7A5C1E] flex items-center gap-2 shrink-0 font-bold">
-                <span>{actualPagesRead} من 604 ص</span>
+                <span>{actualPagesRead} {t('of_pages')}</span>
                 <span className="text-[#C8A85B]">•</span>
                 <span className="text-[10px] text-[#7A5C1E]/80">{formatLastReadTime(progress?.updatedAt)}</span>
               </div>
@@ -849,10 +869,10 @@ export default function HomePage() {
               <div className="flex items-center gap-2 truncate min-w-0">
                 <span className="text-sm text-[#FFD700]">▶</span>
                 <span className="truncate">
-                  متابعة القراءة من صفحة {currentStoppedPage} {stoppedSurahMeta ? `(سورة ${stoppedSurahMeta.name})` : ''}
+                  {t('continue_reading')} {currentStoppedPage} {stoppedSurahMeta ? `(سورة ${stoppedSurahMeta.name})` : ''}
                 </span>
               </div>
-              <span className="text-xs font-black text-[#FFD700] shrink-0 mr-2">فتح المصحف ←</span>
+              <span className="text-xs font-black text-[#FFD700] shrink-0 mx-2">{t('open_mushaf')}</span>
             </button>
           </div>
 
@@ -865,24 +885,24 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowReadQuranModal(true);
               }}
-              className="group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl text-right cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-1"
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-1 ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label="اقرأ القرآن - الفهرس الشامل للسور والأجزاء والختمة"
+              aria-label={t('read_quran')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className="text-3xl filter drop-shadow">📖</span>
                 <span className="text-[10px] font-bold text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
-                  فهرس
+                  {t('index')}
                 </span>
               </div>
               <div className="mt-auto">
                 <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                  اقرأ القرآن
+                  {t('read_quran')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  السور • الأجزاء • الختمة
+                  {t('read_quran_sub')}
                 </p>
               </div>
             </button>
@@ -893,7 +913,7 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowAudioModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] text-right cursor-pointer h-28 sm:h-32 overflow-hidden ${
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] cursor-pointer h-28 sm:h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'} ${
                 audio.isPlaying
                   ? 'border-emerald-500 ring-2 ring-emerald-400/50 flash-window-emerald'
                   : 'border-[#C8A85B] flash-window'
@@ -905,7 +925,7 @@ export default function HomePage() {
               }}
               role="button"
               tabIndex={0}
-              aria-label="استمع للقرآن - اختيار القارئ والتلاوة والتكرار"
+              aria-label={t('listen_quran')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className={`text-3xl filter drop-shadow ${audio.isPlaying ? 'animate-pulse' : ''}`}>🎧</span>
@@ -932,11 +952,11 @@ export default function HomePage() {
                     className={`text-base sm:text-lg font-black ${audio.isPlaying ? 'text-[#0B5B43]' : 'text-[#123B2A]'}`}
                     style={{ fontFamily: "'Amiri', serif" }}
                   >
-                    استمع للقرآن
+                    {t('listen_quran')}
                   </h3>
                   {audio.isPlaying && (
                     <span className="text-[9px] bg-emerald-700 text-white px-1.5 py-0.5 rounded-full font-bold shadow-xs">
-                      نشط
+                      {t('active')}
                     </span>
                   )}
                 </div>
@@ -944,7 +964,7 @@ export default function HomePage() {
                   className={`text-[11px] font-bold mt-0.5 truncate ${audio.isPlaying ? 'text-[#083526]' : 'text-[#7A5C1E]'}`}
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
-                  الشيخ: {currentReciter.name}
+                  {t('reciter_prefix')} {currentReciter.name}
                 </p>
               </div>
             </div>
@@ -956,11 +976,11 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowPrayerModal(true);
               }}
-              className="group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl text-right cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-3"
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-3 ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label="أوقات الصلوات - مواقيت الصلاة والآذان"
+              aria-label={t('prayer_times')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className="text-3xl filter drop-shadow">🕌</span>
@@ -970,10 +990,10 @@ export default function HomePage() {
               </div>
               <div className="mt-auto">
                 <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                  أوقات الصلوات
+                  {t('prayer_times')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  متبقي: {prayerTimes.prayerData.nextPrayer.remainingFormatted}
+                  {t('remaining')} {prayerTimes.prayerData.nextPrayer.remainingFormatted}
                 </p>
               </div>
             </button>
@@ -985,7 +1005,7 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowRadiosModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] text-right cursor-pointer h-28 sm:h-32 overflow-hidden ${
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] cursor-pointer h-28 sm:h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'} ${
                 quranRadio.isPlaying
                   ? 'border-amber-600 ring-2 ring-amber-400/50 flash-window-emerald'
                   : 'border-[#C8A85B] active:scale-95 flash-window'
@@ -995,7 +1015,7 @@ export default function HomePage() {
                   ? 'linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 50%, #FFCC80 100%)'
                   : 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label="إذاعات القرآن الكريم - بث مباشر متواصل"
+              aria-label={t('quran_radios')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className="text-3xl filter drop-shadow">📻</span>
@@ -1004,7 +1024,7 @@ export default function HomePage() {
                     ? 'bg-red-600 text-white border-red-500 animate-pulse'
                     : 'bg-[#123B2A] text-[#FFD700] border-[#C8A85B]/60'
                 }`}>
-                  {quranRadio.isPlaying ? 'بث حي LIVE' : 'بث مباشر'}
+                  {quranRadio.isPlaying ? t('live_broadcast_active') : t('live_broadcast')}
                 </span>
               </div>
               <div className="mt-auto">
@@ -1012,13 +1032,13 @@ export default function HomePage() {
                   className={`text-base sm:text-lg font-black ${quranRadio.isPlaying ? 'text-[#7A3E00]' : 'text-[#123B2A]'}`}
                   style={{ fontFamily: "'Amiri', serif" }}
                 >
-                  إذاعات القرآن الكريم
+                  {t('quran_radios')}
                 </h3>
                 <p
                   className={`text-[11px] font-bold mt-0.5 truncate ${quranRadio.isPlaying ? 'text-[#934800]' : 'text-[#7A5C1E]'}`}
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
-                  {quranRadio.isPlaying ? quranRadio.currentStation?.name : 'مصر • السعودية • كبار القراء'}
+                  {quranRadio.isPlaying ? quranRadio.currentStation?.name : t('quran_radios_sub')}
                 </p>
               </div>
             </button>
@@ -1030,24 +1050,24 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowOfflineModal(true);
               }}
-              className="group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl text-right cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-5"
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-5 ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label="تحميل المصحف للقراءة بدون إنترنت"
+              aria-label={t('download_mushaf')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className="text-3xl filter drop-shadow">📥</span>
                 <span className="text-[10px] font-bold text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
-                  بدون نت
+                  {t('offline')}
                 </span>
               </div>
               <div className="mt-auto">
                 <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                  تحميل المصحف
+                  {t('download_mushaf')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  القراءة بدون اتصال
+                  {t('download_mushaf_sub')}
                 </p>
               </div>
             </button>
@@ -1059,7 +1079,7 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowAthkarModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] text-right cursor-pointer h-28 sm:h-32 overflow-hidden ${
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] cursor-pointer h-28 sm:h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'} ${
                 autoAthkar?.settings?.enabled
                   ? 'border-emerald-500 ring-2 ring-emerald-400/40 flash-window-emerald'
                   : 'border-[#C8A85B] active:scale-95 flash-window'
@@ -1067,7 +1087,7 @@ export default function HomePage() {
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label="الأذكار والتسابيح الصوتية التلقائية والصلاة على النبي"
+              aria-label={t('athkar')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className={`text-3xl filter drop-shadow ${autoAthkar?.settings?.enabled ? 'animate-bounce' : ''}`}>🔔</span>
@@ -1076,15 +1096,15 @@ export default function HomePage() {
                     ? 'bg-emerald-800 text-white border-emerald-600'
                     : 'bg-[#123B2A] text-[#FFD700] border-[#C8A85B]/60'
                 }`}>
-                  {autoAthkar?.settings?.enabled ? `كل ${autoAthkar?.settings?.intervalMinutes ?? 10} د` : 'متوقفة'}
+                  {autoAthkar?.settings?.enabled ? `${t('every_mins')} ${autoAthkar?.settings?.intervalMinutes ?? 10} ${t('min_short')}` : t('paused')}
                 </span>
               </div>
               <div className="mt-auto">
                 <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                  الأذكار
+                  {t('athkar')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  أذكار تلقائية وصلاة على النبي
+                  {t('athkar_sub')}
                 </p>
               </div>
             </button>
@@ -1096,24 +1116,24 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowAccessibilityModal(true);
               }}
-              className="group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl text-right cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-7"
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-7 ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label="المكفوفين - تسهيل الوصول والتوجيه الصوتي"
+              aria-label={t('accessibility')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className="text-3xl filter drop-shadow">🦯</span>
                 <span className="text-[10px] font-bold text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
-                  سهولة وصول
+                  {t('access_badge')}
                 </span>
               </div>
               <div className="mt-auto">
                 <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                  المكفوفين
+                  {t('accessibility')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  تسهيل الوصول وقارئ الشاشة
+                  {t('accessibility_sub')}
                 </p>
               </div>
             </button>
@@ -1125,24 +1145,24 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowVoiceAssistantModal(true);
               }}
-              className="group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl text-right cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-8"
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer h-28 sm:h-32 overflow-hidden flash-window flash-delay-8 ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label="نطق السورة - المساعد الصوتي الذكي"
+              aria-label={t('voice_assistant')}
             >
               <div className="flex items-center justify-between w-full">
                 <span className="text-3xl filter drop-shadow animate-bounce">🎙️</span>
                 <span className="text-[10px] font-bold text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
-                  تحكم صوتي
+                  {t('voice_badge')}
                 </span>
               </div>
               <div className="mt-auto">
                 <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                  نطق السورة
+                  {t('voice_assistant')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  انطق اسم السورة لتشغيلها
+                  {t('voice_assistant_sub')}
                 </p>
               </div>
             </button>
@@ -1462,6 +1482,12 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* Language Selection Modal */}
+      <LanguageModal
+        isOpen={showLanguageModal}
+        onClose={() => setShowLanguageModal(false)}
+      />
     </div>
   );
 }

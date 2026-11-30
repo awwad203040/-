@@ -135,7 +135,21 @@ public class PrayerFlipToMuteHelper implements SensorEventListener {
             } catch (Exception ignored) {}
 
             try {
-                Toast.makeText(context, "تم إيقاف صوت الأذان بقلب الهاتف 📱", Toast.LENGTH_SHORT).show();
+                String lang = "ar";
+                try {
+                    android.content.SharedPreferences prefs = context.getSharedPreferences("NoorSilentPrefs", Context.MODE_PRIVATE);
+                    lang = prefs.getString("app_language", "ar");
+                } catch (Exception ignored) {}
+
+                String msg = "تم إيقاف صوت الأذان بقلب الهاتف 📱";
+                if ("en".equals(lang)) {
+                    msg = "Adhan muted by flipping the phone 📱";
+                } else if ("ur".equals(lang)) {
+                    msg = "فون الٹنے پر اذان خاموش ہو گئی 📱";
+                } else if ("tr".equals(lang)) {
+                    msg = "Telefon ters çevrilerek ezan sesi durduruldu 📱";
+                }
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
             } catch (Exception ignored) {}
 
             Runnable action = onFlipAction;

@@ -174,9 +174,13 @@ export function getSettings(): UserSettings {
     selectedReciterId: 7,
     selectedTafsirId: 16,
     pageZoom: 100,
+    language: 'ar',
   };
   const stored = getItem<UserSettings>(STORAGE_KEYS.SETTINGS, defaults);
   const result = { ...defaults, ...stored };
+  if (!result.language) {
+    result.language = 'ar';
+  }
   if (result.selectedTafsirId === 169) {
     result.selectedTafsirId = 16;
   }

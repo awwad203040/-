@@ -133,6 +133,7 @@ export type UserSettings = {
   selectedReciterId?: number;
   selectedTafsirId?: number;
   pageZoom?: number;
+  language?: 'ar' | 'en' | 'ur' | 'tr';
 };
 
 export type SearchResult = {
