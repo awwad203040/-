@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -41,12 +42,22 @@ public class PrayerNotificationHelper {
     private static Bitmap cachedMosqueIcon = null;
 
     /**
-     * Generates a rounded mosque dome icon matching the user's screenshot (Salatuk style)
-     * Soft cyan/sky-blue gradient background, turquoise dome, golden base and crescent.
+     * Generates or loads the luxurious Islamic prayer mosque icon matching the app brand:
+     * Rich emerald green background, 3D golden dome, elegant minarets, radiant crescent.
      */
     public static synchronized Bitmap getSalatukMosqueIcon(Context context) {
         if (cachedMosqueIcon != null && !cachedMosqueIcon.isRecycled()) {
             return cachedMosqueIcon;
+        }
+
+        if (context != null) {
+            try {
+                Bitmap resBmp = BitmapFactory.decodeResource(context.getResources(), R.drawable.ic_salatuk_mosque);
+                if (resBmp != null) {
+                    cachedMosqueIcon = resBmp;
+                    return resBmp;
+                }
+            } catch (Throwable ignored) {}
         }
 
         try {
@@ -54,57 +65,103 @@ public class PrayerNotificationHelper {
             Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
 
-            // 1. Rounded rectangle background with light sky-blue gradient
+            // 1. Rounded rectangle background with deep emerald green gradient
             Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             bgPaint.setShader(new LinearGradient(
                     0, 0, 0, size,
-                    Color.parseColor("#E0F2FE"),
-                    Color.parseColor("#BAE6FD"),
+                    Color.parseColor("#0E3827"),
+                    Color.parseColor("#164E38"),
                     Shader.TileMode.CLAMP
             ));
-            RectF bgRect = new RectF(0, 0, size, size);
+            RectF bgRect = new RectF(4f, 4f, size - 4f, size - 4f);
             canvas.drawRoundRect(bgRect, 44f, 44f, bgPaint);
 
-            // Soft white glowing aura behind the dome (matching Salatuk screenshot)
+            // Subtle gold border
+            Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            borderPaint.setStyle(Paint.Style.STROKE);
+            borderPaint.setStrokeWidth(3f);
+            borderPaint.setColor(Color.parseColor("#D4AF37"));
+            canvas.drawRoundRect(bgRect, 44f, 44f, borderPaint);
+
+            // 2. Soft golden glowing aura behind the dome
             Paint auraPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             auraPaint.setShader(new android.graphics.RadialGradient(
-                    size / 2f, size * 0.58f, size * 0.42f,
-                    Color.argb(200, 255, 255, 255),
+                    size / 2f, size * 0.58f, size * 0.45f,
+                    Color.argb(120, 255, 215, 0),
                     Color.TRANSPARENT,
                     Shader.TileMode.CLAMP
             ));
-            canvas.drawCircle(size / 2f, size * 0.58f, size * 0.42f, auraPaint);
+            canvas.drawCircle(size / 2f, size * 0.58f, size * 0.45f, auraPaint);
 
-            // 2. Base gold arch
+            // 3. Flanking Minarets (Left & Right)
             Paint goldPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            goldPaint.setColor(Color.parseColor("#F59E0B"));
-            RectF baseRect = new RectF(52f, 142f, 140f, 148f);
-            canvas.drawRoundRect(baseRect, 3f, 3f, goldPaint);
+            goldPaint.setColor(Color.parseColor("#E5B839"));
 
-            // 3. Turquoise/Cyan Mosque Dome
+            // Left Minaret
+            RectF leftMinaret = new RectF(36f, 78f, 48f, 146f);
+            canvas.drawRect(leftMinaret, goldPaint);
+            // Left Spire
+            Path leftSpire = new Path();
+            leftSpire.moveTo(36f, 78f);
+            leftSpire.lineTo(42f, 62f);
+            leftSpire.lineTo(48f, 78f);
+            leftSpire.close();
+            canvas.drawPath(leftSpire, goldPaint);
+
+            // Right Minaret
+            RectF rightMinaret = new RectF(144f, 78f, 156f, 146f);
+            canvas.drawRect(rightMinaret, goldPaint);
+            // Right Spire
+            Path rightSpire = new Path();
+            rightSpire.moveTo(144f, 78f);
+            rightSpire.lineTo(150f, 62f);
+            rightSpire.lineTo(156f, 78f);
+            rightSpire.close();
+            canvas.drawPath(rightSpire, goldPaint);
+
+            // 4. Base Gold Pedestal
+            Paint basePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            basePaint.setColor(Color.parseColor("#B45309"));
+            RectF baseRect = new RectF(32f, 144f, 160f, 154f);
+            canvas.drawRoundRect(baseRect, 4f, 4f, basePaint);
+
+            // 5. Majestic Golden Central Dome with gradient
             Paint domePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            domePaint.setColor(Color.parseColor("#0284C7"));
+            domePaint.setShader(new LinearGradient(
+                    60f, 68f, 132f, 144f,
+                    Color.parseColor("#FFF3A1"),
+                    Color.parseColor("#D97706"),
+                    Shader.TileMode.CLAMP
+            ));
             Path domePath = new Path();
-            domePath.moveTo(56f, 142f);
-            domePath.cubicTo(56f, 108f, 76f, 74f, 96f, 72f);
-            domePath.cubicTo(116f, 74f, 136f, 108f, 136f, 142f);
+            domePath.moveTo(56f, 144f);
+            domePath.cubicTo(56f, 102f, 74f, 68f, 96f, 66f);
+            domePath.cubicTo(118f, 68f, 136f, 102f, 136f, 144f);
             domePath.close();
             canvas.drawPath(domePath, domePaint);
 
-            // 4. Dome Spire / Finial
-            goldPaint.setStrokeWidth(3.5f);
-            goldPaint.setStyle(Paint.Style.STROKE);
-            canvas.drawLine(96f, 72f, 96f, 52f, goldPaint);
+            // 6. Mihrab arch glowing doorway in center of dome
+            Paint doorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            doorPaint.setColor(Color.parseColor("#FFFBEB"));
+            RectF doorRect = new RectF(86f, 116f, 106f, 144f);
+            canvas.drawRoundRect(doorRect, 10f, 10f, doorPaint);
 
-            // 5. Crescent Moon
+            // 7. Dome Spire / Finial
+            Paint finialPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            finialPaint.setColor(Color.parseColor("#FFD700"));
+            finialPaint.setStrokeWidth(3.5f);
+            finialPaint.setStyle(Paint.Style.STROKE);
+            canvas.drawLine(96f, 66f, 96f, 48f, finialPaint);
+
+            // 8. Glowing Golden Crescent Moon
             Paint crescentPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            crescentPaint.setColor(Color.parseColor("#0284C7"));
+            crescentPaint.setColor(Color.parseColor("#FFD700"));
             crescentPaint.setStyle(Paint.Style.FILL);
             Path crescentPath = new Path();
-            crescentPath.addCircle(96f, 47f, 9f, Path.Direction.CW);
+            crescentPath.addCircle(96f, 44f, 10f, Path.Direction.CW);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
                 Path innerCircle = new Path();
-                innerCircle.addCircle(96f, 44f, 7.5f, Path.Direction.CW);
+                innerCircle.addCircle(96f, 41f, 8f, Path.Direction.CW);
                 crescentPath.op(innerCircle, Path.Op.DIFFERENCE);
             }
             canvas.drawPath(crescentPath, crescentPaint);
@@ -289,6 +346,8 @@ public class PrayerNotificationHelper {
         Bitmap mosqueIcon = getSalatukMosqueIcon(context);
         if (mosqueIcon != null) {
             customViews.setImageViewBitmap(R.id.salatuk_icon, mosqueIcon);
+        } else {
+            customViews.setImageViewResource(R.id.salatuk_icon, R.drawable.ic_salatuk_mosque);
         }
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
