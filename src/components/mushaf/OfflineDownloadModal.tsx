@@ -9,6 +9,7 @@ import {
   TOTAL_QURAN_PAGES,
   DownloadProgress,
 } from '@/lib/offline-manager';
+import { useTranslation } from '@/lib/i18n';
 
 interface OfflineDownloadModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export default function OfflineDownloadModal({
   nightMode = false,
 }: OfflineDownloadModalProps) {
   const router = useRouter();
+  const { t, isRtl } = useTranslation();
   const [cachedCount, setCachedCount] = useState<number>(0);
   const [isDownloading, setIsDownloading] = useState<boolean>(false);
   const [currentPageDownloading, setCurrentPageDownloading] = useState<number>(0);
@@ -29,14 +31,11 @@ export default function OfflineDownloadModal({
   const [isCleared, setIsCleared] = useState<boolean>(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Refresh cache status whenever modal opens
   const refreshStatus = useCallback(async () => {
     try {
       const stats = await checkOfflineProgress();
       setCachedCount(stats.cachedCount);
-    } catch {
-      // ignore
-    }
+    } catch {}
   }, []);
 
   useEffect(() => {
@@ -47,7 +46,6 @@ export default function OfflineDownloadModal({
     }
   }, [isOpen, refreshStatus]);
 
-  // Clean up controller on unmount
   useEffect(() => {
     return () => {
       if (abortControllerRef.current) {
@@ -61,7 +59,6 @@ export default function OfflineDownloadModal({
     setIsCleared(false);
     setIsDownloading(true);
 
-    // Pre-cache Next.js JS bundles for Mushaf page immediately
     try {
       router.prefetch('/mushaf');
       router.prefetch('/');
@@ -81,7 +78,7 @@ export default function OfflineDownloadModal({
       }
     } catch (err: unknown) {
       if (!abortControllerRef.current?.signal.aborted) {
-        const msg = err instanceof Error ? err.message : 'حدث خطأ أثناء تحميل الصفحات.';
+        const msg = err instanceof Error ? err.message : t('error');
         setErrorMessage(msg);
       }
     } finally {
@@ -137,8 +134,8 @@ export default function OfflineDownloadModal({
         style={{
           backgroundColor: bgColor,
           borderColor: borderColor,
-          direction: 'rtl',
         }}
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -156,18 +153,18 @@ export default function OfflineDownloadModal({
                 className="text-lg font-bold"
                 style={{ color: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
               >
-                تحميل المصحف كاملاً
+                {t('offline_download_title')}
               </h2>
               <p className="text-xs" style={{ color: subTextColor }}>
-                للقراءة والتصفح بدون إنترنت نهائياً
+                {t('offline_download_sub')}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-black/5 active:scale-95 transition"
-            aria-label="إغلاق"
+            className="p-2 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-black/5 active:scale-95 transition cursor-pointer"
+            aria-label={t('close')}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -183,7 +180,7 @@ export default function OfflineDownloadModal({
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-semibold" style={{ color: textColor }}>
-              حالة صفحات المصحف:
+              {t('download_mushaf')}:
             </span>
             <span
               className="text-xs font-bold px-2.5 py-1 rounded-full"
@@ -197,12 +194,12 @@ export default function OfflineDownloadModal({
               }}
             >
               {isComplete
-                ? 'مكتمل 100% جاهز بدون نت'
+                ? `100% ${t('downloaded')}`
                 : isDownloading
-                ? `جاري تحميل صفحة ${currentPageDownloading || cachedCount}... (${percentage}%)`
+                ? `${t('loading')} ${currentPageDownloading || cachedCount} (${percentage}%)`
                 : cachedCount > 0
-                ? 'تحميل جزئي'
-                : 'غير محمل'}
+                ? `${percentage}%`
+                : t('offline')}
             </span>
           </div>
 
@@ -225,12 +222,12 @@ export default function OfflineDownloadModal({
           {/* Progress Stats */}
           <div className="flex items-center justify-between text-xs" style={{ color: subTextColor }}>
             <span>
-              {cachedCount} من {TOTAL_QURAN_PAGES} صفحة
+              {cachedCount} / {TOTAL_QURAN_PAGES} {t('page')}
             </span>
             <span className="font-bold text-sm" style={{ color: '#123B2A' }}>
               {percentage}%
             </span>
-            <span>حجم التقريبي: ~48 ميجابايت</span>
+            <span>~48 MB</span>
           </div>
         </div>
 
@@ -243,10 +240,7 @@ export default function OfflineDownloadModal({
             >
               <span className="text-base">✅</span>
               <div>
-                <p className="font-bold mb-0.5">المصحف كامل ومحفوظ على جهازك!</p>
-                <p className="opacity-90">
-                  يمكنك الآن قراءة وتصفح جميع سور وصفحات القرآن الـ 604 في أي وقت حتى لو كان جهازك في وضع الطيران وبدون إنترنت تماماً.
-                </p>
+                <p className="font-bold mb-0.5">{t('download_complete_msg')}</p>
               </div>
             </div>
           ) : (
@@ -256,10 +250,8 @@ export default function OfflineDownloadModal({
             >
               <span className="text-base">💡</span>
               <div>
-                <p className="font-bold mb-0.5">لماذا ننصح بالتحميل؟</p>
-                <p className="opacity-90">
-                  عند الضغط على &quot;بدء التحميل&quot;، سيتم حفظ جميع صفحات مجمع الملك فهد بجودة عالية داخل ذاكرة جهازك، ولن تستهلك باقة الإنترنت مجدداً عند القراءة.
-                </p>
+                <p className="font-bold mb-0.5">{t('offline_download_title')}</p>
+                <p className="opacity-90">{t('offline_download_sub')}</p>
               </div>
             </div>
           )}
@@ -274,7 +266,7 @@ export default function OfflineDownloadModal({
           {isCleared && (
             <div className="p-3 rounded-xl bg-green-100 text-green-700 text-xs flex items-center gap-2">
               <span>🗑️</span>
-              <span>تم مسح الصفحات المخزنة بنجاح لتوفير المساحة.</span>
+              <span>{t('done')}</span>
             </div>
           )}
         </div>
@@ -298,7 +290,7 @@ export default function OfflineDownloadModal({
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  <span>{cachedCount > 0 ? 'متابعة تحميل باقي الصفحات' : 'بدء تحميل صفحات المصحف كاملة (604)'}</span>
+                  <span>{t('start_download_btn')}</span>
                 </button>
               ) : (
                 <button
@@ -308,7 +300,7 @@ export default function OfflineDownloadModal({
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>إيقاف مؤقت للتحميل (صفحة {currentPageDownloading || cachedCount})</span>
+                  <span>{t('pause_download_btn')} ({t('page')} {currentPageDownloading || cachedCount})</span>
                 </button>
               )}
             </>
@@ -329,7 +321,7 @@ export default function OfflineDownloadModal({
                 }}
               >
                 <span>📖</span>
-                <span>فتح المصحف والبدء بالقراءة الآن</span>
+                <span>{t('open_mushaf')}</span>
               </button>
             </div>
           )}
@@ -342,7 +334,7 @@ export default function OfflineDownloadModal({
                 onClick={handleClearCache}
                 className="flex-1 py-2.5 px-3 rounded-xl text-xs font-medium text-red-600 hover:bg-red-50 active:scale-98 transition border border-red-200 cursor-pointer"
               >
-                مسح الصفحات المخزنة
+                {t('clear_download_btn')}
               </button>
             )}
 
@@ -355,7 +347,7 @@ export default function OfflineDownloadModal({
                 color: '#123B2A',
               }}
             >
-              إغلاق
+              {t('close')}
             </button>
           </div>
         </div>

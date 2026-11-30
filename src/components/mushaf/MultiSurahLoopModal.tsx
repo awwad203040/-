@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { SURAH_METADATA } from '@/lib/quran-meta';
+import { useTranslation } from '@/lib/i18n';
 
 interface MultiSurahLoopModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export default function MultiSurahLoopModal({
   onStartPlayback,
   currentPlayingSurah,
 }: MultiSurahLoopModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [selectedList, setSelectedList] = useState<number[]>(selectedSurahs || []);
   const [isEnabled, setIsEnabled] = useState<boolean>(isMultiSurahLoop);
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,7 +60,6 @@ export default function MultiSurahLoopModal({
     const enabled = isEnabled && selectedList.length > 0;
     onSave(selectedList, enabled);
     if (startNow && selectedList.length > 0 && onStartPlayback) {
-      // Start with first selected surah or current if already in list
       const target =
         currentPlayingSurah && selectedList.includes(currentPlayingSurah)
           ? currentPlayingSurah
@@ -74,13 +75,13 @@ export default function MultiSurahLoopModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="تكرار مجموعة من السور"
+      aria-label={t('multi_surah_modal_title')}
     >
       {/* Modal Dialog */}
       <div
         className="relative w-full max-w-2xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl border-2 border-[#C8A85B]/70 flash-modal-window"
         style={{ backgroundColor: '#FBF8EF', color: '#17231D' }}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -94,17 +95,17 @@ export default function MultiSurahLoopModal({
             </div>
             <div>
               <h2 className="text-lg font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                تكرار مجموعة سور
+                {t('multi_surah_modal_title')}
               </h2>
               <p className="text-xs opacity-80" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                حدد عدة سور لتكرار الاستماع إليها بالتتابع بصوت القارئ
+                {t('multi_surah_modal_sub')}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={t('close')}
             className="p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -120,12 +121,12 @@ export default function MultiSurahLoopModal({
             <span className="text-xl">{isEnabled && selectedList.length > 0 ? '🟢' : '⚪'}</span>
             <div>
               <div className="text-xs md:text-sm font-bold text-[#123B2A]">
-                تفعيل تكرار السور المحددة
+                {t('multi_surah_enable_toggle')}
               </div>
               <div className="text-[11px] text-[#17231D]/70">
                 {selectedList.length > 0
-                  ? `سيتم تكرار ${selectedList.length} سور بالتتابع عند انتهاء كل سورة`
-                  : 'حدد سورة أو أكثر أدناه للتكرار'}
+                  ? `${selectedList.length} ${t('surah')}`
+                  : t('multi_surah_modal_sub')}
               </div>
             </div>
           </div>
@@ -139,7 +140,7 @@ export default function MultiSurahLoopModal({
           >
             <div
               className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow-md transition-all ${
-                isEnabled ? 'right-5' : 'right-1'
+                isEnabled ? (isRtl ? 'right-5' : 'left-5') : (isRtl ? 'right-1' : 'left-1')
               }`}
             />
           </button>
@@ -147,14 +148,14 @@ export default function MultiSurahLoopModal({
 
         {/* Quick Selection Presets */}
         <div className="px-5 py-2.5 bg-[#123B2A]/5 border-b border-[#C8A85B]/20 shrink-0">
-          <div className="text-[11px] font-bold text-[#123B2A] mb-1.5">⚡ مجموعات سريعة جاهزة:</div>
+          <div className="text-[11px] font-bold text-[#123B2A] mb-1.5">{t('multi_surah_presets_title')}</div>
           <div className="flex flex-wrap gap-1.5 text-xs">
             <button
               type="button"
               onClick={() => handleApplyPreset([112, 113, 114])}
               className="px-2.5 py-1 rounded-lg bg-white border border-[#C8A85B]/40 text-[#123B2A] font-bold hover:bg-[#C8A85B]/20 transition-colors cursor-pointer text-[11px]"
             >
-              ✨ المعوذات والإخلاص (3)
+              ✨ 112 - 114 (3)
             </button>
             <button
               type="button"
@@ -165,21 +166,21 @@ export default function MultiSurahLoopModal({
               }}
               className="px-2.5 py-1 rounded-lg bg-white border border-[#C8A85B]/40 text-[#123B2A] font-bold hover:bg-[#C8A85B]/20 transition-colors cursor-pointer text-[11px]"
             >
-              🌿 قصار السور (الضحى للناس - 22)
+              🌿 93 - 114 (22)
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset([18, 62])}
               className="px-2.5 py-1 rounded-lg bg-white border border-[#C8A85B]/40 text-[#123B2A] font-bold hover:bg-[#C8A85B]/20 transition-colors cursor-pointer text-[11px]"
             >
-              🕌 الكهف والجمعة (2)
+              🕌 18, 62 (2)
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset([36, 56, 67])}
               className="px-2.5 py-1 rounded-lg bg-white border border-[#C8A85B]/40 text-[#123B2A] font-bold hover:bg-[#C8A85B]/20 transition-colors cursor-pointer text-[11px]"
             >
-              ⭐ يس والواقعة والملك (3)
+              ⭐ 36, 56, 67 (3)
             </button>
             {selectedList.length > 0 && (
               <button
@@ -187,7 +188,7 @@ export default function MultiSurahLoopModal({
                 onClick={() => setSelectedList([])}
                 className="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-bold hover:bg-rose-100 transition-colors cursor-pointer text-[11px]"
               >
-                ✕ مسح التحديد ({selectedList.length})
+                ✕ {t('multi_surah_clear_selection')} ({selectedList.length})
               </button>
             )}
           </div>
@@ -197,7 +198,7 @@ export default function MultiSurahLoopModal({
         <div className="p-3 bg-white/50 border-b border-[#C8A85B]/20 shrink-0">
           <input
             type="text"
-            placeholder="🔍 ابحث عن سورة بالاسم أو الرقم..."
+            placeholder={`🔍 ${t('search_surahs_placeholder')}`}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full px-3.5 py-2 rounded-xl border border-[#C8A85B]/30 bg-white text-xs text-[#123B2A] focus:outline-hidden focus:border-[#123B2A]"
@@ -208,12 +209,13 @@ export default function MultiSurahLoopModal({
         <div className="flex-1 overflow-y-auto p-4 space-y-1.5">
           {filteredSurahs.map((surah) => {
             const isSelected = selectedList.includes(surah.number);
+            const sName = lang === 'en' ? surah.englishName : surah.name;
             return (
               <button
                 key={surah.number}
                 type="button"
                 onClick={() => toggleSurah(surah.number)}
-                className={`w-full p-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer text-right ${
+                className={`w-full p-2.5 rounded-xl border transition-all flex items-center justify-between cursor-pointer ${isRtl ? 'text-right' : 'text-left'} ${
                   isSelected
                     ? 'bg-[#123B2A]/10 border-[#C8A85B] shadow-xs'
                     : 'bg-white border-[#C8A85B]/20 hover:bg-[#C8A85B]/10'
@@ -231,17 +233,17 @@ export default function MultiSurahLoopModal({
                   </span>
                   <div>
                     <span className="font-bold text-sm text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
-                      {surah.number}. سورة {surah.name}
+                      {surah.number}. {t('surah')} {sName}
                     </span>
-                    <span className="text-[11px] text-[#17231D]/60 mr-2">
-                      ({surah.versesCount} آية - {surah.revelationPlace === 'makkah' ? 'مكية' : 'مدنية'})
+                    <span className="text-[11px] text-[#17231D]/60 mx-2">
+                      ({surah.versesCount} {t('ayah')} • {surah.revelationPlace === 'makkah' ? t('meccan') : t('medinan')})
                     </span>
                   </div>
                 </div>
 
                 {isSelected && (
                   <span className="text-[11px] font-bold text-[#0B5B43] bg-emerald-500/15 px-2 py-0.5 rounded-full">
-                    ضمن التكرار
+                    ✓
                   </span>
                 )}
               </button>
@@ -252,7 +254,7 @@ export default function MultiSurahLoopModal({
         {/* Footer Actions */}
         <footer className="p-4 bg-white border-t border-[#C8A85B]/30 flex items-center justify-between gap-3 shrink-0">
           <div className="text-xs font-bold text-[#123B2A]">
-            المحدد للتكرار: <span className="text-[#C8A85B] text-sm">{selectedList.length}</span> سورة
+            {t('selected_surahs_for_loop')}: <span className="text-[#C8A85B] text-sm">{selectedList.length}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -261,7 +263,7 @@ export default function MultiSurahLoopModal({
               onClick={() => handleSave(false)}
               className="px-4 py-2 rounded-xl text-xs font-bold bg-[#FBF8EF] text-[#123B2A] border border-[#C8A85B]/40 hover:bg-[#C8A85B]/20 transition-all cursor-pointer"
             >
-              حفظ
+              {t('save')}
             </button>
             <button
               type="button"
@@ -274,7 +276,7 @@ export default function MultiSurahLoopModal({
               }`}
             >
               <span>▶</span>
-              <span>بدء تشغيل وتكرار السور</span>
+              <span>{t('multi_surah_start_btn')}</span>
             </button>
           </div>
         </footer>

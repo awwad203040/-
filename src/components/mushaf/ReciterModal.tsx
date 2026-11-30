@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { POPULAR_RECITERS, type ReciterInfo } from '@/lib/quran-meta';
+import { useTranslation } from '@/lib/i18n';
 
 interface ReciterModalProps {
   isOpen: boolean;
@@ -20,11 +21,11 @@ export default function ReciterModal({
   nightMode = false,
   onOpenOfflineAudio,
 }: ReciterModalProps) {
+  const { t, isRtl } = useTranslation();
   const [reciters, setReciters] = useState<ReciterInfo[]>(POPULAR_RECITERS);
   const [search, setSearch] = useState('');
 
   useEffect(() => {
-    // Try to fetch additional reciters from API if available
     fetch('/api/quran/reciters')
       .then((res) => {
         if (!res.ok) return null;
@@ -48,15 +49,12 @@ export default function ReciterModal({
               englishName: r.englishName || r.reciter_name || r.style || '',
             }));
 
-          // Merge avoiding duplicates
           const ids = new Set(POPULAR_RECITERS.map((p) => p.id));
           const additions = mapped.filter((m) => !ids.has(m.id) && m.name);
           setReciters([...POPULAR_RECITERS, ...additions]);
         }
       })
-      .catch(() => {
-        // Fallback to default popular reciters
-      });
+      .catch(() => {});
   }, []);
 
   if (!isOpen) return null;
@@ -79,13 +77,13 @@ export default function ReciterModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="اختيار القارئ"
+      aria-label={t('select_reciter')}
     >
       {/* Modal */}
       <div
         className="relative w-full max-w-2xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl border-2 border-[#C8A85B]/60 flash-modal-window"
         style={{ backgroundColor: bgColor, color: textColor }}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -96,13 +94,13 @@ export default function ReciterModal({
           <div className="flex items-center gap-2">
             <span className="text-xl">🎙️</span>
             <h2 className="text-lg font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-              اختيار القارئ
+              {t('select_reciter')}
             </h2>
           </div>
           <button
             onClick={onClose}
-            aria-label="إغلاق"
-            className="p-2 rounded-full hover:bg-white/10"
+            aria-label={t('close')}
+            className="p-2 rounded-full hover:bg-white/10 cursor-pointer"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -117,7 +115,7 @@ export default function ReciterModal({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="ابحث عن قارئ..."
+            placeholder={t('search_reciter_placeholder')}
             className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none"
             style={{
               borderColor: '#C8A85B',
@@ -142,12 +140,12 @@ export default function ReciterModal({
             >
               <div className="flex items-center gap-2">
                 <span className="text-base">📥</span>
-                <div className="text-right">
-                  <div className="font-extrabold text-[#C8A85B]">تنزيل صوت الشيخ بدون نت</div>
-                  <div className="text-[10px] text-white/70">تحميل السور والاستماع إليها في أي وقت دون اتصال بالإنترنت</div>
+                <div className={isRtl ? 'text-right' : 'text-left'}>
+                  <div className="font-extrabold text-[#C8A85B]">{t('offline_audio_modal_title')}</div>
+                  <div className="text-[10px] text-white/70">{t('offline_audio_modal_sub')}</div>
                 </div>
               </div>
-              <span className="text-sm font-bold bg-[#C8A85B] text-[#123B2A] px-2 py-0.5 rounded-lg">فتح</span>
+              <span className="text-sm font-bold bg-[#C8A85B] text-[#123B2A] px-2 py-0.5 rounded-lg">{t('done')}</span>
             </button>
           </div>
         )}
@@ -163,7 +161,7 @@ export default function ReciterModal({
                   onSelectReciter(reciter.id, reciter.name);
                   onClose();
                 }}
-                className="w-full flex items-center justify-between p-3.5 rounded-xl text-right transition-all border"
+                className={`w-full flex items-center justify-between p-3.5 rounded-xl transition-all border cursor-pointer ${isRtl ? 'text-right' : 'text-left'}`}
                 style={{
                   backgroundColor: isSelected
                     ? 'rgba(200,168,91,0.18)'
@@ -188,7 +186,7 @@ export default function ReciterModal({
 
                 {isSelected && (
                   <span
-                    className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                    className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
                     style={{ backgroundColor: '#C8A85B' }}
                   >
                     ✓

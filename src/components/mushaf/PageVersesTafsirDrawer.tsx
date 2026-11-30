@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import type { Verse } from '@/types/quran';
 import { SURAH_METADATA } from '@/lib/quran-meta';
+import { useTranslation } from '@/lib/i18n';
 
 export interface TafsirOption {
   id: number;
@@ -134,6 +135,7 @@ export default function PageVersesTafsirDrawer({
   isPlayingAudio = false,
   playingVerseKey = null,
 }: PageVersesTafsirDrawerProps) {
+  const { t, isRtl } = useTranslation();
   const [selectedVerseIndex, setSelectedVerseIndex] = useState(0);
   const [activeTafsirId, setActiveTafsirId] = useState(selectedTafsirId || 16);
   const [tafsirText, setTafsirText] = useState<string>('');
@@ -270,7 +272,7 @@ export default function PageVersesTafsirDrawer({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
-      dir="rtl"
+      dir={isRtl ? 'rtl' : 'ltr'}
       role="dialog"
       aria-modal="true"
     >
@@ -292,19 +294,16 @@ export default function PageVersesTafsirDrawer({
                 className="text-xs sm:text-base md:text-lg font-bold leading-tight flex items-center gap-1.5 sm:gap-2 flex-wrap"
                 style={{ fontFamily: "'Tajawal', sans-serif" }}
               >
-                <span>آيات وتفسير صفحة {currentPage}</span>
+                <span>{t('tafsir_drawer_title')} {t('page')} {currentPage}</span>
                 {surahNameDisplay && (
                   <span className="text-[11px] sm:text-xs text-[#C8A85B] font-bold">
                     ({surahNameDisplay})
                   </span>
                 )}
                 <span className="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-[#C8A85B] text-[#123B2A] font-bold">
-                  {verses.length} آيات
+                  {verses.length} {t('ayah')}
                 </span>
               </h2>
-              <p className="text-[10px] sm:text-xs text-white/75 mt-0.5 hidden xs:block truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                تنقل حر بين آيات السورة: الآيات يميناً، والتفاسير المعتمدة ونَصّ التفسير يساراً
-              </p>
             </div>
           </div>
 
@@ -316,21 +315,21 @@ export default function PageVersesTafsirDrawer({
                 onClick={handleNextBatch}
                 disabled={currentPage >= 604}
                 className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white hover:bg-white/20 active:scale-95 disabled:opacity-20 cursor-pointer"
-                title="الانتقال لصفحة تالية (الآيات التالية)"
+                title={t('next_page_btn')}
               >
-                ◀
+                {isRtl ? '◀' : '▶'}
               </button>
               <span className="text-[10px] sm:text-xs font-bold px-1" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                صـ {currentPage}
+                {t('page')} {currentPage}
               </span>
               <button
                 type="button"
                 onClick={handlePrevBatch}
                 disabled={currentPage <= 1}
                 className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-xs font-bold text-white hover:bg-white/20 active:scale-95 disabled:opacity-20 cursor-pointer"
-                title="الانتقال لصفحة سابقة (الآيات السابقة)"
+                title={t('prev_page_btn')}
               >
-                ▶
+                {isRtl ? '▶' : '◀'}
               </button>
             </div>
 
@@ -338,8 +337,8 @@ export default function PageVersesTafsirDrawer({
               type="button"
               onClick={onClose}
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white/80 hover:bg-white/15 active:scale-95 text-lg transition cursor-pointer"
-              aria-label="إغلاق النافذة"
-              title="إغلاق (✕)"
+              aria-label={t('close')}
+              title={t('close')}
             >
               ✕
             </button>
@@ -352,7 +351,7 @@ export default function PageVersesTafsirDrawer({
         <div className="flex-1 flex flex-row overflow-hidden min-h-0 divide-x divide-x-reverse divide-[#C8A85B]/30">
           
           {/* ======================================================================= */}
-          {/* RIGHT COLUMN (اليمين): قائمة آيات الصفحة مع أزرار التنقل السريع           */}
+          {/* RIGHT COLUMN: قائمة آيات الصفحة مع أزرار التنقل السريع                   */}
           {/* ======================================================================= */}
           <div className="w-[38%] xs:w-[40%] sm:w-[42%] md:w-[35%] lg:w-[32%] flex flex-col h-full bg-black/5 shrink-0 overflow-hidden">
             {/* Column Header with Batch Nav Buttons */}
@@ -362,14 +361,14 @@ export default function PageVersesTafsirDrawer({
                 onClick={handleNextBatch}
                 disabled={currentPage >= 604}
                 className="px-1.5 py-0.5 rounded-md bg-[#123B2A]/10 hover:bg-[#123B2A]/20 active:scale-95 disabled:opacity-20 text-[9px] sm:text-[10px] font-bold cursor-pointer transition"
-                title={`الآيات التالية (صفحة ${currentPage + 1})`}
+                title={`${t('next')} (${t('page')} ${currentPage + 1})`}
               >
-                ◀ التالية
+                {isRtl ? '◀ ' + t('next') : t('next') + ' ▶'}
               </button>
 
               <span className="flex items-center gap-1 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                 <span>📜</span>
-                <span>الآيات ({verses.length})</span>
+                <span>{t('ayah')} ({verses.length})</span>
               </span>
 
               <button
@@ -377,9 +376,9 @@ export default function PageVersesTafsirDrawer({
                 onClick={handlePrevBatch}
                 disabled={currentPage <= 1}
                 className="px-1.5 py-0.5 rounded-md bg-[#123B2A]/10 hover:bg-[#123B2A]/20 active:scale-95 disabled:opacity-20 text-[9px] sm:text-[10px] font-bold cursor-pointer transition"
-                title={`الآيات السابقة (صفحة ${currentPage - 1})`}
+                title={`${t('prev')} (${t('page')} ${currentPage - 1})`}
               >
-                السابقة ▶
+                {isRtl ? t('prev') + ' ▶' : '◀ ' + t('prev')}
               </button>
             </div>
 
@@ -388,7 +387,7 @@ export default function PageVersesTafsirDrawer({
               {verses.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-6 text-center text-xs text-gray-500">
                   <div className="w-5 h-5 border-2 border-[#C8A85B] border-t-transparent rounded-full animate-spin mb-2" />
-                  <span>جارٍ تحميل آيات الصفحة...</span>
+                  <span>{t('loading')}</span>
                 </div>
               ) : (
                 verses.map((verse, idx) => {
@@ -423,7 +422,7 @@ export default function PageVersesTafsirDrawer({
                             }`}
                             style={{ fontFamily: "'Tajawal', sans-serif" }}
                           >
-                            الآية {verse.verseKey}
+                            {t('ayah')} {verse.verseKey}
                           </span>
                           <button
                             type="button"
@@ -434,7 +433,7 @@ export default function PageVersesTafsirDrawer({
                               }
                             }}
                             className="p-1 rounded-md text-[10px] text-[#C8A85B] hover:bg-black/10 transition cursor-pointer"
-                            title="نسخ نص هذه الآية"
+                            title={t('copy')}
                           >
                             📋
                           </button>
@@ -443,12 +442,11 @@ export default function PageVersesTafsirDrawer({
                           {isPlayingAudio && playingVerseKey === verse.verseKey && (
                             <span className="text-[10px] text-[#C8A85B] font-bold animate-pulse flex items-center gap-0.5">
                               <span>🔊</span>
-                              <span>تلاوة</span>
                             </span>
                           )}
                           {isSelected && (
                             <span className="text-[10px] text-[#C8A85B] font-bold">
-                              ✓ نشطة
+                              ✓
                             </span>
                           )}
                         </div>
@@ -456,6 +454,7 @@ export default function PageVersesTafsirDrawer({
 
                       <p
                         className="text-xs sm:text-sm md:text-base leading-relaxed font-bold select-text cursor-text"
+                        dir="rtl"
                         style={{
                           fontFamily: "'Amiri', serif",
                           userSelect: 'text',
@@ -472,7 +471,7 @@ export default function PageVersesTafsirDrawer({
           </div>
 
           {/* ======================================================================= */}
-          {/* LEFT COLUMN (اليسار): قائمة التفاسير وعرض تفسير الآية المختارة          */}
+          {/* LEFT COLUMN: قائمة التفاسير وعرض تفسير الآية المختارة                    */}
           {/* ======================================================================= */}
           <div className="w-[62%] xs:w-[60%] sm:w-[58%] md:w-[65%] lg:w-[68%] flex flex-col h-full flex-1 overflow-hidden bg-transparent">
             
@@ -485,7 +484,7 @@ export default function PageVersesTafsirDrawer({
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
                   <span className="text-sm sm:text-base text-[#C8A85B]">📚</span>
-                  <span className="inline">المفسر:</span>
+                  <span className="inline">{t('tafsir_mufassir_label')}</span>
                 </label>
 
                 {/* Dropdown Selector */}
@@ -511,13 +510,13 @@ export default function PageVersesTafsirDrawer({
 
               {/* Quick Tafsir Chips for 1-Click Access */}
               <div className="flex items-center gap-1 overflow-x-auto pb-0.5 no-scrollbar">
-                {TAFSIR_RESOURCES.map((t) => {
-                  const isCur = t.id === activeTafsirId;
+                {TAFSIR_RESOURCES.map((res) => {
+                  const isCur = res.id === activeTafsirId;
                   return (
                     <button
-                      key={t.id}
+                      key={res.id}
                       type="button"
-                      onClick={() => handleTafsirChange(t.id)}
+                      onClick={() => handleTafsirChange(res.id)}
                       className={`px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                         isCur
                           ? 'bg-[#123B2A] text-[#C8A85B] shadow-xs scale-105'
@@ -525,7 +524,7 @@ export default function PageVersesTafsirDrawer({
                       }`}
                       style={{ fontFamily: "'Tajawal', sans-serif" }}
                     >
-                      {t.name}
+                      {res.name}
                     </button>
                   );
                 })}
@@ -540,7 +539,7 @@ export default function PageVersesTafsirDrawer({
                     className="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-[#123B2A] text-[#C8A85B] shadow-2xs"
                     style={{ fontFamily: "'Tajawal', sans-serif" }}
                   >
-                    الآية {selectedVerse.verseKey}
+                    {t('ayah')} {selectedVerse.verseKey}
                   </span>
                   <span className="text-[11px] text-[#0B5B43] font-bold hidden sm:inline">
                     {currentTafsirMeta.name}
@@ -561,10 +560,10 @@ export default function PageVersesTafsirDrawer({
                             : 'bg-[#123B2A] hover:bg-[#0B5B43] text-white'
                         }`}
                         style={{ fontFamily: "'Tajawal', sans-serif" }}
-                        title={isThisVersePlaying ? "إيقاف التلاوة" : "تشغيل صوت القارئ لهذه الآية"}
+                        title={isThisVersePlaying ? t('tafsir_stop_audio') : t('tafsir_play_audio')}
                       >
                         <span className="text-sm">{isThisVersePlaying ? '⏹' : '▶'}</span>
-                        <span className="font-bold">{isThisVersePlaying ? 'إيقاف الصوت' : 'تشغيل الصوت'}</span>
+                        <span className="font-bold">{isThisVersePlaying ? t('tafsir_stop_audio') : t('tafsir_play_audio')}</span>
                       </button>
                     );
                   })()}
@@ -573,10 +572,10 @@ export default function PageVersesTafsirDrawer({
                     onClick={handleCopy}
                     className="px-2.5 py-1 rounded-xl bg-[#C8A85B] hover:bg-[#b5954a] text-[#123B2A] text-xs font-bold flex items-center gap-1 active:scale-95 transition-all shadow-xs cursor-pointer"
                     style={{ fontFamily: "'Tajawal', sans-serif" }}
-                    title="نسخ نص الآية وتفسيرها"
+                    title={t('copy')}
                   >
                     <span className="text-xs">{copied ? '✓' : '📋'}</span>
-                    <span className="font-bold">{copied ? 'تم النسخ' : 'نسخ'}</span>
+                    <span className="font-bold">{copied ? t('copied_toast') : t('copy')}</span>
                   </button>
                 </div>
               </div>
@@ -588,7 +587,7 @@ export default function PageVersesTafsirDrawer({
                 <div className="space-y-3 py-6">
                   <div className="flex items-center justify-center gap-2 text-xs font-bold text-[#123B2A]">
                     <div className="w-5 h-5 border-2 border-[#C8A85B] border-t-transparent rounded-full animate-spin" />
-                    <span>جارٍ تحميل تفسير {currentTafsirMeta.name}...</span>
+                    <span>{t('loading')}</span>
                   </div>
                   {[...Array(6)].map((_, i) => (
                     <div
@@ -605,15 +604,12 @@ export default function PageVersesTafsirDrawer({
                   <p className="text-xs sm:text-sm font-bold text-red-700 mb-1" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                     ⚠️ {error}
                   </p>
-                  <p className="text-[11px] text-red-600 mb-3" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                    تأكد من تشغيل الإنترنت أو اختر مفسراً آخر من القائمة أعلاه
-                  </p>
                   <button
                     type="button"
                     onClick={() => handleTafsirChange(activeTafsirId)}
                     className="px-3.5 py-1.5 rounded-xl bg-[#123B2A] text-white text-xs font-bold hover:bg-[#0B5B43] active:scale-95 transition cursor-pointer"
                   >
-                    إعادة المحاولة
+                    {t('tafsir_retry')}
                   </button>
                 </div>
               )}
@@ -622,6 +618,7 @@ export default function PageVersesTafsirDrawer({
                 <div className="animate-fadeIn">
                   <div
                     className="prose prose-sm sm:prose-base max-w-none text-[#17231D] leading-relaxed sm:leading-loose text-justify font-bold [&_*]:font-bold [&_p]:font-bold"
+                    dir={isRtl ? 'rtl' : 'ltr'}
                     style={{
                       fontFamily: "'Amiri', serif",
                       fontSize: '1.15rem',
@@ -632,7 +629,7 @@ export default function PageVersesTafsirDrawer({
                     dangerouslySetInnerHTML={{ __html: tafsirText }}
                   />
                   <div className="mt-6 pt-3 border-t border-[#C8A85B]/30 flex items-center justify-between text-[11px] text-gray-500 font-sans">
-                    <span>المصدر: {currentTafsirMeta.author}</span>
+                    <span>{currentTafsirMeta.author}</span>
                     <span className="font-bold text-[#C8A85B]">نور القرآن</span>
                   </div>
                 </div>
@@ -647,9 +644,9 @@ export default function PageVersesTafsirDrawer({
                 disabled={currentPage >= 604 && selectedVerseIndex >= verses.length - 1}
                 className="flex-1 py-1.5 sm:py-2 px-2.5 rounded-xl border border-[#C8A85B]/60 bg-[#123B2A] text-white hover:bg-[#0B5B43] active:scale-95 transition-all text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed shadow-2xs"
                 style={{ fontFamily: "'Tajawal', sans-serif" }}
-                title="الآية التالية (ينتقل تلقائياً للآيات التالية عند نهاية الصفحة)"
+                title={t('next')}
               >
-                <span>◀ الآية التالية</span>
+                <span>{isRtl ? '◀ ' + t('next') : t('next') + ' ▶'}</span>
               </button>
 
               <div className="flex flex-col items-center justify-center px-2 shrink-0">
@@ -657,7 +654,7 @@ export default function PageVersesTafsirDrawer({
                   {verses.length > 0 ? selectedVerseIndex + 1 : 0} / {verses.length}
                 </span>
                 <span className="text-[10px] text-[#C8A85B] font-bold">
-                  صـ {currentPage}
+                  {t('page')} {currentPage}
                 </span>
               </div>
 
@@ -667,9 +664,9 @@ export default function PageVersesTafsirDrawer({
                 disabled={currentPage <= 1 && selectedVerseIndex <= 0}
                 className="flex-1 py-1.5 sm:py-2 px-2.5 rounded-xl border border-[#C8A85B]/60 bg-[#123B2A] text-white hover:bg-[#0B5B43] active:scale-95 transition-all text-xs font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-25 disabled:cursor-not-allowed shadow-2xs"
                 style={{ fontFamily: "'Tajawal', sans-serif" }}
-                title="الآية السابقة (ينتقل تلقائياً للآيات السابقة عند بداية الصفحة)"
+                title={t('prev')}
               >
-                <span>الآية السابقة ▶</span>
+                <span>{isRtl ? t('prev') + ' ▶' : '◀ ' + t('prev')}</span>
               </button>
             </div>
           </div>

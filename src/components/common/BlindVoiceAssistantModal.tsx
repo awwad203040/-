@@ -20,6 +20,7 @@ import {
   openNativeAppSettings,
 } from '@/lib/athkar-native-bridge';
 import { isAutoVoiceAssistantOnLaunch, setAutoVoiceAssistantOnLaunch } from '@/lib/storage';
+import { useTranslation } from '@/lib/i18n';
 
 interface BlindVoiceAssistantModalProps {
   isOpen: boolean;
@@ -32,10 +33,19 @@ export default function BlindVoiceAssistantModal({
   onClose,
   onExecuteCommand,
 }: BlindVoiceAssistantModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [feedback, setFeedback] = useState('');
-  const [statusText, setStatusText] = useState('أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة');
+  const [statusText, setStatusText] = useState(
+    lang === 'en'
+      ? 'Listening now... speak a Surah or Radio name'
+      : lang === 'tr'
+      ? 'Dinliyorum... Bir sure veya radyo adı söyleyin'
+      : lang === 'ur'
+      ? 'میں سن رہا ہوں... سورۃ یا ریڈیو کا نام بولیں'
+      : 'أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة'
+  );
   const [permissionGranted, setPermissionGranted] = useState<boolean>(true);
   const [supported, setSupported] = useState(true);
   const [autoLaunch, setAutoLaunch] = useState<boolean>(false);
@@ -239,6 +249,7 @@ export default function BlindVoiceAssistantModal({
       aria-labelledby="voice-assistant-title"
       className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-1 sm:p-2 md:p-4 overflow-y-auto animate-in fade-in"
       onClick={handleBackdropClick}
+      dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
         className="relative w-full max-w-2xl my-auto h-[95vh] sm:h-[94vh] max-h-[96vh] overflow-y-auto bg-gradient-to-b from-[#123B2A] to-[#0A2318] border-2 border-[#C8A85B] rounded-2xl sm:rounded-3xl p-5 sm:p-6 text-white shadow-2xl flex flex-col items-center gap-5 flash-modal-window"
@@ -252,8 +263,8 @@ export default function BlindVoiceAssistantModal({
             triggerHaptic('tap');
             onClose();
           }}
-          aria-label="إغلاق المساعد الصوتي"
-          className="absolute top-4 left-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 cursor-pointer transition"
+          aria-label={t('close', 'إغلاق')}
+          className={`absolute top-4 ${isRtl ? 'left-4' : 'right-4'} w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 cursor-pointer transition`}
         >
           ✕
         </button>
@@ -262,10 +273,10 @@ export default function BlindVoiceAssistantModal({
         <div className="text-center pt-1 w-full flash-modal-header">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C8A85B]/20 border border-[#C8A85B]/40 text-[#F7EED8] text-xs font-semibold mb-2">
             <span>🎙️</span>
-            <span>المساعد الصوتي الذكي للمكفوفين</span>
+            <span>{t('voice_assistant_title', 'المساعد الصوتي الذكي للمكفوفين')}</span>
           </div>
           <h2 id="voice-assistant-title" className="text-xl font-bold text-[#F7EED8]">
-            انطق اسم السورة أو الإذاعة للاستماع فوراً
+            {t('voice_assistant_sub_text', 'انطق اسم السورة أو الإذاعة للاستماع فوراً')}
           </h2>
         </div>
 
@@ -282,7 +293,7 @@ export default function BlindVoiceAssistantModal({
           <button
             type="button"
             onClick={handleManualMicClick}
-            aria-label={isListening ? 'جاري الاستماع، انقر للإيقاف' : 'انقر للبدء بنطق اسم السورة'}
+            aria-label={isListening ? t('listening_stop', 'إيقاف') : t('voice_tap_mic', 'اضغط على الميكروفون للتحدث')}
             className={`relative w-28 h-28 rounded-full flex flex-col items-center justify-center shadow-2xl transition-all cursor-pointer transform active:scale-95 ${
               isListening
                 ? 'bg-gradient-to-br from-[#C8A85B] to-[#997732] ring-4 ring-[#C8A85B]/60 scale-105'
@@ -291,7 +302,7 @@ export default function BlindVoiceAssistantModal({
           >
             <span className="text-4xl mb-1">{isListening ? '🎙️' : '🎤'}</span>
             <span className="text-[11px] font-bold text-white tracking-wide">
-              {isListening ? 'أستمع إليك...' : 'تحدث الآن'}
+              {isListening ? (lang === 'en' ? 'Listening...' : lang === 'tr' ? 'Dinliyor...' : lang === 'ur' ? 'سن رہا ہوں...' : 'أستمع إليك...') : (lang === 'en' ? 'Speak now' : lang === 'tr' ? 'Şimdi Konuş' : lang === 'ur' ? 'ابھی بولیں' : 'تحدث الآن')}
             </span>
           </button>
         </div>

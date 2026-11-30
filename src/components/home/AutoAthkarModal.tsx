@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import type { AutoAthkarSettings, VoiceThikr, ThikrCategory } from '@/types/athkar';
 import { VOICE_ATHKAR_LIST, ATHKAR_CATEGORIES, ATHKAR_INTERVALS } from '@/lib/athkar-data';
@@ -16,7 +16,7 @@ import {
   setNativeUnlockSalawatEnabled,
   testNativeUnlockSalawat,
 } from '@/lib/athkar-native-bridge';
-import { useEffect } from 'react';
+import { useTranslation } from '@/lib/i18n';
 
 interface AutoAthkarModalProps {
   isOpen: boolean;
@@ -35,6 +35,7 @@ export default function AutoAthkarModal({
   onTestThikr,
   isSpeaking = false,
 }: AutoAthkarModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [activeTab, setActiveTab] = useState<'settings' | 'list'>('settings');
   const [testCountdown, setTestCountdown] = useState<number | null>(null);
   const [testActive, setTestActive] = useState<boolean>(false);
@@ -139,13 +140,13 @@ export default function AutoAthkarModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="الأذكار الصوتية التلقائية"
+      aria-label={t('athkar_auto_voice', 'الأذكار الصوتية التلقائية')}
     >
       {/* Modal Dialog */}
       <div
         className="relative w-full max-w-3xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl border-2 border-[#C8A85B]/70 flash-modal-window"
         style={{ backgroundColor: '#FBF8EF', color: '#17231D' }}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -159,17 +160,17 @@ export default function AutoAthkarModal({
             </div>
             <div>
               <h2 className="text-lg font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                الأذكار الصوتية التلقائية
+                {t('athkar_auto_voice', 'الأذكار الصوتية التلقائية')}
               </h2>
               <p className="text-xs opacity-80" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                تذكير صوتي ندي بالأذكار مع تكرار الصلاة على النبي ﷺ بين كل ذكر وآخر
+                {t('athkar_auto_desc', 'تذكير صوتي ندي بالأذكار مع تكرار الصلاة على النبي ﷺ بين كل ذكر وآخر')}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={t('close', 'إغلاق')}
             className="p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -190,7 +191,7 @@ export default function AutoAthkarModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            ⚙️ إعدادات التنبيه والفترات
+            ⚙️ {t('tab_intervals_settings', 'إعدادات التنبيه والفترات')}
           </button>
           <button
             onClick={() => setActiveTab('list')}
@@ -201,7 +202,7 @@ export default function AutoAthkarModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            📜 الأذكار وتكرار الصلاة على النبي ﷺ
+            📜 {t('tab_athkar_salawat', 'الأذكار وتكرار الصلاة على النبي ﷺ')}
           </button>
         </div>
 
@@ -214,13 +215,13 @@ export default function AutoAthkarModal({
                 <span className="text-2xl">📱</span>
                 <div>
                   <h3 className="font-extrabold text-sm text-[#123B2A] flex items-center gap-1.5" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                    <span>الصلاة على النبي عند فتح الجوال</span>
+                    <span>{t('salawat_unlock_title', 'الصلاة على النبي عند فتح الجوال')}</span>
                     <span className="text-[10px] bg-[#C8A85B]/20 text-[#8C6E28] px-2 py-0.5 rounded-full font-bold">
-                      مثل تطبيق الشفيع
+                      {lang === 'en' ? 'Al-Shafi feature' : lang === 'tr' ? 'Şafi özelliği' : lang === 'ur' ? 'شفیع جیسی خصوصیت' : 'مثل تطبيق الشفيع'}
                     </span>
                   </h3>
                   <p className="text-[11px] text-gray-700 mt-0.5">
-                    ينطق بصوت ندي «صلي على النبي محمد» تلقائياً عند قفل وفتح شاشة الجوال
+                    {t('salawat_unlock_sub', 'ينطق بصوت ندي «صلي على النبي محمد» تلقائياً عند قفل وفتح شاشة الجوال')}
                   </p>
                 </div>
               </div>
@@ -240,7 +241,7 @@ export default function AutoAthkarModal({
               >
                 <div
                   className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow-md transition-all ${
-                    isUnlockSalawat ? 'right-7' : 'right-1'
+                    isUnlockSalawat ? (isRtl ? 'right-7' : 'left-7') : (isRtl ? 'right-1' : 'left-1')
                   }`}
                 />
               </button>
@@ -248,7 +249,7 @@ export default function AutoAthkarModal({
 
             <div className="flex items-center justify-between pt-1 border-t border-amber-200/70">
               <span className="text-[10px] text-gray-600">
-                تعمل في الخلفية حتى عندما يكون الجوال مغلقاً والتطبيق مقفلاً
+                {lang === 'en' ? 'Works in background even when device is locked' : lang === 'tr' ? 'Cihaz kilitliyken bile arka planda çalışır' : lang === 'ur' ? 'موبائل مقفل ہونے پر بھی بیک گراؤنڈ میں کام کرتا ہے' : 'تعمل في الخلفية حتى عندما يكون الجوال مغلقاً والتطبيق مقفلاً'}
               </span>
               <button
                 type="button"
@@ -261,7 +262,7 @@ export default function AutoAthkarModal({
                 className="px-3 py-1 rounded-lg text-xs font-bold bg-[#123B2A] hover:bg-[#0B5B43] text-white flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
               >
                 <span>🔊</span>
-                <span>{isTestingUnlock ? 'جاري النطق...' : 'تجربة الصوت'}</span>
+                <span>{isTestingUnlock ? t('voice_speaking', 'جاري النطق...') : t('test_voice', 'تجربة الصوت')}</span>
               </button>
             </div>
           </div>
@@ -279,12 +280,12 @@ export default function AutoAthkarModal({
                 <span className="text-2xl">{settings.enabled ? '🟢' : '⚪'}</span>
                 <div>
                   <h3 className="font-bold text-sm text-[#123B2A]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                    تشغيل الأذكار التلقائية
+                    {t('auto_athkar_enabled', 'تشغيل الأذكار التلقائية')}
                   </h3>
                   <p className="text-xs opacity-75 mt-0.5">
                     {settings.enabled
-                      ? `يعمل حالياً كل ${settings.intervalMinutes} دقيقة (حتى عند إغلاق التطبيق)`
-                      : 'المنبه متوقف'}
+                      ? `${t('every_mins', 'كل')} ${settings.intervalMinutes} ${t('minute', 'دقيقة')}`
+                      : (lang === 'en' ? 'Alerts paused' : lang === 'tr' ? 'Uyarılar duraklatıldı' : lang === 'ur' ? 'یاد دہانی رکی ہوئی ہے' : 'المنبه متوقف')}
                   </p>
                 </div>
               </div>
@@ -307,7 +308,7 @@ export default function AutoAthkarModal({
               >
                 <div
                   className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow-md transition-all ${
-                    settings.enabled ? 'right-7' : 'right-1'
+                    settings.enabled ? (isRtl ? 'right-7' : 'left-7') : (isRtl ? 'right-1' : 'left-1')
                   }`}
                 />
               </button>
@@ -319,17 +320,11 @@ export default function AutoAthkarModal({
                 <div className="flex items-center justify-between text-[11px] text-[#0B5B43] font-bold">
                   <span className="flex items-center gap-1.5">
                     <span>🔔</span>
-                    <span>التنبيهات تعمل بالصوت في الخلفية ووضع السكون</span>
+                    <span>{t('sound_alert', 'التنبيهات تعمل بالصوت في الخلفية')}</span>
                   </span>
                   <span className="bg-emerald-600/15 text-[#0B5B43] px-2 py-0.5 rounded-full text-[10px] font-extrabold">
-                    تعمل باستمرار ✓
+                    ✓ {t('active', 'نشط')}
                   </span>
-                </div>
-                <div className="text-[10px] text-emerald-800/80 bg-emerald-500/10 p-2.5 rounded-xl leading-relaxed space-y-1">
-                  <div>💡 <strong>لضمان عمل الأذكار والتطبيق مغلق تماماً:</strong></div>
-                  <div>• تأكد من ضبط بطارية التطبيق على <strong>«غير مقيد / Unrestricted»</strong> في إعدادات الجوال.</div>
-                  <div>• تأكد من السماح بإذن <strong>«التنبيهات والتذكيرات / Alarms &amp; Reminders»</strong>.</div>
-                  <div>• تأكد من رفع مستوى صوت التنبيهات والوسائط.</div>
                 </div>
 
                 {/* Instant 5-sec Test Button with Countdown */}
@@ -347,78 +342,39 @@ export default function AutoAthkarModal({
                   {testActive ? (
                     <span className="flex items-center gap-1.5">
                       <span>⏳</span>
-                      <span>جاري العد: <strong>{testCountdown}</strong> ثوانٍ (أغلق التطبيق واقفل الشاشة الآن!)</span>
+                      <span><strong>{testCountdown}</strong> {t('second', 'ثوانٍ')}</span>
                     </span>
                   ) : (
                     <span className="flex items-center gap-1.5">
                       <span>🔔</span>
-                      <span>اضغط هنا لتجربة تنبيه فوري بعد 5 ثوانٍ (ثم أغلق التطبيق للتجربة)</span>
+                      <span>{t('test_5s', 'تجربة إشعار وصوت ذكر بعد 5 ثوانٍ')}</span>
                     </span>
                   )}
                 </button>
 
-                {testActive && (
-                  <div className="p-3 rounded-xl bg-amber-100 border border-amber-400 text-amber-950 text-xs font-bold text-center leading-relaxed shadow-sm">
-                    ⚡ تم تفعيل التنبيه بنجاح! <strong>أغلق التطبيق الآن فوراً واقفل شاشة الجوال</strong>، وسيصدح صوت الذكر بعد {testCountdown} ثوانٍ بإذن الله.
+                {/* Background & Auto-Start Helper Buttons */}
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleBatteryClick}
+                    className="py-2 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-95 active:bg-emerald-900 text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-all cursor-pointer touch-manipulation select-none"
+                  >
+                    🔋 {t('battery_exemption', 'استثناء البطارية')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAutoStartClick}
+                    className="py-2 px-2.5 rounded-lg bg-[#123B2A] hover:bg-[#0e2c20] active:scale-95 active:bg-[#091e15] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-all cursor-pointer touch-manipulation select-none"
+                  >
+                    🚀 {t('autostart_perm', 'التشغيل التلقائي')}
+                  </button>
+                </div>
+
+                {btnFeedback && (
+                  <div className="mt-2 p-2 rounded-lg bg-white/90 border border-emerald-400 text-[#0B5B43] text-[11px] font-bold text-center animate-fade-in shadow-xs">
+                    {btnFeedback}
                   </div>
                 )}
-
-                {/* Background & Auto-Start Helper Banner */}
-                <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-300 text-amber-950 space-y-2">
-                  <div className="flex items-start gap-2">
-                    <span className="text-base">⚡</span>
-                    <div className="text-[11px] leading-relaxed">
-                      <strong className="block text-amber-950 font-bold mb-0.5">خطوة هامة لعمل الأذكار في الخلفية والسكون:</strong>
-                      تأكد من تفعيل <strong>التشغيل التلقائي (Auto-start)</strong> واستثناء التطبيق من تحسين البطارية، ليصدح الذكر والأذان حتى لو كان التطبيق مغلقاً تماماً والجوال في وضع السكون.
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleBatteryClick}
-                      className="py-2 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 active:scale-95 active:bg-emerald-900 text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-all cursor-pointer touch-manipulation select-none"
-                    >
-                      🔋 استثناء البطارية المباشر
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleAutoStartClick}
-                      className="py-2 px-2.5 rounded-lg bg-[#123B2A] hover:bg-[#0e2c20] active:scale-95 active:bg-[#091e15] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-sm transition-all cursor-pointer touch-manipulation select-none"
-                    >
-                      🚀 تفعيل التشغيل التلقائي
-                    </button>
-                  </div>
-
-                  {btnFeedback && (
-                    <div className="mt-2 p-2 rounded-lg bg-white/90 border border-emerald-400 text-[#0B5B43] text-[11px] font-bold text-center animate-fade-in shadow-xs">
-                      {btnFeedback}
-                    </div>
-                  )}
-                </div>
-
-                {/* Quick Phone Settings Openers */}
-                <div className="pt-1 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBtnFeedback('⏳ جاري فتح إعدادات التطبيق...');
-                      openNativeAppSettings();
-                    }}
-                    className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-gray-50 active:scale-95 text-[#123B2A] text-[10px] font-bold border border-[#C8A85B]/40 flex items-center justify-center gap-1 cursor-pointer transition-all touch-manipulation select-none"
-                  >
-                    ⚙️ فتح إعدادات التطبيق بالجوال
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBtnFeedback('⏳ جاري فتح إعدادات البطارية...');
-                      openNativeBatterySettings();
-                    }}
-                    className="flex-1 py-1.5 px-2 rounded-xl bg-white hover:bg-gray-50 active:scale-95 text-[#123B2A] text-[10px] font-bold border border-[#C8A85B]/40 flex items-center justify-center gap-1 cursor-pointer transition-all touch-manipulation select-none"
-                  >
-                    🔋 إعدادات البطارية بالجوال
-                  </button>
-                </div>
               </div>
             )}
           </div>
@@ -428,7 +384,7 @@ export default function AutoAthkarModal({
               {/* Interval Selection Card */}
               <div className="bg-white rounded-2xl p-4 border border-[#C8A85B]/30 shadow-xs space-y-3">
                 <label className="block text-xs font-bold text-[#123B2A]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  ⏱️ التكرار الزمني (كل كم ينطق الذكر؟):
+                  ⏱️ {t('repeat_every', 'تكرار التنبيه كل:')}
                 </label>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   {ATHKAR_INTERVALS.map((item) => {
@@ -445,18 +401,18 @@ export default function AutoAthkarModal({
                         }`}
                         style={{ fontFamily: "'Tajawal', sans-serif" }}
                       >
-                        {item.label}
+                        {item.minutes} {t('minute', 'دقيقة')}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* New Athkar with Tashkeel & Male Voice - Placed directly here as requested */}
+              {/* Athkar Section */}
               <div className="bg-white rounded-2xl p-4 border border-[#C8A85B]/30 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-[#123B2A]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                    📿 الأذكار المفعلة للنطق (بصوت رجل):
+                    📿 {t('tab_athkar_salawat', 'الأذكار وتكرار الصلاة على النبي ﷺ')}
                   </label>
                   <span className="text-[11px] text-[#0B5B43] font-bold">
                     {activeThikrIds.length} من {VOICE_ATHKAR_LIST.length} مفعلة
@@ -721,7 +677,7 @@ export default function AutoAthkarModal({
             className="flex-1 py-3 px-4 rounded-2xl font-bold text-xs md:text-sm flex items-center justify-center gap-2 bg-[#C8A85B] text-[#123B2A] hover:bg-[#d4b66d] disabled:opacity-50 transition-all shadow-md active:scale-95 cursor-pointer"
             style={{ fontFamily: "'Tajawal', sans-serif" }}
           >
-            <span>{isSpeaking ? '🔊 جاري النطق...' : '🎙️ جرّب نطق ذكر الآن'}</span>
+            <span>{isSpeaking ? `🔊 ${t('voice_speaking', 'جاري النطق...')}` : `🎙️ ${t('test_voice', 'تجربة نطق ذكر الآن')}`}</span>
           </button>
 
           <button
@@ -730,7 +686,7 @@ export default function AutoAthkarModal({
             className="py-3 px-6 rounded-2xl font-bold text-xs md:text-sm bg-[#123B2A] text-white hover:bg-[#0B5B43] transition-all shadow-xs cursor-pointer active:scale-95"
             style={{ fontFamily: "'Tajawal', sans-serif" }}
           >
-            حفظ وإغلاق
+            {t('save', 'حفظ وإغلاق')}
           </button>
         </footer>
       </div>

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { forcePwaUpdate } from '@/components/PwaRegister';
 import { downloadAndInstallNativeUpdate } from '@/lib/adhan-native-bridge';
+import { useTranslation } from '@/lib/i18n';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -17,6 +18,7 @@ export default function InstallAppModal({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  const { t, isRtl } = useTranslation();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [activeTab, setActiveTab] = useState<'pwa' | 'apk' | 'qr' | 'developer'>('pwa');
@@ -97,10 +99,10 @@ export default function InstallAppModal({
       aria-modal="true"
     >
       <div
-        className="relative w-full max-w-lg my-auto rounded-3xl p-6 shadow-2xl overflow-y-auto text-right border-2 border-[#C8A85B]/60 max-h-[88vh] sm:max-h-[90vh] flash-modal-window"
+        className="relative w-full max-w-lg my-auto rounded-3xl p-6 shadow-2xl overflow-y-auto border-2 border-[#C8A85B]/60 max-h-[88vh] sm:max-h-[90vh] flash-modal-window"
         style={{ backgroundColor: '#FBF8EF', color: '#17231D' }}
         onClick={(e) => e.stopPropagation()}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[#123B2A]/10 flash-modal-header">
@@ -112,15 +114,16 @@ export default function InstallAppModal({
             />
             <div>
               <h2 className="text-xl font-bold text-[#123B2A]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                تثبيت تطبيق نور القرآن
+                {t('install_app_title')}
               </h2>
               <p className="text-xs opacity-70" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                التثبيت الفوري المباشر على الهاتف (WebAPK) دون الحاجة لملفات خارجية
+                {t('install_app_sub')}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
+            aria-label={t('close')}
             className="w-8 h-8 rounded-full flex items-center justify-center text-lg hover:bg-black/5 text-[#17231D]/60 cursor-pointer"
           >
             ✕
@@ -137,7 +140,7 @@ export default function InstallAppModal({
                 : 'text-[#123B2A] opacity-70 hover:opacity-100'
             }`}
           >
-            التثبيت الفوري ⚡
+            {t('instant_install_tab')}
           </button>
           <button
             onClick={() => setActiveTab('qr')}
@@ -147,7 +150,7 @@ export default function InstallAppModal({
                 : 'text-[#123B2A] opacity-70 hover:opacity-100'
             }`}
           >
-            باركود التحميل 📷
+            {t('tab_qr_barcode')}
           </button>
           <button
             onClick={() => setActiveTab('apk')}
@@ -157,7 +160,7 @@ export default function InstallAppModal({
                 : 'text-[#123B2A] opacity-70 hover:opacity-100'
             }`}
           >
-            ملف APK 📦
+            {t('download_apk_tab_label')}
           </button>
           <button
             onClick={() => setActiveTab('developer')}
@@ -167,7 +170,7 @@ export default function InstallAppModal({
                 : 'text-[#123B2A] opacity-70 hover:opacity-100'
             }`}
           >
-            المطورين ⚙️
+            {t('tab_developers')}
           </button>
         </div>
 
@@ -191,10 +194,10 @@ export default function InstallAppModal({
                 <div className="p-3.5 rounded-2xl bg-emerald-50 text-emerald-850 border border-emerald-300 text-xs font-bold flex items-center justify-between">
                   <span className="flex items-center gap-2">
                     <span className="text-base text-emerald-600">✓</span>
-                    <span className="text-emerald-900">التطبيق مثبت على هذا الجهاز (WebAPK)</span>
+                    <span className="text-emerald-900">{t('app_installed_status')}</span>
                   </span>
                   <span className="bg-emerald-600 text-white text-[10px] px-2.5 py-0.5 rounded-full font-normal">
-                    نشط ويعمل
+                    {t('active_working_badge')}
                   </span>
                 </div>
 
@@ -364,7 +367,7 @@ export default function InstallAppModal({
               ) : (
                 <>
                   <span>📥</span>
-                  <span>تحميل أو تحديث تطبيق نور القرآن APK المحدث الآن</span>
+                  <span>{t('download_apk_direct')}</span>
                 </>
               )}
             </button>

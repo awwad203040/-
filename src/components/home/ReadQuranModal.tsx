@@ -13,6 +13,7 @@ import { saveReadingProgress } from '@/lib/storage';
 import KhatmahTracker from '@/components/mushaf/KhatmahTracker';
 import RecitationPracticeHub from '@/components/home/RecitationPracticeHub';
 import { triggerHaptic, stopAccessibilitySpeech, announceToScreenReader } from '@/lib/accessibility';
+import { useTranslation } from '@/lib/i18n';
 
 interface ReadQuranModalProps {
   isOpen: boolean;
@@ -36,6 +37,7 @@ export default function ReadQuranModal({
   onPlaySurah,
 }: ReadQuranModalProps) {
   const router = useRouter();
+  const { t, isRtl, lang } = useTranslation();
   const [activeTab, setActiveTab] = useState<'surahs' | 'juz' | 'khatmah' | 'correction' | 'bookmarks'>('surahs');
   const [searchQuery, setSearchQuery] = useState('');
   const [jumpPageInput, setJumpPageInput] = useState('');
@@ -78,7 +80,7 @@ export default function ReadQuranModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-2 md:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
-      dir="rtl"
+      dir={isRtl ? 'rtl' : 'ltr'}
       role="dialog"
       aria-modal="true"
     >
@@ -114,13 +116,13 @@ export default function ReadQuranModal({
                 className="text-lg sm:text-xl font-bold flex items-center gap-2 text-[#F7EED8]"
                 style={{ fontFamily: "'Amiri', serif" }}
               >
-                <span>اقرأ القرآن الكريم</span>
+                <span>{t('read_quran_title', 'اقرأ القرآن الكريم')}</span>
                 <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-[#C8A85B]/30 text-[#F5D88A] border border-[#C8A85B]/40">
-                  الفهرس الشامل
+                  {t('comprehensive_index', 'الفهرس الشامل')}
                 </span>
               </h2>
               <p className="text-xs text-white/80" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                تصفح السور والأجزاء وتتبع الختمة وتصحيح التلاوة
+                {t('read_quran_desc', 'تصفح السور والأجزاء وتتبع الختمة وتصحيح التلاوة')}
               </p>
             </div>
           </div>
@@ -137,15 +139,15 @@ export default function ReadQuranModal({
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs bg-[#C8A85B] text-[#123B2A] hover:brightness-110 active:scale-95 transition cursor-pointer shadow-sm"
               style={{ fontFamily: "'Tajawal', sans-serif" }}
             >
-              <span>متابعة ص {currentStoppedPage}</span>
-              <span>◀</span>
+              <span>{t('continue_to_page', 'متابعة ص')} {currentStoppedPage}</span>
+              <span>{isRtl ? '◀' : '▶'}</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
               className="w-9 h-9 rounded-full flex items-center justify-center text-lg text-white/80 hover:bg-white/10 hover:text-white transition cursor-pointer"
-              aria-label="إغلاق النافذة"
+              aria-label={t('close', 'إغلاق')}
             >
               ✕
             </button>
@@ -167,7 +169,7 @@ export default function ReadQuranModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            السور (114)
+            {t('tab_surahs', 'السور')} (114)
           </button>
           <button
             type="button"
@@ -179,7 +181,7 @@ export default function ReadQuranModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            الأجزاء (30)
+            {t('tab_juz', 'الأجزاء')} (30)
           </button>
           <button
             type="button"
@@ -191,7 +193,7 @@ export default function ReadQuranModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            الختمة المباركة
+            {t('tab_khatmah', 'الختمة المباركة')}
           </button>
           <button
             type="button"
@@ -203,7 +205,7 @@ export default function ReadQuranModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            تصحيح التلاوة 🎙️
+            {t('tab_correction', 'تصحيح التلاوة')} 🎙️
           </button>
           <button
             type="button"
@@ -215,7 +217,7 @@ export default function ReadQuranModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            العلامات ({bookmarks.length})
+            {t('tab_bookmarks', 'العلامات')} ({bookmarks.length})
           </button>
         </div>
 
@@ -232,7 +234,7 @@ export default function ReadQuranModal({
                     style={{ fontFamily: "'Tajawal', sans-serif" }}
                   >
                     <span className="text-sm">📖</span>
-                    <span>الانتقال لصفحة محددة (1 - 604):</span>
+                    <span>{t('jump_to_specific_page', 'الانتقال لصفحة محددة (1 - 604):')}</span>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -247,7 +249,7 @@ export default function ReadQuranModal({
                           handleJumpToPage();
                         }
                       }}
-                      placeholder="رقم الصفحة..."
+                      placeholder={t('page_num_placeholder', 'رقم الصفحة...')}
                       className="w-28 px-3 py-1.5 rounded-xl border border-[#C8A85B] bg-white text-xs font-bold text-center text-[#17231D] focus:outline-none focus:ring-2 focus:ring-[#C8A85B]"
                     />
 
@@ -262,12 +264,12 @@ export default function ReadQuranModal({
                       className="px-2 py-1.5 rounded-xl border border-[#C8A85B]/60 bg-white text-[#17231D] text-xs font-medium focus:outline-none cursor-pointer max-w-[130px]"
                       style={{ fontFamily: "'Tajawal', sans-serif" }}
                     >
-                      <option value="">أو اختر صفحة ▾</option>
+                      <option value="">{t('or_choose_page', 'أو اختر صفحة ▾')}</option>
                       {Array.from({ length: 604 }, (_, i) => i + 1).map((p) => {
                         const s = getSurahForPage(p);
                         return (
                           <option key={p} value={p}>
-                            ص {p} {s ? `(${s.name})` : ''}
+                            {t('page', 'ص')} {p} {s ? `(${s.name})` : ''}
                           </option>
                         );
                       })}
@@ -279,7 +281,7 @@ export default function ReadQuranModal({
                       className="px-3.5 py-1.5 rounded-xl font-bold text-xs text-white bg-[#123B2A] hover:bg-[#0B5B43] active:scale-95 transition shadow-xs cursor-pointer border border-[#C8A85B]/50 whitespace-nowrap"
                       style={{ fontFamily: "'Tajawal', sans-serif" }}
                     >
-                      انتقال ◀
+                      {t('go', 'انتقال')} {isRtl ? '◀' : '▶'}
                     </button>
                   </div>
                 </div>
@@ -291,10 +293,10 @@ export default function ReadQuranModal({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ابحث عن اسم السورة، أو رقم الصفحة (مثل 150)..."
+                  placeholder={t('search_surah_page_placeholder', 'ابحث عن اسم السورة، أو رقم الصفحة (مثل 150)...')}
                   className="w-full px-4 py-2.5 rounded-xl border border-[#C8A85B]/50 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#C8A85B] shadow-2xs"
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
-                  dir="rtl"
+                  dir={isRtl ? 'rtl' : 'ltr'}
                 />
               </div>
 
@@ -309,11 +311,11 @@ export default function ReadQuranModal({
                         <span className="text-xl text-[#C8A85B]">📖</span>
                         <div>
                           <div className="text-sm font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                            الانتقال المباشر إلى صفحة {queryNum}
+                            {t('direct_jump_page', 'الانتقال المباشر إلى صفحة')} {queryNum}
                           </div>
                           {s && (
                             <div className="text-xs text-[#C8A85B]" style={{ fontFamily: "'Amiri', serif" }}>
-                              سورة {s.name} • الجزء {SURAH_METADATA[s.number]?.startPage || 1}
+                              {t('surah', 'سورة')} {s.name} • {t('juz', 'الجزء')} {SURAH_METADATA[s.number]?.startPage || 1}
                             </div>
                           )}
                         </div>
@@ -327,7 +329,7 @@ export default function ReadQuranModal({
                         className="px-4 py-2 rounded-xl bg-[#C8A85B] text-[#123B2A] text-xs font-bold hover:brightness-110 active:scale-95 transition shadow-sm cursor-pointer whitespace-nowrap"
                         style={{ fontFamily: "'Tajawal', sans-serif" }}
                       >
-                        انتقال للصفحة ◀
+                        {t('go', 'انتقال')} {isRtl ? '◀' : '▶'}
                       </button>
                     </div>
                   );
@@ -349,8 +351,8 @@ export default function ReadQuranModal({
                       }}
                       role="button"
                       tabIndex={0}
-                      aria-label={`سورة ${meta.name}، ${meta.revelationPlace === 'makkah' ? 'مكية' : 'مدنية'}، ${meta.versesCount} آية، تبدأ من صفحة ${meta.startPage}`}
-                      className="w-full flex items-center justify-between px-5 py-3.5 text-right hover:bg-[#123B2A]/5 transition-colors cursor-pointer group"
+                      aria-label={`${t('surah', 'سورة')} ${meta.name}، ${meta.revelationPlace === 'makkah' ? t('meccan', 'مكية') : t('medinan', 'مدنية')}، ${meta.versesCount} ${t('ayah', 'آية')}، ${t('page', 'صفحة')} ${meta.startPage}`}
+                      className={`w-full flex items-center justify-between px-5 py-3.5 hover:bg-[#123B2A]/5 transition-colors cursor-pointer group ${isRtl ? 'text-right' : 'text-left'}`}
                     >
                       <div className="flex items-center gap-4 flex-1 min-w-0">
                         <div
@@ -365,14 +367,14 @@ export default function ReadQuranModal({
                               className="font-bold text-lg text-[#17231D]"
                               style={{ fontFamily: "'Amiri', serif" }}
                             >
-                              سورة {meta.name}
+                              {t('surah', 'سورة')} {meta.name}
                             </p>
                             <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#123B2A]/8 text-[#123B2A] font-medium">
-                              {meta.revelationPlace === 'makkah' ? 'مكية' : 'مدنية'}
+                              {meta.revelationPlace === 'makkah' ? t('meccan', 'مكية') : t('medinan', 'مدنية')}
                             </span>
                           </div>
                           <p className="text-xs opacity-60" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                            {meta.versesCount} آية • صفحة {meta.startPage}
+                            {meta.versesCount} {t('ayah', 'آية')} • {t('page', 'صفحة')} {meta.startPage}
                           </p>
                         </div>
                       </div>
@@ -387,19 +389,19 @@ export default function ReadQuranModal({
                               ? 'bg-[#123B2A] text-[#C8A85B] border-[#123B2A] ring-2 ring-[#C8A85B]'
                               : 'bg-white hover:bg-[#C8A85B]/20 text-[#123B2A] border-[#123B2A]/10'
                           }`}
-                          title={isThisSurahPlaying ? 'إيقاف الاستماع' : `استمع لسورة ${meta.name} بصوت الشيخ ${currentReciterName}`}
-                          aria-label={`استمع لسورة ${meta.name}`}
+                          title={isThisSurahPlaying ? t('listening_stop', 'إيقاف') : `${t('listen', 'استمع')} ${meta.name}`}
+                          aria-label={`${t('listen', 'استمع')} ${meta.name}`}
                           style={{ fontFamily: "'Tajawal', sans-serif" }}
                         >
                           {isThisSurahPlaying ? (
                             <>
                               <span className="w-2 h-2 rounded-full bg-[#C8A85B] animate-ping" />
-                              <span>إيقاف</span>
+                              <span>{t('listening_stop', 'إيقاف')}</span>
                             </>
                           ) : (
                             <>
                               <span className="text-sm">🎧</span>
-                              <span className="hidden sm:inline">استمع</span>
+                              <span className="hidden sm:inline">{t('listen', 'استمع')}</span>
                             </>
                           )}
                         </button>
@@ -429,13 +431,13 @@ export default function ReadQuranModal({
                     onClose();
                     router.push(`/mushaf?page=${juz.startPage}`);
                   }}
-                  className="w-full flex items-center gap-4 px-5 py-4 text-right hover:bg-[#123B2A]/5 transition-colors cursor-pointer"
+                  className={`w-full flex items-center gap-4 px-5 py-4 hover:bg-[#123B2A]/5 transition-colors cursor-pointer ${isRtl ? 'text-right' : 'text-left'}`}
                 >
                   <div
                     className="w-12 h-12 rounded-2xl flex flex-col items-center justify-center flex-shrink-0 font-bold"
                     style={{ backgroundColor: '#123B2A', color: '#C8A85B' }}
                   >
-                    <span className="text-[10px] opacity-75 font-normal">الجزء</span>
+                    <span className="text-[10px] opacity-75 font-normal">{t('juz', 'الجزء')}</span>
                     <span className="text-base leading-none">{juz.juzNumber}</span>
                   </div>
                   <div className="flex-1 min-w-0">
@@ -446,7 +448,7 @@ export default function ReadQuranModal({
                       «{juz.name}»
                     </p>
                     <p className="text-xs opacity-60 mt-0.5" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                      بداية سورة {juz.startSurah} • صفحة {juz.startPage}
+                      {t('surah', 'سورة')} {juz.startSurah} • {t('page', 'صفحة')} {juz.startPage}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -454,10 +456,10 @@ export default function ReadQuranModal({
                       className="text-xs px-3 py-1.5 rounded-full font-bold"
                       style={{ backgroundColor: 'rgba(200,168,91,0.2)', color: '#123B2A' }}
                     >
-                      صفحة {juz.startPage}
+                      {t('page', 'صفحة')} {juz.startPage}
                     </span>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17231D40" strokeWidth="2">
-                      <polyline points="15 18 9 12 15 6" />
+                      <polyline points={isRtl ? "15 18 9 12 15 6" : "9 18 15 12 9 6"} />
                     </svg>
                   </div>
                 </button>
@@ -486,13 +488,13 @@ export default function ReadQuranModal({
                 <div className="text-center py-16 bg-white rounded-3xl border border-[#123B2A]/10">
                   <div className="text-4xl mb-3">🔖</div>
                   <h3 className="font-bold text-lg text-[#123B2A] mb-1" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                    لا توجد علامات مرجعية بعد
+                    {t('no_bookmarks_yet', 'لا توجد علامات مرجعية بعد')}
                   </h3>
                   <p
                     className="text-sm opacity-60 max-w-xs mx-auto"
                     style={{ fontFamily: "'Tajawal', sans-serif", color: '#17231D' }}
                   >
-                    أثناء تلاوتك في المصحف، اضغط على أي آية لحفظ علامة مرجعية أو إضافة ملاحظة خاصة بها.
+                    {t('bookmarks_hint', 'أثناء تلاوتك في المصحف، اضغط على أي آية لحفظ علامة مرجعية أو إضافة ملاحظة خاصة بها.')}
                   </p>
                 </div>
               ) : (
@@ -513,20 +515,20 @@ export default function ReadQuranModal({
                           onClose();
                           router.push(`/mushaf?page=${bm.pageNumber}`);
                         }}
-                        className="w-full p-4 rounded-2xl text-right transition-colors hover:bg-[#123B2A]/5 border border-[#C8A85B]/20 bg-white shadow-xs cursor-pointer block"
+                        className={`w-full p-4 rounded-2xl transition-colors hover:bg-[#123B2A]/5 border border-[#C8A85B]/20 bg-white shadow-xs cursor-pointer block ${isRtl ? 'text-right' : 'text-left'}`}
                       >
                         <div className="flex items-center justify-between mb-1">
                           <span
                             className="text-base font-bold text-[#123B2A]"
                             style={{ fontFamily: "'Amiri', serif" }}
                           >
-                            سورة {surahMeta?.name || bm.surahNumber} — الآية {bm.ayahNumber}
+                            {t('surah', 'سورة')} {surahMeta?.name || bm.surahNumber} — {t('ayah', 'الآية')} {bm.ayahNumber}
                           </span>
                           <span
                             className="text-xs px-2.5 py-1 rounded-full font-bold bg-[#C8A85B]/20 text-[#123B2A]"
                             style={{ fontFamily: "'Tajawal', sans-serif" }}
                           >
-                            صفحة {bm.pageNumber}
+                            {t('page', 'صفحة')} {bm.pageNumber}
                           </span>
                         </div>
                         {bm.note && (
@@ -548,7 +550,7 @@ export default function ReadQuranModal({
           <div className="flex items-center gap-2">
             <span className="text-sm">📖</span>
             <span style={{ fontFamily: "'Tajawal', sans-serif" }}>
-              موضع قراءتك الحالي: <strong>صفحة {currentStoppedPage}</strong>
+              {t('current_progress_title', 'موضع قراءتك الحالي')}: <strong>{t('page', 'صفحة')} {currentStoppedPage}</strong>
             </span>
           </div>
           <button
@@ -561,7 +563,7 @@ export default function ReadQuranModal({
             className="px-4 py-2 rounded-xl bg-[#123B2A] text-[#C8A85B] font-bold hover:brightness-110 active:scale-95 transition cursor-pointer shadow-xs"
             style={{ fontFamily: "'Tajawal', sans-serif" }}
           >
-            فتح المصحف الآن ◀
+            {t('open_mushaf', 'فتح المصحف الآن')} {isRtl ? '◀' : '▶'}
           </button>
         </div>
       </div>

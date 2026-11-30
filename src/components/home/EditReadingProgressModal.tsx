@@ -3,6 +3,7 @@
 import { useState, useId } from 'react';
 import { getSurahForPage, parseArabicOrWesternNumber } from '@/lib/quran-meta';
 import { setRealReadingPosition, setManualPagesReadCount } from '@/lib/storage';
+import { useTranslation } from '@/lib/i18n';
 
 interface EditReadingProgressModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export default function EditReadingProgressModal({
   pagesRead,
   onProgressUpdated,
 }: EditReadingProgressModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [targetPageInput, setTargetPageInput] = useState<string>(currentPage.toString());
   const [syncPagesRead, setSyncPagesRead] = useState<boolean>(true);
   const [customPagesCount, setCustomPagesCount] = useState<string>(pagesRead.toString());
@@ -48,7 +50,14 @@ export default function EditReadingProgressModal({
   };
 
   const handleResetKhatmah = () => {
-    if (confirm('هل أنت متأكد من بدء ختمة جديدة من الصفحة الأولى؟')) {
+    const confirmMsg = lang === 'en'
+      ? 'Are you sure you want to start a new Khatmah from page 1?'
+      : lang === 'tr'
+      ? '1. sayfadan yeni bir hatim başlatmak istediğinize emin misiniz?'
+      : lang === 'ur'
+      ? 'کیا آپ واقعی صفحہ 1 سے نیا ختمِ قرآن شروع کرنا چاہتے ہیں؟'
+      : 'هل أنت متأكد من بدء ختمة جديدة من الصفحة الأولى؟';
+    if (confirm(confirmMsg)) {
       setRealReadingPosition(1, true);
       onProgressUpdated();
       onClose();
@@ -65,7 +74,7 @@ export default function EditReadingProgressModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -74,10 +83,10 @@ export default function EditReadingProgressModal({
             <span className="text-2xl">📱</span>
             <div>
               <h3 id={titleId} className="font-bold text-base text-[#F7EED8]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                ضبط تقدمك الحقيقي في القراءة
+                {t('edit_progress_title', 'ضبط تقدمك الحقيقي في القراءة')}
               </h3>
               <p className="text-[11px] text-white/70">
-                مرتبط بجهازك لمتابعة موضعك الفعلي في المصحف بدقة
+                {t('edit_progress_sub', 'مرتبط بجهازك لمتابعة موضعك الفعلي في المصحف بدقة')}
               </p>
             </div>
           </div>
@@ -85,7 +94,7 @@ export default function EditReadingProgressModal({
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
-            aria-label="إغلاق"
+            aria-label={t('close', 'إغلاق')}
           >
             ✕
           </button>
@@ -94,15 +103,15 @@ export default function EditReadingProgressModal({
         {/* Current State Info */}
         <div className="bg-black/25 rounded-2xl p-3.5 border border-[#C8A85B]/20 flex items-center justify-between text-xs">
           <div>
-            <span className="text-white/60 block text-[11px]">موضع التوقف الحالي:</span>
+            <span className="text-white/60 block text-[11px]">{t('current_progress_title', 'موضع التوقف الحالي:')}</span>
             <span className="text-[#C8A85B] font-bold text-sm">
-              صفحة {currentPage} {currentSurah ? `(${currentSurah.name})` : ''}
+              {t('page', 'صفحة')} {currentPage} {currentSurah ? `(${currentSurah.name})` : ''}
             </span>
           </div>
-          <div className="text-left">
-            <span className="text-white/60 block text-[11px]">الصفحات المقروءة:</span>
+          <div className={isRtl ? 'text-left' : 'text-right'}>
+            <span className="text-white/60 block text-[11px]">{t('read_pages_count', 'الصفحات المقروءة:')}</span>
             <span className="text-white font-bold text-sm">
-              {pagesRead} من 604
+              {pagesRead} {t('of_pages', 'من 604')}
             </span>
           </div>
         </div>

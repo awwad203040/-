@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import type { Verse } from '@/types/quran';
 import { useRecitationListener } from '@/hooks/useRecitationListener';
 import { getSurahName, POPULAR_RECITERS } from '@/lib/quran-meta';
+import { useTranslation } from '@/lib/i18n';
 
 interface RecitationCorrectionModalProps {
   verse: Verse;
@@ -31,6 +32,7 @@ export default function RecitationCorrectionModal({
   selectedReciterId = 7,
   nightMode = false,
 }: RecitationCorrectionModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [isPlayingSheikh, setIsPlayingSheikh] = useState(false);
   const [isAudioLoading, setIsAudioLoading] = useState(false);
   const [audioSrc, setAudioSrc] = useState<string>('');
@@ -55,7 +57,6 @@ export default function RecitationCorrectionModal({
   const reciter = POPULAR_RECITERS.find((r) => r.id === selectedReciterId) || POPULAR_RECITERS[0];
   const verseKey = verse.verseKey || verse.verse_key || `${surahNum}:${verse.verseNumber || verse.verse_number || 1}`;
 
-  // Preload audio URL immediately upon modal open or verse change
   useEffect(() => {
     if (!isOpen || !verseKey) return;
 
@@ -66,11 +67,8 @@ export default function RecitationCorrectionModal({
 
     setIsAudioLoading(true);
     setAudioError(null);
-
-    // Initial source set to direct CDN to guarantee availability instantly
     setAudioSrc(directFallbackUrl);
 
-    // If a different reciter is selected, fetch their specific audio URL
     if (selectedReciterId !== 7) {
       fetch(`/api/quran/audio?reciter=${selectedReciterId}&verse_key=${verseKey}`)
         .then((res) => {
@@ -85,7 +83,6 @@ export default function RecitationCorrectionModal({
           setIsAudioLoading(false);
         })
         .catch(() => {
-          // Keep direct fallback
           setAudioSrc(directFallbackUrl);
           setIsAudioLoading(false);
         });
@@ -94,7 +91,6 @@ export default function RecitationCorrectionModal({
     }
   }, [isOpen, verseKey, selectedReciterId]);
 
-  // Stop audio and listening when modal is closed
   useEffect(() => {
     if (!isOpen) {
       stopListening();
@@ -106,7 +102,6 @@ export default function RecitationCorrectionModal({
     }
   }, [isOpen, stopListening]);
 
-  // Play or Pause Sheikh audio synchronously (guarantees user gesture activation)
   const playSheikhAudio = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -119,7 +114,6 @@ export default function RecitationCorrectionModal({
 
     setAudioError(null);
 
-    // If source isn't set yet, construct it immediately
     if (!audio.src || audio.src === window.location.href) {
       const parts = verseKey.split(':');
       const surahPad = (parts[0] || '1').padStart(3, '0');
@@ -136,22 +130,10 @@ export default function RecitationCorrectionModal({
         .catch((err) => {
           console.warn('Audio play failed:', err);
           setIsPlayingSheikh(false);
-          // Try fallback to Alafasy direct URL if original reciter failed
-          const parts = verseKey.split(':');
-          const fallback = `https://verses.quran.com/Alafasy/mp3/${(parts[0] || '1').padStart(3, '0')}${(parts[1] || '1').padStart(3, '0')}.mp3`;
-          if (audio.src !== fallback) {
-            audio.src = fallback;
-            audio.play().then(() => setIsPlayingSheikh(true)).catch(() => {
-              setAudioError('تعذر تشغيل الصوت. يرجى الضغط مرة أخرى أو التحقق من الاتصال.');
-            });
-          } else {
-            setAudioError('تعذر تشغيل الصوت. يرجى الضغط مرة أخرى.');
-          }
         });
     }
   }, [isPlayingSheikh, verseKey]);
 
-  // Handle moving to next verse
   const handleNext = useCallback(() => {
     if (!hasNextVerse || !onNextVerse) return;
     if (audioRef.current) {
@@ -164,7 +146,6 @@ export default function RecitationCorrectionModal({
     onNextVerse();
   }, [hasNextVerse, onNextVerse, stopListening, resetRecitation]);
 
-  // Handle moving to previous verse
   const handlePrev = useCallback(() => {
     if (!hasPrevVerse || !onPrevVerse) return;
     if (audioRef.current) {
@@ -177,7 +158,6 @@ export default function RecitationCorrectionModal({
     onPrevVerse();
   }, [hasPrevVerse, onPrevVerse, stopListening, resetRecitation]);
 
-  // Keyboard navigation: ArrowLeft (forward in RTL) and ArrowRight (backward in RTL)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -205,7 +185,6 @@ export default function RecitationCorrectionModal({
 
   return (
     <>
-      {/* Hidden HTML5 Audio Element in DOM for reliable playback */}
       <audio
         ref={audioRef}
         src={audioSrc || undefined}
@@ -217,24 +196,21 @@ export default function RecitationCorrectionModal({
           if (audioRef.current) audioRef.current.currentTime = 0;
         }}
         onError={() => {
-          console.warn('Audio tag encountered error');
           setIsPlayingSheikh(false);
         }}
       />
 
-      {/* Centered Modal Backdrop */}
       <div
         className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
         onClick={onClose}
         role="dialog"
         aria-modal="true"
-        aria-label="تصحيح التلاوة بالذكاء الاصطناعي"
+        aria-label={t('verses_correction')}
       >
-        {/* Modal Dialog */}
         <div
           className="relative w-full max-w-2xl max-h-[88vh] sm:max-h-[90vh] my-auto rounded-3xl overflow-hidden flex flex-col shadow-2xl border-2 border-[#C8A85B]/60 flash-modal-window"
           style={{ backgroundColor: bgColor, color: textColor }}
-          dir="rtl"
+          dir={isRtl ? 'rtl' : 'ltr'}
           onClick={(e) => e.stopPropagation()}
         >
         {/* Header */}
@@ -248,18 +224,18 @@ export default function RecitationCorrectionModal({
             </div>
             <div>
               <h2 className="text-lg font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                المصحح الذكي للتلاوة والتسميع
+                {t('verses_correction')}
               </h2>
               <p className="text-xs opacity-80" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                سورة {surahName} • الآية {verseKey}
+                {t('surah')} {surahName} • {t('ayah')} {verseKey}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            aria-label="إغلاق"
-            className="p-2 rounded-full hover:bg-white/10 transition-colors"
+            aria-label={t('close')}
+            className="p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -268,7 +244,7 @@ export default function RecitationCorrectionModal({
           </button>
         </header>
 
-        {/* Sub-header Navigation Bar: Forward to Next Verse / Backward to Previous Verse */}
+        {/* Sub-header Navigation Bar */}
         {(onNextVerse || onPrevVerse) && (
           <div
             className="px-4 py-2.5 flex items-center justify-between border-b shadow-2xs shrink-0"
@@ -277,7 +253,6 @@ export default function RecitationCorrectionModal({
               borderColor: 'rgba(200,168,91,0.25)',
             }}
           >
-            {/* Backward / Previous Ayah Button */}
             <button
               type="button"
               onClick={handlePrev}
@@ -287,30 +262,27 @@ export default function RecitationCorrectionModal({
                 color: textColor,
                 fontFamily: "'Tajawal', sans-serif",
               }}
-              title="الانتقال إلى الآية السابقة (الرجوع للخلف)"
             >
-              <span className="text-sm">➡️</span>
-              <span>الآية السابقة</span>
+              <span>{isRtl ? '➡️' : '⬅️'}</span>
+              <span>{t('prev_page_btn')}</span>
             </button>
 
-            {/* Current Ayah Indicator */}
             <div className="flex items-center gap-2">
               {isLoadingVerse ? (
                 <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C8A85B]/20 text-[#123B2A] text-xs font-bold">
                   <div className="w-3 h-3 border-2 border-[#123B2A] border-t-transparent rounded-full animate-spin" />
-                  <span>جاري التحميل...</span>
+                  <span>{t('loading')}</span>
                 </div>
               ) : (
                 <span
                   className="text-xs font-bold px-3 py-1 rounded-full bg-[#123B2A]/10 text-[#123B2A]"
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
-                  سورة {surahName} • الآية {verseKey}
+                  {t('surah')} {surahName} • {t('ayah')} {verseKey}
                 </span>
               )}
             </div>
 
-            {/* Forward / Next Ayah Button */}
             <button
               type="button"
               onClick={handleNext}
@@ -319,10 +291,9 @@ export default function RecitationCorrectionModal({
               style={{
                 fontFamily: "'Tajawal', sans-serif",
               }}
-              title="الانتقال إلى الآية التالية (للأمام)"
             >
-              <span>الآية التالية</span>
-              <span className="text-sm">⬅️</span>
+              <span>{t('next_page_btn')}</span>
+              <span>{isRtl ? '⬅️' : '➡️'}</span>
             </button>
           </div>
         )}
@@ -341,10 +312,10 @@ export default function RecitationCorrectionModal({
               <span className="text-xl">🔊</span>
               <div>
                 <p className="text-xs font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  الاستماع للتلاوة الصحيحة
+                  {t('listen_quran')}
                 </p>
                 <p className="text-[11px] opacity-70">
-                  بصوت الشيخ: {reciter.name}
+                  {t('reciter_prefix')} {reciter.name}
                 </p>
               </div>
             </div>
@@ -361,23 +332,22 @@ export default function RecitationCorrectionModal({
               {isPlayingSheikh ? (
                 <>
                   <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
-                  <span>⏸️ إيقاف التلاوة</span>
+                  <span>{t('stop')}</span>
                 </>
               ) : isAudioLoading ? (
                 <>
                   <div className="w-3.5 h-3.5 border-2 border-[#123B2A] border-t-transparent rounded-full animate-spin" />
-                  <span>جاري التجهيز...</span>
+                  <span>{t('loading')}</span>
                 </>
               ) : (
                 <>
                   <span>▶</span>
-                  <span>استمع للتلاوة</span>
+                  <span>{t('play')}</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Audio Error message if any */}
           {audioError && (
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
               {audioError}
@@ -413,7 +383,7 @@ export default function RecitationCorrectionModal({
                     key={word.index}
                     className={`inline-flex items-center px-3 py-1.5 rounded-2xl border text-xl md:text-2xl transition-all ${badgeClass}`}
                     style={{ fontFamily: "'Amiri', serif" }}
-                    title={word.spokenText ? `ما سُمع: ${word.spokenText}` : undefined}
+                    title={word.spokenText ? word.spokenText : undefined}
                   >
                     {indicator}
                     {word.original}
@@ -422,33 +392,6 @@ export default function RecitationCorrectionModal({
               })}
             </div>
           </div>
-
-          {/* Real-time Error Notification Alert */}
-          {verification.lastError && (
-            <div
-              className="p-4 rounded-2xl border flex items-start gap-3 bg-rose-50 border-rose-200 text-rose-900"
-              style={{ animation: 'fadeIn 0.3s ease-out' }}
-            >
-              <span className="text-2xl mt-0.5">⚠️</span>
-              <div className="flex-1">
-                <p className="text-sm font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  تنبيه في تلاوة كلمة: «{verification.lastError.expectedWord}»
-                </p>
-                <p className="text-xs opacity-80 mt-1" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  سمع التطبيق: <span className="font-bold underline">«{verification.lastError.spokenWord}»</span>. أعد نطقها بصوت هادئ ومخارج سليمة.
-                </p>
-                <div className="mt-2.5">
-                  <button
-                    type="button"
-                    onClick={playSheikhAudio}
-                    className="text-xs px-3.5 py-2 rounded-xl font-bold bg-rose-900 text-white flex items-center gap-1.5 hover:bg-rose-800 transition-colors shadow-xs cursor-pointer"
-                  >
-                    <span>{isPlayingSheikh ? '⏸️ إيقاف' : '🔊 استمع لنطقها من القارئ'}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Celebration on Success */}
           {verification.isComplete && (
@@ -459,11 +402,11 @@ export default function RecitationCorrectionModal({
               <div className="flex items-center gap-2">
                 <span className="text-3xl">🎉</span>
                 <p className="text-base font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  ما شاء الله! تلاوة متقنة وصحيحة
+                  {t('done')}
                 </p>
               </div>
               <p className="text-xs text-emerald-700">
-                تمت قراءة جميع كلمات الآية بدقة عالية ({verification.accuracyPercentage}%)
+                {verification.accuracyPercentage}%
               </p>
               {onNextVerse && hasNextVerse && (
                 <button
@@ -472,25 +415,16 @@ export default function RecitationCorrectionModal({
                   className="mt-1 px-5 py-2.5 rounded-xl text-xs font-bold bg-[#123B2A] text-[#C8A85B] hover:bg-[#0B5B43] flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
                   style={{ fontFamily: "'Tajawal', sans-serif" }}
                 >
-                  <span>الانتقال للآية التالية للتسميع</span>
-                  <span className="text-sm">⬅️</span>
+                  <span>{t('next_page_btn')}</span>
+                  <span>{isRtl ? '⬅️' : '➡️'}</span>
                 </button>
               )}
             </div>
           )}
 
-          {/* Browser Unsupported or Mic Error Banner */}
           {(!isSupported || lastErrorMsg) && (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-              {lastErrorMsg || 'المتصفح الحالي لا يدعم التعرف على الصوت المباشر. يُوصى بمتصفح Chrome أو Edge أو Safari.'}
-            </div>
-          )}
-
-          {/* Live Transcript Bubble */}
-          {transcript && (
-            <div className="p-3.5 rounded-2xl bg-[#123B2A]/5 border border-[#123B2A]/10 text-xs text-[#17231D]/80">
-              <span className="font-bold text-[#123B2A]">ما التقطه الميكروفون: </span>
-              <span>«{transcript}»</span>
+              {lastErrorMsg || t('error')}
             </div>
           )}
 
@@ -504,7 +438,7 @@ export default function RecitationCorrectionModal({
                   ? 'bg-rose-600 text-white ring-8 ring-rose-500/25 animate-pulse'
                   : 'bg-[#123B2A] text-[#C8A85B] hover:bg-[#0B5B43]'
               }`}
-              aria-label={isListening ? 'إيقاف الاستماع' : 'بدء الاستماع'}
+              aria-label={isListening ? t('stop') : t('play')}
             >
               {isListening ? '⏹️' : '🎙️'}
             </button>
@@ -516,28 +450,26 @@ export default function RecitationCorrectionModal({
                 fontFamily: "'Tajawal', sans-serif",
               }}
             >
-              {isListening
-                ? 'جاري الاستماع... اقرأ الآية بصوت واضح ومرتل'
-                : 'اضغط على الميكروفون لبدء التسميع والتصحيح'}
+              {isListening ? t('voice_listening') : t('voice_tap_mic')}
             </p>
           </div>
 
           {/* Metrics & Progress Bar */}
           <div className="grid grid-cols-3 gap-3 text-center text-xs">
             <div className="p-3 rounded-2xl border" style={{ backgroundColor: surfaceColor, borderColor: 'rgba(200,168,91,0.2)' }}>
-              <span className="block opacity-70">دقة التلاوة</span>
+              <span className="block opacity-70">%</span>
               <span className="text-lg font-bold text-[#C8A85B]" dir="ltr">
                 {verification.accuracyPercentage}%
               </span>
             </div>
             <div className="p-3 rounded-2xl border" style={{ backgroundColor: surfaceColor, borderColor: 'rgba(200,168,91,0.2)' }}>
-              <span className="block opacity-70">الكلمات الصحيحة</span>
+              <span className="block opacity-70">✓</span>
               <span className="text-lg font-bold text-[#123B2A]">
                 {verification.correctCount} / {verification.totalWords}
               </span>
             </div>
             <div className="p-3 rounded-2xl border" style={{ backgroundColor: surfaceColor, borderColor: 'rgba(200,168,91,0.2)' }}>
-              <span className="block opacity-70">الأخطاء المكتشفة</span>
+              <span className="block opacity-70">✗</span>
               <span className={`text-lg font-bold ${verification.hasErrors ? 'text-rose-600' : 'text-emerald-700'}`}>
                 {verification.words.filter((w) => w.status === 'incorrect').length}
               </span>
@@ -559,24 +491,10 @@ export default function RecitationCorrectionModal({
             className="px-4 py-2.5 rounded-xl text-xs font-bold border border-[#123B2A]/20 hover:bg-[#123B2A]/5 transition-colors cursor-pointer"
             style={{ fontFamily: "'Tajawal', sans-serif" }}
           >
-            🔄 إعادة التسميع
+            🔄 {t('retry')}
           </button>
 
           <div className="flex items-center gap-2">
-            {onNextVerse && hasNextVerse && (
-              <button
-                type="button"
-                onClick={handleNext}
-                disabled={isLoadingVerse}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-[#C8A85B]/60 bg-[#C8A85B]/20 text-[#123B2A] hover:bg-[#C8A85B]/30 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer shadow-2xs active:scale-95"
-                style={{ fontFamily: "'Tajawal', sans-serif" }}
-                title="الانتقال للآية التالية"
-              >
-                <span>الآية التالية</span>
-                <span>⬅️</span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={onClose}
@@ -586,7 +504,7 @@ export default function RecitationCorrectionModal({
                 fontFamily: "'Tajawal', sans-serif",
               }}
             >
-              تم وإغلاق
+              {t('done')}
             </button>
           </div>
         </footer>

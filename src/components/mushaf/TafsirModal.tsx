@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import type { Verse } from '@/types/quran';
+import { useTranslation } from '@/lib/i18n';
 
 interface TafsirModalProps {
   verse: Verse;
@@ -31,6 +32,7 @@ export default function TafsirModal({
   onPlayVerse,
   isPlayingAudio = false,
 }: TafsirModalProps) {
+  const { t, isRtl } = useTranslation();
   const [tafsir, setTafsir] = useState<TafsirData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +43,6 @@ export default function TafsirModal({
     setIsLoading(true);
     setError(null);
 
-    // Direct fetch from official Quran API (works natively on Capacitor Mobile APK)
     const loadTafsir = async () => {
       try {
         const directRes = await fetch(
@@ -61,7 +62,6 @@ export default function TafsirModal({
         console.warn('Direct fetch failed, trying local proxy:', err);
       }
 
-      // Fallback to local proxy
       try {
         const proxyRes = await fetch(`/api/quran/tafsir/${verse.verseKey}?tafsir_id=${tafsirId}`);
         if (proxyRes.ok) {
@@ -79,7 +79,7 @@ export default function TafsirModal({
       }
 
       if (isMounted) {
-        setError('تعذر تحميل التفسير، تأكد من الاتصال بالإنترنت.');
+        setError(t('error'));
         setIsLoading(false);
       }
     };
@@ -89,7 +89,7 @@ export default function TafsirModal({
     return () => {
       isMounted = false;
     };
-  }, [verse.verseKey, tafsirId]);
+  }, [verse.verseKey, tafsirId, t]);
 
   return (
     <div
@@ -97,14 +97,14 @@ export default function TafsirModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`تفسير الآية ${verse.verseKey}`}
+      aria-label={`${t('tafsir_of_verse')} ${verse.verseKey}`}
     >
       {/* Modal */}
       <div
         className="relative w-full max-w-3xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col shadow-2xl border-2 border-[#C8A85B]/60 flash-modal-window"
         style={{ backgroundColor: '#FBF8EF' }}
         onClick={(e) => e.stopPropagation()}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
       >
         {/* Header */}
         <div
@@ -116,7 +116,7 @@ export default function TafsirModal({
               className="text-base sm:text-lg font-bold"
               style={{ fontFamily: "'Tajawal', sans-serif" }}
             >
-              تفسير الآية {verse.verseKey}
+              {t('tafsir_of_verse')} {verse.verseKey}
             </h2>
           </div>
           <div className="flex items-center gap-2">
@@ -130,16 +130,16 @@ export default function TafsirModal({
                     : 'bg-[#C8A85B] hover:bg-[#b5954a] text-[#123B2A]'
                 }`}
                 style={{ fontFamily: "'Tajawal', sans-serif" }}
-                title={isPlayingAudio ? "إيقاف التلاوة" : "تشغيل صوت القارئ لهذه الآية"}
+                title={isPlayingAudio ? t('stop') : t('play')}
               >
                 <span className="text-xs">{isPlayingAudio ? '⏹' : '▶'}</span>
-                <span>{isPlayingAudio ? 'إيقاف الصوت' : 'تشغيل الصوت'}</span>
+                <span>{isPlayingAudio ? t('stop') : t('play')}</span>
               </button>
             )}
             <button
               onClick={onClose}
-              aria-label="إغلاق"
-              className="p-2 rounded-full hover:bg-white/10"
+              aria-label={t('close')}
+              className="p-2 rounded-full hover:bg-white/10 cursor-pointer"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <line x1="18" y1="6" x2="6" y2="18" />
@@ -154,7 +154,7 @@ export default function TafsirModal({
           <select
             value={tafsirId}
             onChange={(e) => setTafsirId(parseInt(e.target.value, 10))}
-            className="w-full px-3 py-2 rounded-lg border text-sm font-bold"
+            className="w-full px-3 py-2 rounded-lg border text-sm font-bold cursor-pointer"
             style={{
               borderColor: '#C8A85B',
               color: '#17231D',
@@ -162,9 +162,9 @@ export default function TafsirModal({
               fontFamily: "'Tajawal', sans-serif",
             }}
           >
-            {AVAILABLE_TAFSIRS.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} — {t.author}
+            {AVAILABLE_TAFSIRS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} — {item.author}
               </option>
             ))}
           </select>
@@ -206,10 +206,10 @@ export default function TafsirModal({
               </p>
               <button
                 onClick={() => { setIsLoading(true); setError(null); }}
-                className="px-4 py-2 rounded-lg text-white text-sm"
+                className="px-4 py-2 rounded-lg text-white text-sm cursor-pointer"
                 style={{ backgroundColor: '#123B2A' }}
               >
-                إعادة المحاولة
+                {t('retry')}
               </button>
             </div>
           )}

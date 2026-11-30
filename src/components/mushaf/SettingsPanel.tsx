@@ -3,7 +3,7 @@
 import type { UserSettings } from '@/types/quran';
 import { POPULAR_RECITERS } from '@/lib/quran-meta';
 import { TAFSIR_RESOURCES } from '@/components/mushaf/PageVersesTafsirDrawer';
-import { SUPPORTED_LANGUAGES, setAppLanguage } from '@/lib/i18n';
+import { SUPPORTED_LANGUAGES, setAppLanguage, useTranslation } from '@/lib/i18n';
 
 interface SettingsPanelProps {
   settings: UserSettings;
@@ -18,6 +18,7 @@ export default function SettingsPanel({
   onUpdateSettings,
   onOpenReciterSelect,
 }: SettingsPanelProps) {
+  const { t, isRtl } = useTranslation();
   const reciterName =
     POPULAR_RECITERS.find((r) => r.id === settings.selectedReciterId)?.name || 'مشاري راشد العفاسي';
   return (
@@ -30,6 +31,7 @@ export default function SettingsPanel({
       <div
         className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl px-6 pt-4 pb-8 border-t-2 border-[#C8A85B] flash-modal-window"
         style={{ backgroundColor: '#FBF8EF', animation: 'slideUp 0.3s ease-out' }}
+        dir={isRtl ? 'rtl' : 'ltr'}
       >
         <div className="w-10 h-1 rounded-full mx-auto mb-6" style={{ backgroundColor: '#C8A85B' }} />
 
@@ -37,20 +39,20 @@ export default function SettingsPanel({
           className="text-lg font-bold mb-6 text-center"
           style={{ color: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
         >
-          الإعدادات
+          {t('settings', 'الإعدادات')}
         </h3>
 
         {/* Font Size (for verse mode) */}
         <div className="mb-6">
           <label className="block text-sm font-medium mb-3" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-            حجم الخط (عرض آية آية)
+            {t('font_size', 'حجم الخط')} ({t('verse_mode', 'عرض آية آية')})
           </label>
           <div className="flex items-center justify-center gap-4">
             <button
               onClick={() => onUpdateSettings({ fontSize: Math.max(18, settings.fontSize - 2) })}
               className="w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer"
               style={{ backgroundColor: 'rgba(18,59,42,0.1)', color: '#123B2A' }}
-              aria-label="تصغير الخط"
+              aria-label="-"
             >
               −
             </button>
@@ -61,7 +63,7 @@ export default function SettingsPanel({
               onClick={() => onUpdateSettings({ fontSize: Math.min(48, settings.fontSize + 2) })}
               className="w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer"
               style={{ backgroundColor: 'rgba(18,59,42,0.1)', color: '#123B2A' }}
-              aria-label="تكبير الخط"
+              aria-label="+"
             >
               +
             </button>
@@ -70,7 +72,7 @@ export default function SettingsPanel({
               className="px-3 py-1 text-xs rounded-lg cursor-pointer"
               style={{ backgroundColor: 'rgba(200,168,91,0.2)', color: '#C8A85B' }}
             >
-              إعادة ضبط
+              {t('retry', 'إعادة ضبط')}
             </button>
           </div>
         </div>
@@ -79,7 +81,7 @@ export default function SettingsPanel({
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
             <label className="text-sm font-medium" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-              مقياس تكبير صفحة المصحف (الوضع الأفقي والرأسي)
+              {t('mushaf_mode', 'مقياس تكبير صفحة المصحف')}
             </label>
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#C8A85B]/20 text-[#123B2A]">
               {settings.pageZoom || 100}%
@@ -90,8 +92,7 @@ export default function SettingsPanel({
               onClick={() => onUpdateSettings({ pageZoom: Math.max(70, (settings.pageZoom || 100) - 15) })}
               className="w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer"
               style={{ backgroundColor: 'rgba(18,59,42,0.1)', color: '#123B2A' }}
-              aria-label="تصغير الصفحة"
-              title="تصغير مقياس الصفحة"
+              aria-label="-"
             >
               −
             </button>
@@ -102,8 +103,7 @@ export default function SettingsPanel({
               onClick={() => onUpdateSettings({ pageZoom: Math.min(250, (settings.pageZoom || 100) + 15) })}
               className="w-12 h-12 rounded-full flex items-center justify-center text-xl font-bold cursor-pointer"
               style={{ backgroundColor: 'rgba(18,59,42,0.1)', color: '#123B2A' }}
-              aria-label="تكبير الصفحة"
-              title="تكبير مقياس الصفحة"
+              aria-label="+"
             >
               +
             </button>
@@ -112,7 +112,7 @@ export default function SettingsPanel({
               className="px-3 py-1 text-xs rounded-lg cursor-pointer font-bold"
               style={{ backgroundColor: 'rgba(200,168,91,0.2)', color: '#C8A85B' }}
             >
-              إعادة ضبط (100%)
+              {t('retry', 'إعادة ضبط')} (100%)
             </button>
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function SettingsPanel({
         {/* Night Mode */}
         <div className="mb-6 flex items-center justify-between">
           <span className="text-sm font-medium" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-            الوضع الليلي
+            {t('night_mode', 'الوضع الليلي')}
           </span>
           <button
             onClick={() => onUpdateSettings({ nightMode: !settings.nightMode })}
@@ -128,7 +128,7 @@ export default function SettingsPanel({
             style={{ backgroundColor: settings.nightMode ? '#C8A85B' : 'rgba(18,59,42,0.2)' }}
             role="switch"
             aria-checked={settings.nightMode}
-            aria-label="الوضع الليلي"
+            aria-label={t('night_mode', 'الوضع الليلي')}
           >
             <div
               className="absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all"
@@ -140,7 +140,7 @@ export default function SettingsPanel({
         {/* Reading Mode */}
         <div className="mb-6">
           <label className="block text-sm font-medium mb-3" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-            وضع القراءة
+            {t('reading_mode', 'وضع القراءة')}
           </label>
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -152,7 +152,7 @@ export default function SettingsPanel({
                 fontFamily: "'Tajawal', sans-serif",
               }}
             >
-              مصحف المدينة 📖
+              {t('mushaf_mode', 'مصحف المدينة')} 📖
             </button>
             <button
               onClick={() => onUpdateSettings({ readingMode: 'verse' })}
@@ -163,7 +163,7 @@ export default function SettingsPanel({
                 fontFamily: "'Tajawal', sans-serif",
               }}
             >
-              نصي (آية آية) 📝
+              {t('verse_mode', 'نصي (آية آية)')} 📝
             </button>
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function SettingsPanel({
         {/* Reciter Selector */}
         <div className="mb-6">
           <label className="block text-sm font-medium mb-2" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-            القارئ المفضل
+            {t('select_reciter', 'القارئ المفضل')}
           </label>
           <button
             type="button"
@@ -186,7 +186,7 @@ export default function SettingsPanel({
           >
             <span className="font-medium text-sm">{reciterName}</span>
             <span className="text-xs font-bold" style={{ color: '#C8A85B' }}>
-              تغيير ▾
+              {t('edit', 'تغيير')} ▾
             </span>
           </button>
         </div>
@@ -194,7 +194,7 @@ export default function SettingsPanel({
         {/* Preferred Tafsir Selector */}
         <div className="mb-6">
           <label className="block text-sm font-medium mb-2" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-            كتاب التفسير المفضل
+            {t('tafsir', 'كتاب التفسير المفضل')}
           </label>
           <select
             value={settings.selectedTafsirId || 16}
@@ -218,7 +218,7 @@ export default function SettingsPanel({
         {/* App Language Selector */}
         <div className="mb-6">
           <label className="block text-sm font-medium mb-2" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-            لغة التطبيق / Language / زبان / Dil
+            {t('language', 'لغة التطبيق')} / Language / زبان / Dil
           </label>
           <div className="grid grid-cols-2 gap-2">
             {SUPPORTED_LANGUAGES.map((item) => (
@@ -244,10 +244,10 @@ export default function SettingsPanel({
 
         <button
           onClick={onClose}
-          className="w-full py-3 rounded-xl font-medium text-white"
+          className="w-full py-3 rounded-xl font-medium text-white cursor-pointer"
           style={{ backgroundColor: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
         >
-          تم
+          {t('done', 'تم')}
         </button>
       </div>
     </>

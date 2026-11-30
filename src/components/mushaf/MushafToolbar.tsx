@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import AnimatedLogo from '@/components/common/AnimatedLogo';
 
 interface MushafToolbarProps {
@@ -30,49 +30,52 @@ export default function MushafToolbar({
   onOpenOfflineModal,
   onOpenCopyModal,
 }: MushafToolbarProps) {
+  const { t, isRtl } = useTranslation();
+
   return (
     <header
       className="sticky top-0 z-20 flex items-center justify-between px-3 sm:px-4 py-2.5 shadow-sm"
       style={{ backgroundColor: '#123B2A', color: 'white' }}
+      dir={isRtl ? 'rtl' : 'ltr'}
     >
-      {/* Right side (RTL: back button + Title + Horizontal Details underneath) */}
+      {/* Back button + Title + Horizontal Details */}
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <button
           onClick={onBack}
-          aria-label="العودة"
+          aria-label={t('back')}
           className="p-2 rounded-full hover:bg-white/10 transition-colors shrink-0"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="9 18 15 12 9 6" />
+            <polyline points={isRtl ? "9 18 15 12 9 6" : "15 18 9 12 15 6"} />
           </svg>
         </button>
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-2">
             <AnimatedLogo size="sm" />
             <h1 className="text-base sm:text-lg font-bold leading-tight" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-              نور القرآن
+              {t('app_name')}
             </h1>
           </div>
-          {/* Page Details in a horizontal row below 'نور القرآن' */}
+          {/* Page Details in a horizontal row below title */}
           <button
             type="button"
             onClick={onOpenPageJump}
-            className="flex items-center gap-1 text-[11px] sm:text-xs text-white/90 hover:text-white transition cursor-pointer text-right leading-tight mt-0.5 active:scale-95 group"
-            title="اضغط لاختيار أو كتابة رقم الصفحة والانتقال إليها"
+            className={`flex items-center gap-1 text-[11px] sm:text-xs text-white/90 hover:text-white transition cursor-pointer leading-tight mt-0.5 active:scale-95 group ${isRtl ? 'text-right' : 'text-left'}`}
+            title={t('jump_to_page_hint')}
           >
-            <span className="font-bold text-[#C8A85B]">صفحة {currentPage}</span>
+            <span className="font-bold text-[#C8A85B]">{t('page')} {currentPage}</span>
             <span className="text-white/40">•</span>
             <span className="font-medium text-white/95" style={{ fontFamily: "'Amiri', serif" }}>{surahName}</span>
             {juzNumber && (
               <>
                 <span className="text-white/40">•</span>
-                <span className="text-white/80">الجزء {juzNumber}</span>
+                <span className="text-white/80">{t('juz')} {juzNumber}</span>
               </>
             )}
             {hizbNumber && (
               <>
                 <span className="text-white/40">•</span>
-                <span className="text-white/80">الحزب {hizbNumber}</span>
+                <span className="text-white/80">{t('hizb')} {hizbNumber}</span>
               </>
             )}
             <span className="text-[10px] text-[#C8A85B] group-hover:translate-y-0.5 transition-transform">▾</span>
@@ -80,13 +83,13 @@ export default function MushafToolbar({
         </div>
       </div>
 
-      {/* Left side (RTL: offline download/correction/search/settings) */}
+      {/* Action buttons */}
       <div className="flex items-center gap-1.5">
         {onOpenOfflineModal && (
           <button
             onClick={onOpenOfflineModal}
-            aria-label="تحميل المصحف للقراءة بدون إنترنت"
-            title="تحميل المصحف كاملاً للقراءة بدون إنترنت"
+            aria-label={t('download_offline_mushaf')}
+            title={t('download_offline_mushaf')}
             className="p-2 rounded-full hover:bg-white/10 active:scale-95 transition-colors text-white"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -99,8 +102,8 @@ export default function MushafToolbar({
         {onOpenCorrection && (
           <button
             onClick={onOpenCorrection}
-            aria-label="تصحيح التلاوة والتسميع"
-            title="تصحيح التلاوة والتسميع"
+            aria-label={t('verses_correction')}
+            title={t('verses_correction')}
             className="p-2 rounded-full hover:bg-white/10 transition-colors text-[#C8A85B]"
           >
             <span className="text-lg">🎙️</span>
@@ -109,8 +112,8 @@ export default function MushafToolbar({
         {onOpenCopyModal && (
           <button
             onClick={onOpenCopyModal}
-            aria-label="تحديد ونسخ أي آية من الصفحة"
-            title="تحديد ونسخ أي آية أو جزء من صفحة التلاوة"
+            aria-label={t('copy_any_ayah')}
+            title={t('copy_any_ayah')}
             className="p-2 rounded-full hover:bg-white/10 active:scale-95 transition-colors text-[#C8A85B]"
           >
             <span className="text-base sm:text-lg">📋</span>
@@ -118,7 +121,7 @@ export default function MushafToolbar({
         )}
         <button
           onClick={onSearch}
-          aria-label="بحث"
+          aria-label={t('search')}
           className="p-2 rounded-full hover:bg-white/10 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -128,7 +131,7 @@ export default function MushafToolbar({
         </button>
         <button
           onClick={onSettings}
-          aria-label="الإعدادات"
+          aria-label={t('settings')}
           className="p-2 rounded-full hover:bg-white/10 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

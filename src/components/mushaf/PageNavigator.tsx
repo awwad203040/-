@@ -7,6 +7,7 @@ import {
   getSurahForPage,
   parseArabicOrWesternNumber,
 } from '@/lib/quran-meta';
+import { useTranslation } from '@/lib/i18n';
 
 interface PageNavigatorProps {
   currentPage: number;
@@ -22,19 +23,19 @@ interface PageNavigatorProps {
 }
 
 const MILESTONE_PAGES = [
-  { page: 1, label: 'صفحة 1 (الفاتحة)' },
-  { page: 2, label: 'صفحة 2 (البقرة)' },
-  { page: 50, label: 'صفحة 50 (آل عمران)' },
-  { page: 77, label: 'صفحة 77 (النساء)' },
-  { page: 106, label: 'صفحة 106 (المائدة)' },
-  { page: 208, label: 'صفحة 208 (يونس)' },
-  { page: 293, label: 'صفحة 293 (الكهف)' },
-  { page: 302, label: 'صفحة 302 (نصف القرآن)' },
-  { page: 440, label: 'صفحة 440 (يس)' },
-  { page: 500, label: 'صفحة 500' },
-  { page: 562, label: 'صفحة 562 (الملك)' },
-  { page: 582, label: 'صفحة 582 (جزء عم)' },
-  { page: 604, label: 'صفحة 604 (الختام)' },
+  { page: 1, surahNum: 1 },
+  { page: 2, surahNum: 2 },
+  { page: 50, surahNum: 3 },
+  { page: 77, surahNum: 4 },
+  { page: 106, surahNum: 5 },
+  { page: 208, surahNum: 10 },
+  { page: 293, surahNum: 18 },
+  { page: 302, isMidpoint: true },
+  { page: 440, surahNum: 36 },
+  { page: 500 },
+  { page: 562, surahNum: 67 },
+  { page: 582, isAmma: true },
+  { page: 604, isEnd: true },
 ];
 
 export default function PageNavigator({
@@ -49,6 +50,7 @@ export default function PageNavigator({
   onOpenModal,
   onCloseModal,
 }: PageNavigatorProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [internalShowGoTo, setInternalShowGoTo] = useState(false);
   const showGoTo = isOpenModal !== undefined ? isOpenModal : internalShowGoTo;
 
@@ -86,7 +88,7 @@ export default function PageNavigator({
       setInputPage('');
       setErrorMsg('');
     } else {
-      setErrorMsg('يرجى اختيار رقم صفحة بين 1 و 604');
+      setErrorMsg(t('error'));
     }
   };
 
@@ -96,7 +98,7 @@ export default function PageNavigator({
     if (!isNaN(parsed) && parsed >= 1 && parsed <= 604) {
       handleNavigate(parsed);
     } else {
-      setErrorMsg('يرجى إدخال رقم صفحة صحيح بين 1 و 604');
+      setErrorMsg(t('error'));
     }
   };
 
@@ -129,20 +131,21 @@ export default function PageNavigator({
       <nav
         className="sticky bottom-0 z-20 flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 shadow-[0_-2px_12px_rgba(0,0,0,0.15)] border-t border-[#C8A85B]/30"
         style={{ backgroundColor: '#123B2A', color: 'white' }}
-        aria-label="تنقل الصفحات"
+        dir={isRtl ? 'rtl' : 'ltr'}
+        aria-label={t('page_navigator_title')}
       >
-        {/* Next page (RTL: right arrow on left side) */}
+        {/* Next page */}
         <button
           type="button"
           onClick={onNext}
           disabled={currentPage >= 604}
-          aria-label="الصفحة التالية"
-          title="الصفحة التالية (▶)"
+          aria-label={t('next_page_btn')}
+          title={t('next_page_btn')}
           style={{ touchAction: 'manipulation' }}
           className="p-2.5 sm:p-3 rounded-full hover:bg-white/10 active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center border border-white/10"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6" />
+            <polyline points={isRtl ? "15 18 9 12 15 6" : "9 18 15 12 9 6"} />
           </svg>
         </button>
 
@@ -151,8 +154,8 @@ export default function PageNavigator({
           {/* Bookmark */}
           <button
             onClick={onBookmarkPage}
-            aria-label={isBookmarked ? 'إزالة العلامة' : 'حفظ علامة'}
-            title={isBookmarked ? 'إزالة العلامة من هذه الصفحة' : 'حفظ علامة على هذه الصفحة'}
+            aria-label={isBookmarked ? t('remove') : t('save')}
+            title={isBookmarked ? t('remove') : t('save')}
             className="p-2 sm:p-2.5 rounded-full hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill={isBookmarked ? '#C8A85B' : 'none'} stroke={isBookmarked ? '#C8A85B' : 'currentColor'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -160,13 +163,13 @@ export default function PageNavigator({
             </svg>
           </button>
 
-          {/* Reading Stop Position Mark (تثبيت صفحة التوقف لصاحب الجوال) */}
+          {/* Reading Stop Position Mark */}
           {onSetStopMark && (
             <button
               type="button"
               onClick={onSetStopMark}
-              aria-label="تثبيت صفحة التوقف"
-              title="تثبيت هذه الصفحة كموضع توقفك الحالي في القراءة"
+              aria-label={t('stop_mark')}
+              title={t('stop_mark')}
               className="p-2 sm:p-2.5 rounded-full hover:bg-white/10 active:scale-95 transition-all cursor-pointer text-[#C8A85B] flex items-center justify-center"
             >
               <span className="text-base sm:text-lg select-none">📌</span>
@@ -182,33 +185,33 @@ export default function PageNavigator({
               color: '#F7EED8',
               fontFamily: "'Tajawal', sans-serif",
             }}
-            aria-label="الانتقال إلى صفحة محددة"
-            title="اضغط لاختيار أو كتابة رقم الصفحة والانتقال إليها مباشرة"
+            aria-label={t('page_navigator_title')}
+            title={t('jump_to_page_hint')}
           >
             <span className="text-xs text-[#C8A85B]">📖</span>
-            <span>صفحة {currentPage}</span>
+            <span>{t('page')} {currentPage}</span>
             <span className="text-[10px] text-[#C8A85B]/80 font-normal">/ 604</span>
-            <span className="text-[11px] text-[#C8A85B] mr-0.5">▾</span>
+            <span className="text-[11px] text-[#C8A85B]">▾</span>
           </button>
         </div>
 
-        {/* Previous page (RTL: left arrow on right side) */}
+        {/* Previous page */}
         <button
           type="button"
           onClick={onPrevious}
           disabled={currentPage <= 1}
-          aria-label="الصفحة السابقة"
-          title="الصفحة السابقة (◀)"
+          aria-label={t('prev_page_btn')}
+          title={t('prev_page_btn')}
           style={{ touchAction: 'manipulation' }}
           className="p-2.5 sm:p-3 rounded-full hover:bg-white/10 active:scale-95 transition-all disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center border border-white/10"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="9 18 15 12 9 6" />
+            <polyline points={isRtl ? "9 18 15 12 9 6" : "15 18 9 12 15 6"} />
           </svg>
         </button>
       </nav>
 
-      {/* Comprehensive "الانتقال إلى صفحة محددة" Modal */}
+      {/* Comprehensive Page Navigator Modal */}
       {showGoTo && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
@@ -218,7 +221,7 @@ export default function PageNavigator({
             className="rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-2 border-[#C8A85B]/60 flex flex-col max-h-[90vh] flash-modal-window"
             style={{ backgroundColor: '#FBF8EF', color: '#17231D' }}
             onClick={(e) => e.stopPropagation()}
-            dir="rtl"
+            dir={isRtl ? 'rtl' : 'ltr'}
           >
             {/* Header */}
             <div
@@ -232,10 +235,10 @@ export default function PageNavigator({
                     className="text-base sm:text-lg font-bold leading-tight"
                     style={{ fontFamily: "'Tajawal', sans-serif" }}
                   >
-                    الانتقال إلى صفحة محددة
+                    {t('page_navigator_title')}
                   </h3>
                   <p className="text-[11px] text-white/70">
-                    أنت الآن في صفحة {currentPage} {currentSurahOnPage ? `(سورة ${currentSurahOnPage.name})` : ''}
+                    {t('page')} {currentPage} {currentSurahOnPage ? `(${t('surah')} ${lang === 'en' ? currentSurahOnPage.englishName : currentSurahOnPage.name})` : ''}
                   </p>
                 </div>
               </div>
@@ -243,13 +246,13 @@ export default function PageNavigator({
                 type="button"
                 onClick={() => setShowGoTo(false)}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-white/15 text-lg transition cursor-pointer"
-                aria-label="إغلاق"
+                aria-label={t('close')}
               >
                 ✕
               </button>
             </div>
 
-            {/* Mode Tabs: برقم الصفحة / بالسورة / بالجزء */}
+            {/* Mode Tabs: By Page Number / By Surah / By Juz */}
             <div className="flex border-b border-[#123B2A]/10 bg-white/60">
               <button
                 type="button"
@@ -261,7 +264,7 @@ export default function PageNavigator({
                   fontFamily: "'Tajawal', sans-serif",
                 }}
               >
-                🔢 برقم الصفحة
+                🔢 {t('by_page_number')}
               </button>
               <button
                 type="button"
@@ -273,7 +276,7 @@ export default function PageNavigator({
                   fontFamily: "'Tajawal', sans-serif",
                 }}
               >
-                📜 بالسورة (114)
+                📜 {t('by_surah')}
               </button>
               <button
                 type="button"
@@ -285,22 +288,21 @@ export default function PageNavigator({
                   fontFamily: "'Tajawal', sans-serif",
                 }}
               >
-                📚 بالجزء (30)
+                📚 {t('by_juz')}
               </button>
             </div>
 
-            {/* Tab Contents (Scrollable) */}
+            {/* Tab Contents */}
             <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
               {/* TAB 1: By Page Number */}
               {activeTab === 'number' && (
                 <div className="space-y-4">
-                  {/* Direct input and navigation */}
                   <form onSubmit={handleInputSubmit} className="space-y-3">
                     <label
                       className="block text-xs font-bold text-[#123B2A]"
                       style={{ fontFamily: "'Tajawal', sans-serif" }}
                     >
-                      اكتب رقم الصفحة (1 إلى 604):
+                      {t('jump_to_specific_page')}
                     </label>
 
                     <div className="flex items-center gap-2">
@@ -324,7 +326,7 @@ export default function PageNavigator({
                         className="px-6 py-3 rounded-2xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#123B2A] to-[#0B5B43] hover:brightness-110 active:scale-95 transition shadow-md cursor-pointer border border-[#C8A85B]/60"
                         style={{ fontFamily: "'Tajawal', sans-serif" }}
                       >
-                        انتقال ◀
+                        {t('navigate_btn')} {isRtl ? '◀' : '▶'}
                       </button>
                     </div>
 
@@ -334,21 +336,19 @@ export default function PageNavigator({
                       </p>
                     )}
 
-                    {/* Quick Steppers (+1, -1, +10, -10) */}
+                    {/* Quick Steppers */}
                     <div className="flex items-center justify-between gap-1.5 pt-1">
                       <button
                         type="button"
                         onClick={() => handleStep(-10)}
                         className="flex-1 py-1.5 px-2 rounded-xl text-xs font-bold bg-[#123B2A]/8 hover:bg-[#123B2A]/15 text-[#123B2A] border border-[#123B2A]/10 transition active:scale-95 cursor-pointer"
-                        title="ترجيع 10 صفحات"
                       >
-                        -10 صفحات
+                        -10 {t('page')}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleStep(-1)}
                         className="flex-1 py-1.5 px-2 rounded-xl text-xs font-bold bg-[#123B2A]/8 hover:bg-[#123B2A]/15 text-[#123B2A] border border-[#123B2A]/10 transition active:scale-95 cursor-pointer"
-                        title="ترجيع صفحة واحدة"
                       >
                         -1
                       </button>
@@ -356,7 +356,6 @@ export default function PageNavigator({
                         type="button"
                         onClick={() => handleStep(1)}
                         className="flex-1 py-1.5 px-2 rounded-xl text-xs font-bold bg-[#123B2A]/8 hover:bg-[#123B2A]/15 text-[#123B2A] border border-[#123B2A]/10 transition active:scale-95 cursor-pointer"
-                        title="تقديم صفحة واحدة"
                       >
                         +1
                       </button>
@@ -364,20 +363,19 @@ export default function PageNavigator({
                         type="button"
                         onClick={() => handleStep(10)}
                         className="flex-1 py-1.5 px-2 rounded-xl text-xs font-bold bg-[#123B2A]/8 hover:bg-[#123B2A]/15 text-[#123B2A] border border-[#123B2A]/10 transition active:scale-95 cursor-pointer"
-                        title="تقديم 10 صفحات"
                       >
-                        +10 صفحات
+                        +10 {t('page')}
                       </button>
                     </div>
                   </form>
 
-                  {/* Dropdown selection: Choose directly from list of all 604 pages */}
+                  {/* Dropdown selection */}
                   <div className="pt-2 border-t border-[#123B2A]/10">
                     <label
                       className="block text-xs font-bold text-[#123B2A] mb-1.5"
                       style={{ fontFamily: "'Tajawal', sans-serif" }}
                     >
-                      أو اختر الصفحة مباشرة من القائمة:
+                      {t('or_choose_page')}
                     </label>
                     <select
                       value={currentPage}
@@ -392,9 +390,10 @@ export default function PageNavigator({
                     >
                       {Array.from({ length: 604 }, (_, i) => i + 1).map((p) => {
                         const surah = getSurahForPage(p);
+                        const sName = surah ? (lang === 'en' ? surah.englishName : surah.name) : '';
                         return (
                           <option key={p} value={p}>
-                            صفحة {p} {surah ? `(سورة ${surah.name})` : ''}
+                            {t('page')} {p} {sName ? `(${t('surah')} ${sName})` : ''}
                           </option>
                         );
                       })}
@@ -404,23 +403,28 @@ export default function PageNavigator({
                   {/* Milestone Page Chips */}
                   <div className="pt-2 border-t border-[#123B2A]/10">
                     <p className="text-[11px] font-bold text-[#123B2A]/70 mb-2">
-                      محطات وانتقالات سريعة:
+                      {t('quick_milestones')}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
-                      {MILESTONE_PAGES.map((m) => (
-                        <button
-                          key={m.page}
-                          type="button"
-                          onClick={() => handleNavigate(m.page)}
-                          className={`text-[11px] px-2.5 py-1 rounded-lg font-bold border transition-all cursor-pointer ${
-                            currentPage === m.page
-                              ? 'bg-[#123B2A] text-[#C8A85B] border-[#123B2A] shadow-xs'
-                              : 'bg-white hover:bg-[#C8A85B]/20 text-[#123B2A] border-[#C8A85B]/40'
-                          }`}
-                        >
-                          {m.label}
-                        </button>
-                      ))}
+                      {MILESTONE_PAGES.map((m) => {
+                        const surah = m.surahNum ? SURAH_METADATA[m.surahNum] : null;
+                        const sName = surah ? (lang === 'en' ? surah.englishName : surah.name) : '';
+                        const label = sName ? `${t('page')} ${m.page} (${sName})` : `${t('page')} ${m.page}`;
+                        return (
+                          <button
+                            key={m.page}
+                            type="button"
+                            onClick={() => handleNavigate(m.page)}
+                            className={`text-[11px] px-2.5 py-1 rounded-lg font-bold border transition-all cursor-pointer ${
+                              currentPage === m.page
+                                ? 'bg-[#123B2A] text-[#C8A85B] border-[#123B2A] shadow-xs'
+                                : 'bg-white hover:bg-[#C8A85B]/20 text-[#123B2A] border-[#C8A85B]/40'
+                            }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -433,41 +437,44 @@ export default function PageNavigator({
                     type="search"
                     value={surahSearch}
                     onChange={(e) => setSurahSearch(e.target.value)}
-                    placeholder="ابحث عن اسم السورة أو رقمها..."
+                    placeholder={t('search_surahs_placeholder')}
                     className="w-full px-3.5 py-2 rounded-xl border border-[#C8A85B]/60 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#C8A85B]"
                     style={{ fontFamily: "'Tajawal', sans-serif" }}
                   />
 
                   <div className="divide-y divide-[#123B2A]/8 max-h-72 overflow-y-auto rounded-xl border border-[#123B2A]/10 bg-white">
-                    {filteredSurahs.map((meta) => (
-                      <button
-                        key={meta.number}
-                        type="button"
-                        onClick={() => handleNavigate(meta.startPage)}
-                        className="w-full flex items-center justify-between px-3 py-2.5 text-right hover:bg-[#123B2A]/6 transition cursor-pointer text-xs group"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <span className="w-6 h-6 rounded-full bg-[#123B2A]/8 text-[#123B2A] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
-                            {meta.number}
-                          </span>
-                          <div>
-                            <span
-                              className="font-bold text-sm text-[#17231D]"
-                              style={{ fontFamily: "'Amiri', serif" }}
-                            >
-                              سورة {meta.name}
+                    {filteredSurahs.map((meta) => {
+                      const sName = lang === 'en' ? meta.englishName : meta.name;
+                      return (
+                        <button
+                          key={meta.number}
+                          type="button"
+                          onClick={() => handleNavigate(meta.startPage)}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 hover:bg-[#123B2A]/6 transition cursor-pointer text-xs group ${isRtl ? 'text-right' : 'text-left'}`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-6 h-6 rounded-full bg-[#123B2A]/8 text-[#123B2A] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                              {meta.number}
                             </span>
-                            <span className="text-[10px] text-gray-500 mr-2">
-                              {meta.revelationPlace === 'makkah' ? 'مكية' : 'مدنية'} • {meta.versesCount} آية
-                            </span>
+                            <div>
+                              <span
+                                className="font-bold text-sm text-[#17231D]"
+                                style={{ fontFamily: "'Amiri', serif" }}
+                              >
+                                {t('surah')} {sName}
+                              </span>
+                              <span className="text-[10px] text-gray-500 mx-2">
+                                {meta.revelationPlace === 'makkah' ? t('meccan') : t('medinan')} • {meta.versesCount} {t('ayah')}
+                              </span>
+                            </div>
                           </div>
-                        </div>
 
-                        <span className="text-[11px] font-bold text-[#123B2A] bg-[#C8A85B]/20 px-2 py-0.5 rounded-md border border-[#C8A85B]/30 group-hover:bg-[#123B2A] group-hover:text-[#C8A85B] transition">
-                          صفحة {meta.startPage} ◀
-                        </span>
-                      </button>
-                    ))}
+                          <span className="text-[11px] font-bold text-[#123B2A] bg-[#C8A85B]/20 px-2 py-0.5 rounded-md border border-[#C8A85B]/30 group-hover:bg-[#123B2A] group-hover:text-[#C8A85B] transition">
+                            {t('page')} {meta.startPage} {isRtl ? '◀' : '▶'}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -480,21 +487,21 @@ export default function PageNavigator({
                       key={j.juzNumber}
                       type="button"
                       onClick={() => handleNavigate(j.startPage)}
-                      className="p-2.5 rounded-xl border border-[#C8A85B]/40 bg-white hover:bg-[#C8A85B]/15 transition cursor-pointer text-right flex flex-col justify-between group active:scale-98 shadow-2xs"
+                      className={`p-2.5 rounded-xl border border-[#C8A85B]/40 bg-white hover:bg-[#C8A85B]/15 transition cursor-pointer flex flex-col justify-between group active:scale-98 shadow-2xs ${isRtl ? 'text-right' : 'text-left'}`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-bold text-[#123B2A]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                          الجزء {j.juzNumber}
+                          {t('juz')} {j.juzNumber}
                         </span>
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#123B2A] text-[#C8A85B]">
-                          صفحة {j.startPage} ◀
+                          {t('page')} {j.startPage} {isRtl ? '◀' : '▶'}
                         </span>
                       </div>
                       <div className="text-[11px] text-[#17231D] opacity-90 truncate" style={{ fontFamily: "'Amiri', serif" }}>
                         {j.name}
                       </div>
                       <div className="text-[10px] text-gray-500 mt-0.5">
-                        يبدأ من سورة {j.startSurah}
+                        {t('surah')} {j.startSurah}
                       </div>
                     </button>
                   ))}
@@ -510,7 +517,7 @@ export default function PageNavigator({
                 className="px-5 py-2 text-xs font-bold rounded-xl text-[#123B2A] hover:bg-black/5 transition cursor-pointer"
                 style={{ fontFamily: "'Tajawal', sans-serif" }}
               >
-                إغلاق
+                {t('close')}
               </button>
             </div>
           </div>

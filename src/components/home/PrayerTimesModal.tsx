@@ -8,6 +8,7 @@ import {
 } from '@/lib/prayer-times';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
 import { triggerHaptic } from '@/lib/accessibility';
+import { useTranslation } from '@/lib/i18n';
 import {
   checkNativeNotificationPolicyAccess,
   openNativeNotificationPolicySettings,
@@ -24,6 +25,7 @@ export default function PrayerTimesModal({
   onClose,
   prayerHook,
 }: PrayerTimesModalProps) {
+  const { t, isRtl } = useTranslation();
   const [isDndGranted, setIsDndGranted] = useState<boolean | null>(null);
 
   const checkDnd = useCallback(async () => {
@@ -66,12 +68,12 @@ export default function PrayerTimesModal({
   } = prayerHook;
 
   const prayers = [
-    { key: 'fajr' as const, name: 'الفجر', icon: '🌌', time: prayerData.fajr12, hasAdhan: true },
-    { key: 'sunrise' as const, name: 'الشروق', icon: '🌅', time: prayerData.sunrise12, hasAdhan: false },
-    { key: 'dhuhr' as const, name: 'الظهر', icon: '☀️', time: prayerData.dhuhr12, hasAdhan: true },
-    { key: 'asr' as const, name: 'العصر', icon: '🌤️', time: prayerData.asr12, hasAdhan: true },
-    { key: 'maghrib' as const, name: 'المغرب', icon: '🌇', time: prayerData.maghrib12, hasAdhan: true },
-    { key: 'isha' as const, name: 'العشاء', icon: '🌙', time: prayerData.isha12, hasAdhan: true },
+    { key: 'fajr' as const, name: t('fajr', 'الفجر'), icon: '🌌', time: prayerData.fajr12, hasAdhan: true },
+    { key: 'sunrise' as const, name: t('sunrise', 'الشروق'), icon: '🌅', time: prayerData.sunrise12, hasAdhan: false },
+    { key: 'dhuhr' as const, name: t('dhuhr', 'الظهر'), icon: '☀️', time: prayerData.dhuhr12, hasAdhan: true },
+    { key: 'asr' as const, name: t('asr', 'العصر'), icon: '🌤️', time: prayerData.asr12, hasAdhan: true },
+    { key: 'maghrib' as const, name: t('maghrib', 'المغرب'), icon: '🌇', time: prayerData.maghrib12, hasAdhan: true },
+    { key: 'isha' as const, name: t('isha', 'العشاء'), icon: '🌙', time: prayerData.isha12, hasAdhan: true },
   ];
 
   return (
@@ -81,7 +83,7 @@ export default function PrayerTimesModal({
       aria-labelledby="prayer-times-title"
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-1 sm:p-2 md:p-4 overflow-y-auto animate-in fade-in"
       onClick={onClose}
-      dir="rtl"
+      dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
         className="relative bg-[#123B2A] border-2 border-[#C8A85B] rounded-2xl sm:rounded-3xl w-full max-w-2xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto p-3.5 sm:p-4.5 text-white shadow-2xl flex flex-col gap-2.5 sm:gap-3 overflow-y-auto flash-modal-window"
@@ -94,7 +96,7 @@ export default function PrayerTimesModal({
             <span className="text-2xl">🕌</span>
             <div className="flex items-baseline gap-2">
               <h2 id="prayer-times-title" className="text-base sm:text-lg font-bold text-[#F7EED8]" style={{ fontFamily: "'Amiri', serif" }}>
-                مواقيت الصلاة
+                {t('prayer_modal_title', 'مواقيت الصلاة')}
               </h2>
               <span className="text-[11px] sm:text-xs text-[#C8A85B]">
                 {prayerData.cityName} • {prayerData.hijriDate}
@@ -104,7 +106,7 @@ export default function PrayerTimesModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق نافذة مواقيت الصلاة"
+            aria-label={t('close', 'إغلاق')}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 cursor-pointer text-sm transition active:scale-95"
           >
             ✕
@@ -119,7 +121,7 @@ export default function PrayerTimesModal({
               {prayerData.cityName}
             </span>
             <span className="text-[10px] text-white/60 shrink-0">
-              ({settings.useGps ? 'GPS تلقائي' : 'يدوي'})
+              ({settings.useGps ? t('auto_gps', 'GPS تلقائي') : t('manual', 'يدوي')})
             </span>
           </div>
 
@@ -132,12 +134,12 @@ export default function PrayerTimesModal({
             {isGpsLoading ? (
               <>
                 <div className="w-3.5 h-3.5 border-2 border-[#123B2A] border-t-transparent rounded-full animate-spin" />
-                <span>تحديد...</span>
+                <span>{t('detecting_location', 'تحديد...')}</span>
               </>
             ) : (
               <>
                 <span>🎯</span>
-                <span>تحديث موقعي (GPS)</span>
+                <span>{t('update_gps', 'تحديث موقعي (GPS)')}</span>
               </>
             )}
           </button>
@@ -156,11 +158,11 @@ export default function PrayerTimesModal({
             <div className="text-xs sm:text-sm text-white/95 font-medium flex items-center gap-1.5">
               <span>⏳</span>
               <span>
-                متبقي على صلاة <span className="font-extrabold text-[#C8A85B] text-sm sm:text-base">{prayerData.nextPrayer.name}</span>:
+                {t('next_prayer_in', 'متبقي على صلاة')} <span className="font-extrabold text-[#C8A85B] text-sm sm:text-base">{prayerData.nextPrayer.name}</span>:
               </span>
             </div>
             <span className="text-[10px] sm:text-[11px] bg-[#C8A85B]/25 text-[#F5D88A] px-2.5 py-0.5 rounded-full border border-[#C8A85B]/40 font-bold whitespace-nowrap shadow-xs">
-              الصلاة القادمة
+              {t('next_prayer', 'الصلاة القادمة')}
             </span>
           </div>
 
@@ -168,17 +170,17 @@ export default function PrayerTimesModal({
           <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap sm:flex-nowrap">
             {(prayerData.nextPrayer.remainingTotalSeconds ?? 1) <= 0 && prayerData.nextPrayer.remainingFormatted === 'حان الآن' ? (
               <div className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-3 py-1.5 rounded-xl font-bold text-sm sm:text-base animate-pulse">
-                🕌 حان الآن موعد أذان {prayerData.nextPrayer.name}
+                🕌 {t('adhan_now_alert', 'حان الآن موعد أذان')} {prayerData.nextPrayer.name}
               </div>
             ) : (
-              <div className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0" dir="rtl">
+              <div className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap shrink-0" dir="ltr">
                 {/* Hours Box */}
                 <div className="flex items-center gap-1 bg-black/45 px-2 sm:px-2.5 py-1 rounded-xl border border-[#C8A85B]/40 shadow-inner">
                   <span className="text-lg sm:text-2xl font-black font-mono text-[#F7EED8]" dir="ltr">
                     {String(prayerData.nextPrayer.remainingHours ?? Math.floor((prayerData.nextPrayer.remainingTotalSeconds ?? 0) / 3600)).padStart(2, '0')}
                   </span>
                   <span className="text-[10px] sm:text-xs text-[#C8A85B] font-bold">
-                    ساعة
+                    {t('hour', 'ساعة')}
                   </span>
                 </div>
 
@@ -190,7 +192,7 @@ export default function PrayerTimesModal({
                     {String(prayerData.nextPrayer.remainingMinutes).padStart(2, '0')}
                   </span>
                   <span className="text-[10px] sm:text-xs text-[#C8A85B] font-bold">
-                    دقيقة
+                    {t('minute', 'دقيقة')}
                   </span>
                 </div>
 
@@ -202,14 +204,14 @@ export default function PrayerTimesModal({
                     {String(prayerData.nextPrayer.remainingSeconds).padStart(2, '0')}
                   </span>
                   <span className="text-[10px] sm:text-xs text-emerald-400 font-bold">
-                    ثانية
+                    {t('second', 'ثانية')}
                   </span>
                 </div>
               </div>
             )}
 
             <div className="flex items-center gap-1.5 text-xs text-emerald-300 font-bold bg-black/40 px-2.5 sm:px-3 py-1.5 rounded-xl border border-emerald-500/30 shrink-0 whitespace-nowrap">
-              <span>⏰ موعد الأذان:</span>
+              <span>⏰ {t('adhan_time', 'موعد الأذان:')}</span>
               <span className="font-extrabold text-white text-xs sm:text-sm font-mono" dir="ltr">{prayerData.nextPrayer.time12}</span>
             </div>
           </div>
@@ -261,7 +263,7 @@ export default function PrayerTimesModal({
 
                 {isNext && (
                   <span className="text-[8px] sm:text-[9px] mt-0.5 bg-[#123B2A] text-[#C8A85B] px-1.5 py-0.2 rounded-full font-bold">
-                    القادمة
+                    {t('next_prayer', 'القادمة')}
                   </span>
                 )}
               </div>
@@ -276,10 +278,10 @@ export default function PrayerTimesModal({
               <span className="text-xl shrink-0">🕌</span>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs sm:text-sm font-bold text-[#F7EED8] truncate">
-                  صوت الأذان (المؤذن محمد جازي)
+                  {t('adhan_sound_title', 'صوت الأذان (المؤذن محمد جازي)')}
                 </span>
                 <span className="text-[10px] text-white/70 truncate">
-                  يرتفع تلقائياً عند دخول الوقت حتى والتطبيق مغلق
+                  {t('adhan_sound_sub', 'يرتفع تلقائياً عند دخول الوقت حتى والتطبيق مغلق')}
                 </span>
               </div>
             </div>
@@ -307,7 +309,7 @@ export default function PrayerTimesModal({
                 className="flex-1 py-1.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer shadow-xs animate-pulse"
               >
                 <span>⏹</span>
-                <span>إيقاف صوت الأذان</span>
+                <span>{t('stop_adhan_btn', 'إيقاف صوت الأذان')}</span>
               </button>
             ) : (
               <button
@@ -316,7 +318,7 @@ export default function PrayerTimesModal({
                 className="flex-1 py-1.5 px-3 rounded-xl bg-[#C8A85B]/20 hover:bg-[#C8A85B]/30 text-[#C8A85B] border border-[#C8A85B]/40 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer shadow-xs"
               >
                 <span>🔊</span>
-                <span>تجربة وسماع صوت الأذان (المؤذن محمد جازي)</span>
+                <span>{t('test_adhan_btn', 'تجربة وسماع صوت الأذان (المؤذن محمد جازي)')}</span>
               </button>
             )}
           </div>
@@ -329,10 +331,10 @@ export default function PrayerTimesModal({
               <span className="text-xl shrink-0">🔕</span>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs sm:text-sm font-bold text-[#F7EED8] truncate">
-                  الوضع الصامت بعد الأذان (20 دقيقة)
+                  {t('silent_20m_title', 'الوضع الصامت بعد الأذان (20 دقيقة)')}
                 </span>
                 <span className="text-[10px] text-white/70 truncate">
-                  يتحول الجوال تلقائياً للصامت فور انتهاء الأذان لوقت الصلاة ثم يعود الرنين
+                  {t('silent_20m_sub', 'يتحول الجوال تلقائياً للصامت فور انتهاء الأذان لوقت الصلاة ثم يعود الرنين')}
                 </span>
               </div>
             </div>
@@ -340,17 +342,17 @@ export default function PrayerTimesModal({
             {/* Status Badge */}
             {isDndGranted === null ? (
               <span className="text-[10px] bg-white/10 text-white/60 px-2 py-0.5 rounded-lg shrink-0">
-                فحص...
+                {t('loading', 'فحص...')}
               </span>
             ) : isDndGranted ? (
               <span className="text-[10px] bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 px-2.5 py-1 rounded-lg font-bold shrink-0 flex items-center gap-1 shadow-xs">
                 <span>✓</span>
-                <span>مفعّل وجاهز</span>
+                <span>{t('silent_ready', 'مفعّل وجاهز')}</span>
               </span>
             ) : (
               <span className="text-[10px] bg-amber-500/25 text-amber-300 border border-amber-500/50 px-2.5 py-1 rounded-lg font-bold shrink-0 flex items-center gap-1 shadow-xs animate-pulse">
                 <span>⚠️</span>
-                <span>يتطلب إذن</span>
+                <span>{t('silent_needs_perm', 'يتطلب إذن')}</span>
               </span>
             )}
           </div>
@@ -359,7 +361,7 @@ export default function PrayerTimesModal({
           {isDndGranted === false && (
             <div className="pt-2 border-t border-white/10 flex flex-col gap-1.5">
               <p className="text-[11px] text-amber-200/90 leading-tight">
-                يحتاج التطبيق لصلاحية (الوصول لعدم الإزعاج) ليتمكن نظام أندرويد من كتم صوت الهاتف تلقائياً أثناء الصلاة.
+                {t('dnd_permission_needed', 'يحتاج التطبيق لصلاحية (الوصول لعدم الإزعاج) ليتمكن نظام أندرويد من كتم صوت الهاتف تلقائياً أثناء الصلاة.')}
               </p>
               <button
                 type="button"
@@ -367,7 +369,7 @@ export default function PrayerTimesModal({
                 className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#C8A85B] to-[#dfc278] text-[#123B2A] text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-105 active:scale-95 transition cursor-pointer shadow-sm"
               >
                 <span>⚙️</span>
-                <span>تفعيل صلاحية الصامت (عدم الإزعاج) بنقرة واحدة</span>
+                <span>{t('grant_silent_perm', 'تفعيل صلاحية الصامت (عدم الإزعاج) بنقرة واحدة')}</span>
               </button>
             </div>
           )}
@@ -379,7 +381,7 @@ export default function PrayerTimesModal({
           <div className="bg-[#0D281C]/90 p-2.5 rounded-xl border border-white/15 flex flex-col gap-1 min-w-0">
             <label className="text-[11px] font-bold text-[#C8A85B] flex items-center gap-1 truncate">
               <span>🌍</span>
-              <span>المدينة يدوياً:</span>
+              <span>{t('city_label', 'المدينة يدوياً:')}</span>
             </label>
             <select
               value={settings.cityId}
@@ -398,7 +400,7 @@ export default function PrayerTimesModal({
           <div className="bg-[#0D281C]/90 p-2.5 rounded-xl border border-white/15 flex flex-col gap-1 min-w-0">
             <label className="text-[11px] font-bold text-white/80 flex items-center gap-1 truncate">
               <span>⚙️</span>
-              <span>طريقة الحساب:</span>
+              <span>{t('method_label', 'طريقة الحساب:')}</span>
             </label>
             <select
               value={settings.method}
@@ -423,7 +425,7 @@ export default function PrayerTimesModal({
           }}
           className="w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-[#C8A85B] text-[#123B2A] hover:bg-[#dfc278] transition cursor-pointer shadow-md text-center shrink-0"
         >
-          تم وإغلاق
+          {t('done', 'تم وإغلاق')}
         </button>
       </div>
     </div>

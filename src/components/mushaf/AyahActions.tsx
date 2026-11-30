@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { Verse } from '@/types/quran';
+import { useTranslation } from '@/lib/i18n';
 
 interface AyahActionsProps {
   verse: Verse;
@@ -32,6 +33,7 @@ export default function AyahActions({
   onShare,
   onAddNote,
 }: AyahActionsProps) {
+  const { t, isRtl } = useTranslation();
   const [showRangePicker, setShowRangePicker] = useState(false);
   const [rangeStart, setRangeStart] = useState<number>(verse.verseNumber);
   const [rangeEnd, setRangeEnd] = useState<number>(verse.verseNumber + 2);
@@ -39,23 +41,23 @@ export default function AyahActions({
   const [repeatMode, setRepeatMode] = useState<'each_verse' | 'whole_range'>('each_verse');
 
   const actions = [
-    { label: 'تشغيل', icon: '▶', onClick: onPlay },
+    { label: t('play'), icon: '▶', onClick: onPlay },
     {
-      label: 'تكرار الآية (3x)',
+      label: t('ayah_repeat_3x'),
       icon: '🔂',
       onClick: () => (onPlayRepeat ? onPlayRepeat(3) : onPlay()),
     },
     {
-      label: 'تكرار مقطع بالآيات',
+      label: t('range_repeat'),
       icon: '🔁',
       onClick: () => setShowRangePicker(!showRangePicker),
     },
-    { label: 'تصحيح التلاوة', icon: '🎙️', onClick: onCorrection },
-    { label: 'تفسير', icon: '📖', onClick: onTafsir },
-    { label: isBookmarked ? 'إزالة العلامة' : 'حفظ علامة', icon: '🔖', onClick: onBookmark },
-    { label: 'ملاحظة', icon: '✏️', onClick: onAddNote },
-    { label: 'نسخ', icon: '📋', onClick: onCopy },
-    { label: 'مشاركة', icon: '🔗', onClick: onShare },
+    { label: t('verses_correction'), icon: '🎙️', onClick: onCorrection },
+    { label: t('tafsir'), icon: '📖', onClick: onTafsir },
+    { label: isBookmarked ? t('remove') : t('save'), icon: '🔖', onClick: onBookmark },
+    { label: t('add_note'), icon: '✏️', onClick: onAddNote },
+    { label: t('copy'), icon: '📋', onClick: onCopy },
+    { label: t('share'), icon: '🔗', onClick: onShare },
   ];
 
   return (
@@ -71,6 +73,7 @@ export default function AyahActions({
       <div
         className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl px-6 pt-4 pb-8 max-h-[85vh] overflow-y-auto border-t-2 border-[#C8A85B] flash-modal-window"
         style={{ backgroundColor: '#FBF8EF', animation: 'slideUp 0.3s ease-out' }}
+        dir={isRtl ? 'rtl' : 'ltr'}
       >
         {/* Handle */}
         <div className="w-10 h-1 rounded-full mx-auto mb-4" style={{ backgroundColor: '#C8A85B' }} />
@@ -81,7 +84,7 @@ export default function AyahActions({
             className="text-sm font-medium px-3 py-1 rounded-full"
             style={{ backgroundColor: 'rgba(18,59,42,0.1)', color: '#123B2A' }}
           >
-            الآية {verse.verseKey}
+            {t('ayah')} {verse.verseKey}
           </span>
         </div>
 
@@ -101,38 +104,38 @@ export default function AyahActions({
             {verse.textUthmani}
           </p>
           <div className="mt-2 pt-1.5 border-t border-[#C8A85B]/20 flex items-center justify-between text-[11px] text-gray-500 font-medium">
-            <span>💡 يمكنك تحديد وتظليل أي جزء لنسخه</span>
+            <span>{t('ayah_hint_select')}</span>
             <button
               type="button"
               onClick={onCopy}
               className="text-[#0B5B43] hover:text-[#123B2A] font-bold flex items-center gap-1 active:scale-95 transition"
             >
               <span>📋</span>
-              <span>نسخ الآية كاملة</span>
+              <span>{t('copy_full_ayah')}</span>
             </button>
           </div>
         </div>
 
-        {/* Range Looping Picker Box if user clicked 'تكرار مقطع بالآيات' */}
+        {/* Range Looping Picker Box */}
         {showRangePicker && (
           <div className="mb-5 p-4 rounded-2xl bg-[#123B2A] text-white border border-[#C8A85B]/50 shadow-md">
             <div className="flex items-center justify-between mb-3">
               <span className="font-bold text-xs text-[#C8A85B] flex items-center gap-1.5">
                 <span>🔁</span>
-                <span>تحديد بداية ونهاية المقطع للتكرار:</span>
+                <span>{t('range_repeat')}:</span>
               </span>
               <button
                 type="button"
                 onClick={() => setShowRangePicker(false)}
-                className="text-white/60 hover:text-white text-xs"
+                className="text-white/60 hover:text-white text-xs cursor-pointer"
               >
-                ✕ إغلاق
+                ✕ {t('close')}
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2 mb-3">
               <div>
-                <label className="text-[10px] text-white/80 block mb-1">من الآية (البداية):</label>
+                <label className="text-[10px] text-white/80 block mb-1">{t('from_ayah')}</label>
                 <input
                   type="number"
                   min={1}
@@ -146,7 +149,7 @@ export default function AyahActions({
                 />
               </div>
               <div>
-                <label className="text-[10px] text-white/80 block mb-1">إلى الآية (النهاية):</label>
+                <label className="text-[10px] text-white/80 block mb-1">{t('to_ayah')}</label>
                 <input
                   type="number"
                   min={rangeStart}
@@ -161,20 +164,20 @@ export default function AyahActions({
             </div>
 
             <div className="mb-3">
-              <div className="text-[10px] text-white/80 mb-1">عدد مرات التكرار:</div>
+              <div className="text-[10px] text-white/80 mb-1">{t('repeat_count')}</div>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  { count: 3, label: '3 مرات' },
-                  { count: 5, label: '5 مرات' },
-                  { count: 7, label: '7 مرات' },
-                  { count: 10, label: '10 مرات' },
-                  { count: 999, label: 'مستمر ∞' },
+                  { count: 3, label: '3x' },
+                  { count: 5, label: '5x' },
+                  { count: 7, label: '7x' },
+                  { count: 10, label: '10x' },
+                  { count: 999, label: `∞ ${t('continuous_loop')}` },
                 ].map((item) => (
                   <button
                     key={item.count}
                     type="button"
                     onClick={() => setRepeatsCount(item.count)}
-                    className={`text-[10px] px-2 py-1 rounded-lg font-bold border transition ${
+                    className={`text-[10px] px-2 py-1 rounded-lg font-bold border transition cursor-pointer ${
                       repeatsCount === item.count
                         ? 'bg-[#C8A85B] text-[#123B2A] border-[#C8A85B]'
                         : 'bg-white/10 text-white border-white/20'
@@ -186,9 +189,9 @@ export default function AyahActions({
               </div>
             </div>
 
-            {/* Repetition Mode: Each verse vs whole range */}
+            {/* Repetition Mode */}
             <div className="mb-3">
-              <div className="text-[10px] text-white/80 mb-1">طريقة التكرار:</div>
+              <div className="text-[10px] text-white/80 mb-1">{t('repeat_method')}</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -199,7 +202,7 @@ export default function AyahActions({
                       : 'bg-white/10 text-white border-white/20'
                   }`}
                 >
-                  🔁 كل آية على حدة
+                  🔁 {t('each_verse_alone')}
                 </button>
                 <button
                   type="button"
@@ -210,7 +213,7 @@ export default function AyahActions({
                       : 'bg-white/10 text-white border-white/20'
                   }`}
                 >
-                  🔄 كامل المقطع معاً
+                  🔄 {t('whole_passage_together')}
                 </button>
               </div>
             </div>
@@ -227,9 +230,7 @@ export default function AyahActions({
               }}
               className="w-full py-2.5 rounded-xl font-bold text-xs bg-[#C8A85B] text-[#123B2A] hover:bg-[#d4b66d] transition shadow-sm cursor-pointer"
             >
-              {repeatMode === 'each_verse'
-                ? `بدء التكرار: كل آية ${repeatsCount === 999 ? 'مستمر ∞' : `${repeatsCount} مرات`} [${rangeStart}-${rangeEnd}]`
-                : `بدء تكرار المقطع (${rangeStart} إلى ${rangeEnd}) • ${repeatsCount === 999 ? 'مستمر ∞' : `${repeatsCount} مرات`}`}
+              {t('start_loop')} [{rangeStart} - {rangeEnd}]
             </button>
           </div>
         )}
@@ -244,7 +245,7 @@ export default function AyahActions({
             >
               <span className="text-2xl">{action.icon}</span>
               <span
-                className="text-xs font-medium"
+                className="text-xs font-medium text-center"
                 style={{ color: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
               >
                 {action.label}

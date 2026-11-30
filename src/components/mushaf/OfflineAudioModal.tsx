@@ -9,6 +9,7 @@ import {
   getDownloadedSurahsForReciter,
   getDownloadedAudioTotalSize,
 } from '@/lib/offline-audio-manager';
+import { useTranslation } from '@/lib/i18n';
 
 interface OfflineAudioModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export default function OfflineAudioModal({
   currentSurah = 1,
   onSelectReciter,
 }: OfflineAudioModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [activeReciterId, setActiveReciterId] = useState<number>(selectedReciterId);
   const [downloadedSurahs, setDownloadedSurahs] = useState<number[]>([]);
   const [downloadingSurah, setDownloadingSurah] = useState<number | null>(null);
@@ -56,7 +58,6 @@ export default function OfflineAudioModal({
     }
   }, [isOpen, refreshDownloadedList]);
 
-  // Listen to external offline audio updates
   useEffect(() => {
     const handleUpdate = () => refreshDownloadedList();
     window.addEventListener('noor-offline-audio-updated', handleUpdate);
@@ -80,7 +81,7 @@ export default function OfflineAudioModal({
   };
 
   const handleDeleteSingle = async (surahNum: number) => {
-    if (confirm(`هل ترغب في حذف التلاوة الصوتية لسورة ${SURAH_METADATA[surahNum]?.name || surahNum} لتوفير المساحة؟`)) {
+    if (confirm(`${t('delete_surah_audio_btn')} (${SURAH_METADATA[surahNum]?.name || surahNum})?`)) {
       await deleteOfflineAudio(activeReciterId, surahNum);
       await refreshDownloadedList();
     }
@@ -90,12 +91,10 @@ export default function OfflineAudioModal({
     if (batchDownloading || downloadingSurah !== null) return;
     const validSurahs = surahs.filter((num) => isSurahAvailableForReciter(activeReciterId, num));
     if (validSurahs.length === 0) {
-      alert('هذه السور غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ المختار.');
       return;
     }
     const toDownload = validSurahs.filter((num) => !downloadedSurahs.includes(num));
     if (toDownload.length === 0) {
-      alert('جميع هذه السور محملة بالفعل بدون إنترنت!');
       return;
     }
 
@@ -103,28 +102,20 @@ export default function OfflineAudioModal({
     setBatchDownloading(true);
     let done = 0;
     for (const num of toDownload) {
-      if (cancelBatchRef.current) {
-        break;
-      }
+      if (cancelBatchRef.current) break;
       const pct = Math.round((done / toDownload.length) * 100);
-      setBatchStatus(`جاري تنزيل (${done + 1}/${toDownload.length} - ${pct}%): سورة ${SURAH_METADATA[num]?.name || num}`);
+      setBatchStatus(`(${done + 1}/${toDownload.length} - ${pct}%): ${SURAH_METADATA[num]?.name || num}`);
       await downloadSurahAudio(activeReciterId, num);
       done++;
       await refreshDownloadedList();
     }
-    const wasCancelled = cancelBatchRef.current;
     setBatchDownloading(false);
     setBatchStatus('');
-    if (wasCancelled) {
-      alert(`تم إيقاف التنزيل. تم حفظ ${done} سورة بنجاح في الذاكرة.`);
-    } else {
-      alert(`تم بنجاح تنزيل ${label} بصوت الشيخ ${currentReciter.name}!`);
-    }
   };
 
   const handleCancelBatch = () => {
     cancelBatchRef.current = true;
-    setBatchStatus('جاري إيقاف التنزيل...');
+    setBatchStatus('...');
   };
 
   if (!isOpen) return null;
@@ -132,7 +123,7 @@ export default function OfflineAudioModal({
   const filteredSurahs = allSurahs.filter((s) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.trim().toLowerCase();
-    return s.name.includes(q) || s.number.toString().includes(q);
+    return s.name.includes(q) || s.number.toString().includes(q) || (s.englishName && s.englishName.toLowerCase().includes(q));
   });
 
   return (
@@ -145,7 +136,7 @@ export default function OfflineAudioModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -154,10 +145,10 @@ export default function OfflineAudioModal({
             <span className="text-2xl">📥</span>
             <div>
               <h3 id={titleId} className="font-bold text-base text-[#F7EED8]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                تنزيل صوت الشيخ بدون إنترنت
+                {t('offline_audio_modal_title')}
               </h3>
               <p className="text-[11px] text-white/70">
-                حفظ التلاوات في الذاكرة لتشغيلها عند انقطاع الشبكة
+                {t('offline_audio_modal_sub')}
               </p>
             </div>
           </div>
@@ -165,7 +156,7 @@ export default function OfflineAudioModal({
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
-            aria-label="إغلاق"
+            aria-label={t('close')}
           >
             ✕
           </button>
@@ -174,9 +165,9 @@ export default function OfflineAudioModal({
         {/* Sheikh Selector & Space Summary */}
         <div className="my-3 flex flex-col gap-2 flex-shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <label className="text-xs text-[#C8A85B] font-bold">اختر الشيخ:</label>
+            <label className="text-xs text-[#C8A85B] font-bold">{t('select_sheikh')}</label>
             <span className="text-[11px] text-emerald-300 font-bold bg-emerald-950/60 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
-              {downloadedSurahs.length} سورة محملة ({totalSizeMB} MB)
+              {downloadedSurahs.length} {t('surah')} ({totalSizeMB} MB)
             </span>
           </div>
 
@@ -196,20 +187,11 @@ export default function OfflineAudioModal({
               </option>
             ))}
           </select>
-
-          {activeReciterId === 114 && (
-            <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 flex items-center gap-2">
-              <span className="text-sm">📻</span>
-              <span className="leading-relaxed">
-                <strong>تسجيلات الشيخ محمد رفعت الإذاعية:</strong> متوفر 31 سورة مسجلة للإذاعة المصرية. السور الأخرى غير مسجلة للإذاعة.
-              </span>
-            </div>
-          )}
         </div>
 
         {/* Quick Batch Download Presets */}
         <div className="mb-3 flex flex-col gap-1.5 flex-shrink-0 bg-black/20 p-2.5 rounded-2xl border border-white/10">
-          <span className="text-[10px] text-white/70 font-bold">تنزيل سريع بضغطة زر:</span>
+          <span className="text-[10px] text-white/70 font-bold">{t('multi_surah_presets_title')}</span>
           <div className="grid grid-cols-2 gap-1.5 text-xs">
             {/* Current Surah */}
             <button
@@ -227,10 +209,9 @@ export default function OfflineAudioModal({
                   ? 'bg-white/5 text-white/40 border-white/10 cursor-not-allowed'
                   : 'bg-[#C8A85B] text-[#123B2A] hover:bg-[#d4b66d] border-[#C8A85B] cursor-pointer'
               }`}
-              title={activeReciterId === 114 && !isSurahAvailableForReciter(114, currentSurah) ? 'هذه السورة غير مسجلة للشيخ رفعت' : undefined}
             >
               <span>{downloadedSurahs.includes(currentSurah) ? '✓' : '📥'}</span>
-              <span>السورة الحالية ({SURAH_METADATA[currentSurah]?.name || currentSurah})</span>
+              <span>{SURAH_METADATA[currentSurah]?.name || currentSurah}</span>
             </button>
 
             {/* Full Mushaf or Sheikh Rifat 31 Surahs */}
@@ -239,10 +220,10 @@ export default function OfflineAudioModal({
               disabled={batchDownloading}
               onClick={() => {
                 if (activeReciterId === 114) {
-                  handleDownloadBatch([...SHEIKH_RIFAT_AVAILABLE_SURAHS], 'تسجيلات الشيخ محمد رفعت (31 سورة)');
+                  handleDownloadBatch([...SHEIKH_RIFAT_AVAILABLE_SURAHS], 'Sheikh Rifat (31)');
                 } else {
                   const arr = Array.from({ length: 114 }, (_, i) => i + 1);
-                  handleDownloadBatch(arr, 'المصحف كاملاً (114 سورة)');
+                  handleDownloadBatch(arr, 'Full Quran (114)');
                 }
               }}
               className={`py-1.5 px-2 rounded-xl font-bold transition text-[11px] flex items-center justify-center gap-1 border ${
@@ -252,26 +233,25 @@ export default function OfflineAudioModal({
                   ? 'bg-emerald-600/40 text-emerald-200 border-emerald-500/40 cursor-default'
                   : 'bg-[#C8A85B]/20 hover:bg-[#C8A85B]/30 text-[#C8A85B] border-[#C8A85B]/50 cursor-pointer shadow-xs'
               }`}
-              title={activeReciterId === 114 ? 'تنزيل جميع تسجيلات الشيخ رفعت الـ 31 للاستماع بدون نت' : 'تنزيل جميع سور القرآن الكريم الـ 114 للشيخ المختار للاستماع بدون نت'}
             >
               <span>{activeReciterId === 114 ? '📻' : '🕌'}</span>
-              <span>{activeReciterId === 114 ? 'تسجيلات الشيخ رفعت (31 سورة)' : 'المصحف كاملاً (114 سورة)'}</span>
+              <span>{activeReciterId === 114 ? '31' : '114'} {t('surah')}</span>
               {(activeReciterId === 114
                 ? SHEIKH_RIFAT_AVAILABLE_SURAHS.every((s) => downloadedSurahs.includes(s))
                 : downloadedSurahs.length === 114) && <span className="text-[10px]">✓</span>}
             </button>
 
-            {/* Popular Surahs (Yaseen, Kahf, Waqiah, Mulk, Rahman) */}
+            {/* Popular Surahs */}
             <button
               type="button"
               disabled={batchDownloading}
               onClick={() => {
-                handleDownloadBatch([18, 36, 55, 56, 67], 'السور الشهيرة والمنجيات');
+                handleDownloadBatch([18, 36, 55, 56, 67], 'Popular Surahs');
               }}
               className="py-1.5 px-2 rounded-xl font-bold transition text-[11px] bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer flex items-center justify-center gap-1"
             >
               <span>⭐</span>
-              <span>يس والكهف والواقعة والملك</span>
+              <span>18, 36, 55, 56, 67</span>
             </button>
 
             {/* Juz Amma (78 to 114) */}
@@ -280,16 +260,16 @@ export default function OfflineAudioModal({
               disabled={batchDownloading}
               onClick={() => {
                 const arr = Array.from({ length: 37 }, (_, i) => 78 + i);
-                handleDownloadBatch(arr, 'جزء عم كاملاً');
+                handleDownloadBatch(arr, 'Juz Amma (37)');
               }}
               className="py-1.5 px-2 rounded-xl font-bold transition text-[11px] bg-white/10 hover:bg-white/20 text-white border border-white/15 cursor-pointer flex items-center justify-center gap-1"
             >
               <span>📖</span>
-              <span>جزء عم كاملاً (37 سورة)</span>
+              <span>{t('juz')} 30 (78-114)</span>
             </button>
           </div>
 
-          {/* Batch Status Indicator with Cancel Button */}
+          {/* Batch Status */}
           {batchDownloading && (
             <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-[#C8A85B]">
               <div className="flex items-center gap-2 min-w-0">
@@ -300,28 +280,27 @@ export default function OfflineAudioModal({
                 type="button"
                 onClick={handleCancelBatch}
                 className="px-2.5 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-500/40 text-[10px] font-bold cursor-pointer shrink-0 transition"
-                title="إيقاف التنزيل مؤقتاً"
               >
-                إيقاف التنزيل
+                {t('cancel')}
               </button>
             </div>
           )}
         </div>
 
-        {/* Search Surah in List */}
+        {/* Search */}
         <div className="relative mb-2 flex-shrink-0">
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="ابحث عن سورة لتنزيلها أو حذفها..."
+            placeholder={t('search_surahs_placeholder')}
             className="w-full bg-black/30 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-white/40 focus:outline-none focus:border-[#C8A85B]"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-xs cursor-pointer"
+              className={`absolute ${isRtl ? 'left-2.5' : 'right-2.5'} top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-xs cursor-pointer`}
             >
               ✕
             </button>
@@ -333,6 +312,7 @@ export default function OfflineAudioModal({
           {filteredSurahs.map((meta) => {
             const isDownloaded = downloadedSurahs.includes(meta.number);
             const isCurrentlyDownloading = downloadingSurah === meta.number;
+            const sName = lang === 'en' ? meta.englishName : meta.name;
 
             return (
               <div
@@ -345,10 +325,10 @@ export default function OfflineAudioModal({
                   </span>
                   <div className="truncate">
                     <span className="font-bold text-white block text-sm" style={{ fontFamily: "'Amiri', serif" }}>
-                      سورة {meta.name}
+                      {t('surah')} {sName}
                     </span>
                     <span className="text-[10px] text-white/60">
-                      {meta.versesCount} آية • صفحة {meta.startPage}
+                      {meta.versesCount} {t('ayah')} • {t('page')} {meta.startPage}
                     </span>
                   </div>
                 </div>
@@ -362,13 +342,13 @@ export default function OfflineAudioModal({
                   ) : isDownloaded ? (
                     <div className="flex items-center gap-1">
                       <span className="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-[10px] border border-emerald-500/30">
-                        ✓ محملة بدون نت
+                        ✓ {t('downloaded')}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleDeleteSingle(meta.number)}
                         className="p-1 rounded-lg hover:bg-red-500/20 text-red-300 transition cursor-pointer"
-                        title="حذف هذه التلاوة لتوفير المساحة"
+                        title={t('delete_surah_audio_btn')}
                       >
                         🗑
                       </button>
@@ -376,9 +356,8 @@ export default function OfflineAudioModal({
                   ) : activeReciterId === 114 && !isSurahAvailableForReciter(114, meta.number) ? (
                     <span
                       className="px-2 py-1 rounded-lg bg-white/5 text-white/40 font-medium text-[10px] border border-white/10"
-                      title="هذه السورة غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت"
                     >
-                      غير مسجلة
+                      -
                     </span>
                   ) : (
                     <button
@@ -388,7 +367,7 @@ export default function OfflineAudioModal({
                       className="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-[#C8A85B] hover:text-[#123B2A] text-white font-bold text-[11px] transition cursor-pointer flex items-center gap-1 border border-white/15"
                     >
                       <span>📥</span>
-                      <span>تنزيل</span>
+                      <span>{t('download_surah_audio_btn')}</span>
                     </button>
                   )}
                 </div>

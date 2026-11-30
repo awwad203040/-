@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslation } from '@/lib/i18n';
 
 interface DownloadBarcodeModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface DownloadBarcodeModalProps {
 }
 
 export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcodeModalProps) {
+  const { t, isRtl } = useTranslation();
   if (!isOpen) return null;
 
   return (
@@ -16,8 +18,8 @@ export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcod
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="باركود تحميل تطبيق نور القرآن"
-      dir="rtl"
+      aria-label={t('barcode_modal_title')}
+      dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
         className="relative w-full max-w-xl my-auto rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl border-2 border-[#C8A85B] flex flex-col items-center text-center overflow-hidden flash-modal-window"
@@ -31,8 +33,8 @@ export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcod
         {/* Close Button */}
         <button
           onClick={onClose}
-          aria-label="إغلاق"
-          className="absolute top-3.5 left-3.5 p-2 rounded-full hover:bg-white/10 transition cursor-pointer text-white/80 hover:text-white"
+          aria-label={t('close')}
+          className={`absolute top-3.5 ${isRtl ? 'left-3.5' : 'right-3.5'} p-2 rounded-full hover:bg-white/10 transition cursor-pointer text-white/80 hover:text-white`}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -49,10 +51,10 @@ export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcod
             className="text-xl sm:text-2xl font-bold text-[#F7EED8] mt-1"
             style={{ fontFamily: "'Amiri', serif" }}
           >
-            باركود تحميل تطبيق نور القرآن
+            {t('barcode_modal_title')}
           </h2>
           <p className="text-xs text-[#C8A85B] max-w-xs leading-relaxed">
-            امسح الباركود بكاميرا أي جوال للتحميل الفوري، أو اضغط عليه مباشرة
+            {t('barcode_modal_sub')}
           </p>
         </div>
 
@@ -61,30 +63,26 @@ export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcod
           <a
             href="/Noor-AlQuran.apk"
             download="Noor-AlQuran.apk"
-            title="اضغط لتحميل ملف APK مباشرة"
+            title={t('download_apk_direct')}
             className="block hover:scale-[1.02] active:scale-95 transition-transform cursor-pointer"
           >
             <img
               src="/noor-download-qr.png"
-              alt="باركود تحميل تطبيق نور القرآن"
+              alt={t('barcode_modal_title')}
               className="w-48 h-48 sm:w-56 sm:h-56 object-contain"
             />
           </a>
         </div>
 
-        <p className="text-[11px] text-[#C8A85B] mt-1 mb-4 font-medium">
-          💡 ملف APK الأصلي المحدث لجميع أجهزة الأندرويد
-        </p>
-
         {/* Action Buttons */}
-        <div className="w-full flex flex-col gap-2.5">
+        <div className="w-full flex flex-col gap-2.5 mt-2">
           <a
             href="/Noor-AlQuran.apk"
             download="Noor-AlQuran.apk"
             className="w-full py-3 px-4 rounded-xl font-extrabold text-sm bg-gradient-to-r from-[#C8A85B] via-[#dfc278] to-[#C8A85B] text-[#123B2A] hover:brightness-105 active:scale-98 transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>📥</span>
-            <span>تحميل ملف التطبيق (APK)</span>
+            <span>{t('download_apk_direct')}</span>
           </a>
 
           <Link
@@ -93,13 +91,13 @@ export default function DownloadBarcodeModal({ isOpen, onClose }: DownloadBarcod
             className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white/90 border border-white/20 transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>🌐</span>
-            <span>فتح صفحة التنزيل والمساعدة</span>
+            <span>{t('download_app')}</span>
           </Link>
         </div>
 
         {/* Footer Dedication */}
         <div className="mt-4 pt-3 border-t border-[#C8A85B]/30 text-[10px] text-white/60">
-          صدقة جارية لوالديَّ رحمهما الله ولجميع المسلمين
+          {t('sadaqah_subtitle')}
         </div>
       </div>
     </div>

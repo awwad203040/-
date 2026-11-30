@@ -9,6 +9,7 @@ import {
   getSurahForPage,
   parseArabicOrWesternNumber,
 } from '@/lib/quran-meta';
+import { useTranslation } from '@/lib/i18n';
 
 interface SearchResultItem {
   verseKey: string;
@@ -33,6 +34,7 @@ export default function SearchModal({
   onNavigateToPage,
   nightMode = false,
 }: SearchModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [totalResults, setTotalResults] = useState<number | null>(null);
@@ -53,7 +55,6 @@ export default function SearchModal({
 
     setError(null);
 
-    // Check for explicit page query: e.g. "صفحة 50", "ص 50", "صفحة ٥٠"
     if (/^(صفحة|ص|page)\s*[\d٠-٩]+/i.test(trimmed)) {
       const pageNum = parseArabicOrWesternNumber(trimmed);
       if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= 604) {
@@ -63,7 +64,6 @@ export default function SearchModal({
       }
     }
 
-    // Check for direct surah:ayah reference, e.g. "2:255" or "1:1"
     const ayahMatch = trimmed.match(/^([\d٠-٩]+)\s*[:：]\s*([\d٠-٩]+)$/);
     if (ayahMatch) {
       const surahNum = parseArabicOrWesternNumber(ayahMatch[1]);
@@ -75,7 +75,6 @@ export default function SearchModal({
       }
     }
 
-    // Check for surah number directly, e.g. "18"
     const surahOnlyMatch = trimmed.match(/^(\d{1,3})$/);
     if (surahOnlyMatch) {
       const surahNum = parseInt(surahOnlyMatch[1], 10);
@@ -94,7 +93,7 @@ export default function SearchModal({
     try {
       const res = await fetch(`/api/quran/search?q=${encodeURIComponent(trimmed)}`);
       if (!res.ok) {
-        throw new Error('تعذر إتمام البحث');
+        throw new Error(t('error'));
       }
       const data = await res.json() as {
         search?: {
@@ -109,7 +108,7 @@ export default function SearchModal({
       setResults(rawResults);
       setTotalResults(total);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'حدث خطأ أثناء البحث';
+      const message = err instanceof Error ? err.message : t('error');
       setError(message);
     } finally {
       setIsLoading(false);
@@ -149,13 +148,13 @@ export default function SearchModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="البحث في القرآن الكريم"
+      aria-label={t('search_modal_title')}
     >
       {/* Modal Container */}
       <div
         className="relative w-full max-w-2xl max-h-[88vh] sm:max-h-[90vh] my-auto rounded-3xl overflow-hidden flex flex-col shadow-2xl border-2 border-[#C8A85B]/60 flash-modal-window"
         style={{ backgroundColor: bgColor, color: textColor }}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -169,13 +168,13 @@ export default function SearchModal({
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <h2 className="text-lg font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-              البحث في القرآن الكريم
+              {t('search_modal_title')}
             </h2>
           </div>
           <button
             onClick={onClose}
-            aria-label="إغلاق"
-            className="p-2 rounded-full hover:bg-white/10"
+            aria-label={t('close')}
+            className="p-2 rounded-full hover:bg-white/10 cursor-pointer"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
@@ -192,7 +191,7 @@ export default function SearchModal({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              placeholder="اكتب كلمة، أو رقم سورة وآية مثل 2:255..."
+              placeholder={t('search_input_placeholder')}
               className="flex-1 px-4 py-3 rounded-xl border-2 text-base focus:outline-none"
               style={{
                 borderColor: '#C8A85B',
@@ -205,15 +204,12 @@ export default function SearchModal({
             <button
               onClick={handleSearch}
               disabled={isLoading || !query.trim()}
-              className="px-6 py-3 rounded-xl text-white font-bold transition-opacity disabled:opacity-50"
+              className="px-6 py-3 rounded-xl text-white font-bold transition-opacity disabled:opacity-50 cursor-pointer"
               style={{ backgroundColor: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
             >
-              {isLoading ? '...' : 'بحث'}
+              {isLoading ? '...' : t('search')}
             </button>
           </div>
-          <p className="text-xs mt-2 opacity-60" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-            أمثلة: «الله نور السماوات» أو «صفحة 150» أو «2:255» (سورة:آية).
-          </p>
 
           {/* Quick Direct Jump Suggestions if query is a number */}
           {(isValidPageNum || isValidSurahNum) && (
@@ -228,8 +224,8 @@ export default function SearchModal({
                   className="px-3.5 py-1.5 rounded-xl bg-[#123B2A] text-[#C8A85B] text-xs font-bold hover:brightness-110 transition active:scale-95 cursor-pointer border border-[#C8A85B]/60 shadow-xs flex items-center gap-1.5"
                 >
                   <span>📖</span>
-                  <span>الانتقال لصفحة {parsedQueryNum} {pageSurah ? `(سورة ${pageSurah.name})` : ''}</span>
-                  <span>◀</span>
+                  <span>{t('page')} {parsedQueryNum} {pageSurah ? `(${t('surah')} ${lang === 'en' ? pageSurah.englishName : pageSurah.name})` : ''}</span>
+                  <span>{isRtl ? '◀' : '▶'}</span>
                 </button>
               )}
 
@@ -243,8 +239,8 @@ export default function SearchModal({
                   className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#123B2A] text-xs font-bold transition active:scale-95 cursor-pointer border border-[#123B2A]/20 shadow-xs flex items-center gap-1.5"
                 >
                   <span>📜</span>
-                  <span>سورة {directSurahMeta.name} (صفحة {directSurahMeta.startPage})</span>
-                  <span>◀</span>
+                  <span>{t('surah')} {lang === 'en' ? directSurahMeta.englishName : directSurahMeta.name} ({t('page')} {directSurahMeta.startPage})</span>
+                  <span>{isRtl ? '◀' : '▶'}</span>
                 </button>
               )}
             </div>
@@ -260,7 +256,7 @@ export default function SearchModal({
                 style={{ borderColor: '#C8A85B', borderTopColor: 'transparent' }}
               />
               <p className="text-sm opacity-70" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                جارٍ البحث في آيات الذكر الحكيم...
+                {t('loading')}
               </p>
             </div>
           )}
@@ -270,23 +266,20 @@ export default function SearchModal({
               <p className="text-red-500 mb-2 font-medium" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                 {error}
               </p>
-              <p className="text-xs opacity-60" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                تأكد من إعداد بيانات الاعتماد أو اتصال الإنترنت
-              </p>
             </div>
           )}
 
           {totalResults !== null && !isLoading && results.length === 0 && !error && (
             <div className="text-center py-12">
               <p className="text-base font-medium opacity-75" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                لم يتم العثور على نتائج لـ «{query}»
+                {t('no_search_results')}: «{query}»
               </p>
             </div>
           )}
 
           {totalResults !== null && totalResults > 0 && !isLoading && (
             <div className="text-xs font-semibold px-1 py-1 opacity-70" style={{ color: '#C8A85B' }}>
-              تم العثور على {totalResults} نتيجة:
+              {totalResults} {t('search')}
             </div>
           )}
 
@@ -312,10 +305,10 @@ export default function SearchModal({
                     className="text-xs font-bold px-2.5 py-0.5 rounded-full"
                     style={{ backgroundColor: 'rgba(18,59,42,0.1)', color: '#123B2A' }}
                   >
-                    سورة {surahName} : آية {ayahNum}
+                    {t('surah')} {surahName} : {t('ayah')} {ayahNum}
                   </span>
                   <span className="text-xs opacity-60 font-medium">
-                    انتقال للمصحف ←
+                    {t('open_mushaf')}
                   </span>
                 </div>
                 <p

@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { QURAN_RADIO_STATIONS, type QuranRadioStation } from '@/lib/quran-radios';
 import { useQuranRadio } from '@/hooks/useQuranRadio';
 import { triggerHaptic } from '@/lib/accessibility';
+import { useTranslation } from '@/lib/i18n';
 
 interface QuranRadiosModalProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ interface QuranRadiosModalProps {
 }
 
 export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const {
     currentStation,
     isPlaying,
@@ -53,7 +55,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
         className="relative w-full max-w-3xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col border-2 border-[#C8A85B]/60 flash-modal-window"
         style={{ backgroundColor: '#FBF8EF', color: '#17231D' }}
         onClick={(e) => e.stopPropagation()}
-        dir="rtl"
+        dir={isRtl ? 'rtl' : 'ltr'}
       >
         {/* Header */}
         <div
@@ -67,14 +69,14 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg sm:text-xl font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  إذاعات القرآن الكريم المباشرة
+                  {t('radios_modal_title', 'إذاعات القرآن الكريم المباشرة')}
                 </h2>
                 <span className="bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold animate-pulse">
-                  بث مباشر LIVE
+                  {t('live_broadcast_active', 'بث مباشر LIVE')}
                 </span>
               </div>
               <p className="text-xs text-[#C8A85B] opacity-90 mt-0.5">
-                إذاعات مصر والسعودية والدول الإسلامية وتلاوات كبار القراء على مدار 24 ساعة
+                {t('radios_modal_sub', 'إذاعات مصر والسعودية والدول الإسلامية وتلاوات كبار القراء على مدار 24 ساعة')}
               </p>
             </div>
           </div>
@@ -83,7 +85,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition active:scale-95 cursor-pointer text-lg font-bold"
-            aria-label="إغلاق"
+            aria-label={t('close', 'إغلاق')}
           >
             ✕
           </button>
@@ -97,7 +99,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن إذاعة (مثل: مصر، السعودية، الشارقة، عبد الباسط، المنشاوي)..."
+              placeholder={t('search_radios', 'ابحث عن إذاعة أو مقرئ...')}
               className="w-full pl-4 pr-10 py-2.5 rounded-2xl border border-[#C8A85B]/40 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#C8A85B] shadow-inner"
               style={{ fontFamily: "'Tajawal', sans-serif" }}
             />
@@ -118,10 +120,10 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
           {/* Category Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
             {[
-              { id: 'all', label: 'جميع الإذاعات', icon: '🌍' },
-              { id: 'country', label: 'إذاعات الدول الإسلامية', icon: '🏛️' },
-              { id: 'reciter', label: 'كبار القراء (24 ساعة)', icon: '🎙️' },
-              { id: 'tafsir', label: 'التفسير والأذكار', icon: '📚' },
+              { id: 'all', label: t('radios_all', 'جميع الإذاعات'), icon: '🌍' },
+              { id: 'country', label: t('radios_countries', 'إذاعات الدول الإسلامية'), icon: '🏛️' },
+              { id: 'reciter', label: t('radios_reciters', 'كبار القراء (24 ساعة)'), icon: '🎙️' },
+              { id: 'tafsir', label: t('radios_tafsir', 'التفسير والأذكار'), icon: '📚' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -280,7 +282,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
               <span className="text-2xl shrink-0">{currentStation.flag}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-[#C8A85B] font-bold">بث مباشر:</span>
+                  <span className="text-xs text-[#C8A85B] font-bold">{t('live_broadcast', 'بث مباشر:')}</span>
                   <p className="text-sm font-bold truncate text-[#F7EED8]" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                     {currentStation.name}
                   </p>
@@ -288,7 +290,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
                 <div className="flex items-center gap-2 text-[11px] text-white/70">
                   <span>{currentStation.country}</span>
                   <span>•</span>
-                  <span>متصل بصوت الوسائط (STREAM_MUSIC)</span>
+                  <span>{lang === 'en' ? 'Media stream connected' : lang === 'tr' ? 'Medya akışı bağlı' : lang === 'ur' ? 'میڈیا اسٹریم فعال' : 'متصل بصوت الوسائط (STREAM_MUSIC)'}</span>
                 </div>
               </div>
             </div>
@@ -322,17 +324,17 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
                 {isLoading ? (
                   <>
                     <div className="w-4 h-4 border-2 border-[#123B2A] border-t-transparent rounded-full animate-spin" />
-                    <span>جاري الاتصال...</span>
+                    <span>{t('loading', 'جاري الاتصال...')}</span>
                   </>
                 ) : isPlaying ? (
                   <>
                     <span>⏸</span>
-                    <span>إيقاف مؤقت</span>
+                    <span>{t('pause', 'إيقاف مؤقت')}</span>
                   </>
                 ) : (
                   <>
                     <span>▶️</span>
-                    <span>استئناف البث</span>
+                    <span>{t('play', 'استئناف البث')}</span>
                   </>
                 )}
               </button>
@@ -345,7 +347,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
                   stopRadio();
                 }}
                 className="p-2 rounded-xl bg-white/10 hover:bg-red-900/60 text-white/80 hover:text-white transition cursor-pointer"
-                title="إيقاف الإذاعة تماماً"
+                title={t('stop', 'إيقاف الإذاعة تماماً')}
               >
                 ⏹
               </button>

@@ -11,6 +11,7 @@ import {
 } from '@/lib/accessibility';
 import { openNativeVoiceMatchSettings } from '@/lib/athkar-native-bridge';
 import { setAutoVoiceAssistantOnLaunch, isAutoVoiceAssistantOnLaunch } from '@/lib/storage';
+import { useTranslation } from '@/lib/i18n';
 
 interface AccessibilityModalProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ interface AccessibilityModalProps {
 }
 
 export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps) {
+  const { t, isRtl, lang } = useTranslation();
   const [settings, setSettings] = useState<AccessibilitySettings>(getAccessibilitySettings);
   const [isTestingVoice, setIsTestingVoice] = useState(false);
 
@@ -75,6 +77,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       aria-labelledby="accessibility-title"
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-1 sm:p-2 md:p-4 overflow-y-auto animate-in fade-in"
       onClick={onClose}
+      dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
         className="relative bg-[#123B2A] border-2 border-[#C8A85B] rounded-2xl sm:rounded-3xl w-full max-w-2xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto p-4 sm:p-5 text-white shadow-2xl flex flex-col gap-4 overflow-y-auto flash-modal-window"
@@ -85,13 +88,13 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           <div className="flex items-center gap-2">
             <span className="text-2xl" aria-hidden="true">🦯</span>
             <h2 id="accessibility-title" className="text-lg font-bold text-[#F7EED8]">
-              تسهيل الوصول للمكفوفين
+              {t('accessibility_title', 'تسهيل الوصول للمكفوفين')}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="إغلاق نافذة إعدادات المكفوفين"
+            aria-label={t('close', 'إغلاق')}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 cursor-pointer"
           >
             ✕
@@ -311,7 +314,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           }}
           className="w-full py-2.5 rounded-xl font-bold text-xs bg-[#C8A85B] text-[#123B2A] hover:bg-[#dfc278] transition cursor-pointer shadow-md text-center"
         >
-          تم وحفظ الإعدادات
+          {t('save', 'تم وحفظ الإعدادات')}
         </button>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { Verse } from '@/types/quran';
+import { useTranslation } from '@/lib/i18n';
 
 interface VerseCopyModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export default function VerseCopyModal({
   surahName,
   nightMode = false,
 }: VerseCopyModalProps) {
+  const { t, isRtl } = useTranslation();
   const [selectedText, setSelectedText] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -34,7 +36,6 @@ export default function VerseCopyModal({
     }, 2800);
   }, []);
 
-  // Listen to text selection changes within the window
   useEffect(() => {
     if (!isOpen) return;
 
@@ -51,13 +52,11 @@ export default function VerseCopyModal({
     };
   }, [isOpen]);
 
-  // Copy specific custom text
   const copyTextToClipboard = useCallback(async (textToCopy: string, successLabel: string, key?: string) => {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(textToCopy);
       } else {
-        // Fallback for older webviews
         const textarea = document.createElement('textarea');
         textarea.value = textToCopy;
         textarea.style.position = 'fixed';
@@ -75,33 +74,29 @@ export default function VerseCopyModal({
       showToast(successLabel);
     } catch (err) {
       console.error('Failed to copy text:', err);
-      showToast('⚠️ تعذر النسخ، يرجى المحاولة يدوياً');
+      showToast(t('error'));
     }
-  }, [showToast]);
+  }, [showToast, t]);
 
-  // Copy user-selected highlighted snippet
   const handleCopySelectedSnippet = useCallback(() => {
     if (!selectedText) return;
-    copyTextToClipboard(selectedText, '✓ تم نسخ النص المحدد بنجاح');
-  }, [selectedText, copyTextToClipboard]);
+    copyTextToClipboard(selectedText, `✓ ${t('copied_toast')}`);
+  }, [selectedText, copyTextToClipboard, t]);
 
-  // Copy full single ayah
   const handleCopySingleVerse = useCallback((verse: Verse) => {
     const formatted = `﴿ ${verse.textUthmani} ﴾ [${verse.verseKey}] — ${surahName}`;
-    copyTextToClipboard(formatted, `✓ تم نسخ الآية (${verse.verseKey}) بنجاح`, verse.verseKey);
-  }, [surahName, copyTextToClipboard]);
+    copyTextToClipboard(formatted, `✓ ${t('copied_toast')} (${verse.verseKey})`, verse.verseKey);
+  }, [surahName, copyTextToClipboard, t]);
 
-  // Copy all verses on the current page
   const handleCopyAllPage = useCallback(() => {
     if (verses.length === 0) return;
     const allVersesText = verses
       .map((v) => `﴿ ${v.textUthmani} ﴾ [${v.verseKey}]`)
       .join('\n\n');
-    const fullText = `【${surahName} — صـ ${currentPage}】\n\n${allVersesText}\n\n— تطبيق نور القرآن`;
-    copyTextToClipboard(fullText, `✓ تم نسخ جميع آيات صفحة ${currentPage} كاملة بنجاح`, 'all_page');
-  }, [verses, surahName, currentPage, copyTextToClipboard]);
+    const fullText = `【${surahName} — ${t('page')} ${currentPage}】\n\n${allVersesText}\n\n— ${t('app_name')}`;
+    copyTextToClipboard(fullText, `✓ ${t('copied_toast')} (${t('page')} ${currentPage})`, 'all_page');
+  }, [verses, surahName, currentPage, copyTextToClipboard, t]);
 
-  // Filter verses if search input is used
   const filteredVerses = verses.filter((v) => {
     if (!searchFilter.trim()) return true;
     const q = searchFilter.trim();
@@ -120,8 +115,8 @@ export default function VerseCopyModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="تحديد ونسخ الآيات"
-      dir="rtl"
+      aria-label={t('copy_modal_title')}
+      dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
         className="relative w-full max-w-2xl max-h-[92vh] sm:max-h-[90vh] my-auto rounded-3xl p-4 sm:p-6 shadow-2xl border-2 border-[#C8A85B]/60 flex flex-col overflow-hidden flash-modal-window"
@@ -140,20 +135,20 @@ export default function VerseCopyModal({
                 className="text-base sm:text-lg font-bold text-[#123B2A] dark:text-[#C8A85B] leading-tight"
                 style={{ fontFamily: "'Tajawal', sans-serif" }}
               >
-                تحديد ونسخ الآيات
+                {t('copy_modal_title')}
               </h2>
               <p
                 className="text-xs text-[#0B5B43] dark:text-gray-300 font-medium"
                 style={{ fontFamily: "'Tajawal', sans-serif" }}
               >
-                {surahName} • صفحة {currentPage} (ظلل أي كلمة أو آية لنسخها)
+                {surahName} • {t('page')} {currentPage}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            aria-label="إغلاق"
+            aria-label={t('close')}
             className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition cursor-pointer text-[#123B2A] dark:text-[#C8A85B]"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -163,9 +158,8 @@ export default function VerseCopyModal({
           </button>
         </div>
 
-        {/* Action Bar (Copy selected snippet / Copy all page) */}
+        {/* Action Bar */}
         <div className="py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#C8A85B]/20 shrink-0">
-          {/* Copy highlighted selection button (prominent when user selects text) */}
           {selectedText ? (
             <button
               type="button"
@@ -174,12 +168,12 @@ export default function VerseCopyModal({
               style={{ fontFamily: "'Tajawal', sans-serif" }}
             >
               <span>✂️</span>
-              <span>نسخ الجزء المظلل: &quot;{selectedText.length > 25 ? selectedText.slice(0, 25) + '...' : selectedText}&quot;</span>
+              <span>{t('copy_highlighted_btn')}: &quot;{selectedText.length > 25 ? selectedText.slice(0, 25) + '...' : selectedText}&quot;</span>
             </button>
           ) : (
             <div className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 font-medium flex items-center gap-1">
               <span>💡</span>
-              <span>اضغط مع الاستمرار على أي كلمة أو آية بالأسفل لتظليلها ونسخها</span>
+              <span>{t('ayah_hint_select')}</span>
             </div>
           )}
 
@@ -189,10 +183,10 @@ export default function VerseCopyModal({
             onClick={handleCopyAllPage}
             className="py-1.5 px-3 rounded-xl bg-[#123B2A] hover:bg-[#0B5B43] text-[#C8A85B] text-xs font-bold flex items-center gap-1.5 active:scale-95 transition shadow-xs cursor-pointer shrink-0"
             style={{ fontFamily: "'Tajawal', sans-serif" }}
-            title="نسخ جميع آيات هذه الصفحة كاملة دفعة واحدة"
+            title={t('copy_whole_page_btn')}
           >
             <span>📄</span>
-            <span>{copiedKey === 'all_page' ? '✓ تم النسخ' : `نسخ كامل صـ ${currentPage}`}</span>
+            <span>{copiedKey === 'all_page' ? `✓ ${t('copied_toast')}` : `${t('copy_whole_page_btn')} (${currentPage})`}</span>
           </button>
         </div>
 
@@ -203,14 +197,14 @@ export default function VerseCopyModal({
               type="text"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="ابحث عن كلمة أو رقم آية في هذه الصفحة..."
+              placeholder={t('search_surahs_placeholder')}
               className="w-full px-3 py-1.5 rounded-xl border border-[#C8A85B]/60 text-xs focus:outline-none focus:ring-1 focus:ring-[#C8A85B] bg-white dark:bg-[#142A1F] text-gray-800 dark:text-gray-100 placeholder-gray-400"
               style={{ fontFamily: "'Tajawal', sans-serif" }}
             />
           </div>
         )}
 
-        {/* Verses Scrollable List - 100% Selectable */}
+        {/* Verses Scrollable List */}
         <div className="flex-1 overflow-y-auto py-3 space-y-3 mt-1 pr-0.5">
           {filteredVerses.map((verse) => {
             const isCopied = copiedKey === verse.verseKey;
@@ -226,7 +220,7 @@ export default function VerseCopyModal({
                     className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#123B2A] text-[#C8A85B]"
                     style={{ fontFamily: "'Tajawal', sans-serif" }}
                   >
-                    الآية {verse.verseKey}
+                    {t('ayah')} {verse.verseKey}
                   </span>
 
                   <button
@@ -238,14 +232,14 @@ export default function VerseCopyModal({
                         : 'bg-[#123B2A] hover:bg-[#0B5B43] text-white'
                     }`}
                     style={{ fontFamily: "'Tajawal', sans-serif" }}
-                    title="نسخ هذه الآية كاملة"
+                    title={t('copy_full_ayah_btn')}
                   >
                     <span>{isCopied ? '✓' : '📋'}</span>
-                    <span>{isCopied ? 'تم نسخ الآية' : 'نسخ الآية كاملة'}</span>
+                    <span>{isCopied ? t('copied_toast') : t('copy_full_ayah_btn')}</span>
                   </button>
                 </div>
 
-                {/* Verse Arabic Text - Fully Selectable by user cursor or touch */}
+                {/* Verse Arabic Text */}
                 <p
                   className="quran-text text-lg sm:text-xl font-bold leading-loose select-text cursor-text text-right px-1"
                   style={{
@@ -270,7 +264,7 @@ export default function VerseCopyModal({
 
           {filteredVerses.length === 0 && (
             <div className="text-center py-8 text-gray-500 text-xs">
-              لا توجد آيات مطابقة للبحث في هذه الصفحة
+              {t('no_search_results')}
             </div>
           )}
         </div>

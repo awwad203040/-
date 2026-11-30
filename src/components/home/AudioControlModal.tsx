@@ -9,6 +9,7 @@ import {
   getPreviousSurahForReciter,
 } from '@/lib/quran-meta';
 import { triggerHaptic, announceToScreenReader } from '@/lib/accessibility';
+import { useTranslation } from '@/lib/i18n';
 
 interface AudioControlModalProps {
   isOpen: boolean;
@@ -87,6 +88,8 @@ export default function AudioControlModal({
   onOpenMultiSurahModal,
   onToggleMultiSurahLoop,
 }: AudioControlModalProps) {
+  const { t, isRtl, lang } = useTranslation();
+
   if (!isOpen) return null;
 
   const currentSurahMeta = SURAH_METADATA[selectedSurahForAudio] || SURAH_METADATA[1];
@@ -97,8 +100,8 @@ export default function AudioControlModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-1 sm:p-2 md:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
       role="dialog"
       aria-modal="true"
-      aria-label="الاستماع للقرآن الكريم والتحكم الصوتي والتكرار"
-      dir="rtl"
+      aria-label={t('audio_listen_quran', 'الاستماع للقرآن الكريم والتحكم الصوتي والتكرار')}
+      dir={isRtl ? 'rtl' : 'ltr'}
       onClick={onClose}
     >
       <div
@@ -112,10 +115,10 @@ export default function AudioControlModal({
             <span className="text-2xl">🎧</span>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-[#F7EED8]" style={{ fontFamily: "'Amiri', serif" }}>
-                استمع للقرآن الكريم
+                {t('audio_listen_quran', 'استمع للقرآن الكريم')}
               </h2>
               <p className="text-[11px] text-[#C8A85B]">
-                اختيار القارئ • تكرار الآيات والسور • الحفظ المتقن
+                {t('audio_sub_features', 'اختيار القارئ • تكرار الآيات والسور • الحفظ المتقن')}
               </p>
             </div>
           </div>
@@ -124,7 +127,7 @@ export default function AudioControlModal({
             type="button"
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer text-sm font-bold"
-            aria-label="إغلاق نافذة الاستماع"
+            aria-label={t('close', 'إغلاق')}
           >
             ✕
           </button>
@@ -145,7 +148,7 @@ export default function AudioControlModal({
                   ? 'bg-[#C8A85B] text-[#123B2A] border-[#C8A85B] animate-pulse'
                   : 'bg-[#C8A85B] text-[#123B2A] border-[#C8A85B] hover:bg-[#d4b66d]'
               }`}
-              aria-label={isLoading ? 'جاري التحميل' : isPlaying ? 'إيقاف الاستماع' : 'استمع الآن للقرآن الكريم'}
+              aria-label={isLoading ? t('loading', 'جاري التحميل') : isPlaying ? t('stop', 'إيقاف') : t('play', 'تشغيل')}
             >
               {isLoading ? (
                 <div className="w-6 h-6 border-2 border-[#123B2A] border-t-transparent rounded-full animate-spin" />
@@ -168,19 +171,21 @@ export default function AudioControlModal({
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
                 )}
                 <span className="text-xs font-bold text-white/90 truncate">
-                  {isPlaying ? 'جاري الاستماع الآن' : 'جاهز للاستماع'}
+                  {isPlaying
+                    ? (lang === 'en' ? 'Playing now' : lang === 'tr' ? 'Şu an çalıyor' : lang === 'ur' ? 'ابھی چل رہا ہے' : 'جاري الاستماع الآن')
+                    : (lang === 'en' ? 'Ready to play' : lang === 'tr' ? 'Dinlemeye hazır' : lang === 'ur' ? 'سننے کے لیے تیار' : 'جاهز للاستماع')}
                 </span>
                 {isPlaying && (
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30 font-bold shrink-0">
-                    نشط
+                    {t('active', 'نشط')}
                   </span>
                 )}
               </div>
               <h3 className="text-sm font-bold text-[#FFD700] truncate">
-                سورة {currentSurahMeta.name}
+                {t('surah', 'سورة')} {currentSurahMeta.name} {lang === 'en' ? `(${currentSurahMeta.englishName})` : ''}
               </h3>
               <p className="text-xs text-[#F7EED8]/80 truncate">
-                بصوت الشيخ: {currentReciter.name}
+                {t('reciter_prefix', 'الشيخ:')} {currentReciter.name}
               </p>
             </div>
           </div>
@@ -190,7 +195,7 @@ export default function AudioControlModal({
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-[#C8A85B] flex items-center gap-1.5">
                 <span>👳‍♂️</span>
-                <span>اختر الشيخ / القارئ:</span>
+                <span>{t('select_sheikh', 'اختر الشيخ / القارئ:')}</span>
               </label>
               <div className="flex items-center gap-2">
                 <button
@@ -200,10 +205,10 @@ export default function AudioControlModal({
                     onOpenOfflineAudioModal();
                   }}
                   className="text-[10px] text-emerald-300 hover:text-emerald-200 bg-emerald-950/70 border border-emerald-500/40 px-2.5 py-1 rounded-full flex items-center gap-1 cursor-pointer font-bold transition-all shadow-xs"
-                  title="تنزيل صوت الشيخ بدون إنترنت"
+                  title={t('download_offline_mushaf', 'تنزيل صوت الشيخ بدون إنترنت')}
                 >
                   <span>📥</span>
-                  <span>تنزيل بدون نت</span>
+                  <span>{t('download_offline_short', 'تنزيل بدون نت')}</span>
                 </button>
                 <button
                   type="button"
@@ -213,7 +218,7 @@ export default function AudioControlModal({
                   }}
                   className="text-[10px] text-[#C8A85B] hover:underline cursor-pointer font-bold"
                 >
-                  بحث في القراء 🔍
+                  {t('search_reciters', 'بحث في القراء 🔍')}
                 </button>
               </div>
             </div>
@@ -233,7 +238,7 @@ export default function AudioControlModal({
               >
                 {POPULAR_RECITERS.map((r) => (
                   <option key={r.id} value={r.id} className="bg-[#123B2A] text-white py-1">
-                    الشيخ: {r.name}
+                    {t('reciter_prefix', 'الشيخ:')} {r.name}
                   </option>
                 ))}
               </select>
@@ -260,10 +265,10 @@ export default function AudioControlModal({
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-[#C8A85B] flex items-center gap-1.5">
                 <span>📖</span>
-                <span>سورة التلاوة:</span>
+                <span>{t('surah_recitation', 'سورة التلاوة:')}</span>
               </label>
               <span className="text-[11px] text-white/70">
-                {currentSurahMeta.versesCount} آية • {currentSurahMeta.revelationPlace === 'makkah' ? 'مكية' : 'مدنية'}
+                {currentSurahMeta.versesCount} {t('ayah', 'آية')} • {currentSurahMeta.revelationPlace === 'makkah' ? t('meccan', 'مكية') : t('medinan', 'مدنية')}
               </span>
             </div>
 
@@ -275,11 +280,10 @@ export default function AudioControlModal({
                   onPlaySurah(next);
                 }}
                 className="px-2 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 text-[#C8A85B] text-xs font-bold cursor-pointer transition border border-[#C8A85B]/30 shrink-0 flex items-center gap-1 active:scale-95 shadow-xs whitespace-nowrap"
-                title="السورة التالية"
+                title={t('next_surah', 'السورة التالية')}
               >
                 <span className="text-sm">⏭</span>
-                <span className="hidden min-[380px]:inline">السورة </span>
-                <span>التالية</span>
+                <span>{t('next_surah', 'السورة التالية')}</span>
               </button>
 
               <div className="flex-1 min-w-0">
@@ -305,9 +309,9 @@ export default function AudioControlModal({
                       >
                         {selectedReciterId === 114
                           ? isAvail
-                            ? `📻 ${s.number}. سورة ${s.name} (متوفرة)`
-                            : `⚠️ ${s.number}. سورة ${s.name} (غير مسجلة بالإذاعة)`
-                          : `${s.number}. سورة ${s.name}`}
+                            ? `📻 ${s.number}. ${t('surah', 'سورة')} ${s.name} (متوفرة)`
+                            : `⚠️ ${s.number}. ${t('surah', 'سورة')} ${s.name} (غير مسجلة بالإذاعة)`
+                          : `${s.number}. ${t('surah', 'سورة')} ${s.name} ${lang === 'en' ? `(${s.englishName})` : ''}`}
                       </option>
                     );
                   })}
@@ -321,11 +325,10 @@ export default function AudioControlModal({
                   onPlaySurah(prev);
                 }}
                 className="px-2 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 text-[#C8A85B] text-xs font-bold cursor-pointer transition border border-[#C8A85B]/30 shrink-0 flex items-center gap-1 active:scale-95 shadow-xs whitespace-nowrap"
-                title="السورة السابقة"
+                title={t('prev_surah', 'السورة السابقة')}
               >
                 <span className="text-sm">⏮</span>
-                <span className="hidden min-[380px]:inline">السورة </span>
-                <span>السابقة</span>
+                <span>{t('prev_surah', 'السورة السابقة')}</span>
               </button>
             </div>
           </div>
@@ -335,8 +338,8 @@ export default function AudioControlModal({
             <div className="flex items-center gap-2">
               <span className="text-base">⏭</span>
               <div>
-                <p className="font-bold text-white/90">الانتقال التلقائي للسورة التالية</p>
-                <p className="text-[10px] text-white/60">متابعة التلاوة تلقائياً بعد نهاية السورة</p>
+                <p className="font-bold text-white/90">{t('auto_next_surah', 'الانتقال التلقائي للسورة التالية')}</p>
+                <p className="text-[10px] text-white/60">{t('auto_next_sub', 'متابعة التلاوة تلقائياً بعد نهاية السورة')}</p>
               </div>
             </div>
             <button
@@ -348,7 +351,7 @@ export default function AudioControlModal({
                   : 'bg-white/10 text-white/70 border-white/20 hover:bg-white/20'
               }`}
             >
-              {autoPlayNext ? 'مفعّل ✓' : 'معطّل'}
+              {autoPlayNext ? `✓ ${t('active', 'مفعّل')}` : (lang === 'en' ? 'Disabled' : lang === 'tr' ? 'Kapalı' : lang === 'ur' ? 'معطل' : 'معطّل')}
             </button>
           </div>
 
@@ -357,7 +360,7 @@ export default function AudioControlModal({
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#C8A85B] flex items-center gap-1.5">
                 <span className="text-base">🔁</span>
-                <span>تكرار التلاوة للحفظ والمراجعة:</span>
+                <span>{t('repetition_for_memo', 'تكرار التلاوة للحفظ والمراجعة:')}</span>
               </span>
             </div>
 
@@ -372,7 +375,7 @@ export default function AudioControlModal({
                     : 'text-white/80 hover:text-white'
                 }`}
               >
-                📖 تكرار بالآيات
+                📖 {t('repeat_by_ayahs', 'تكرار بالآيات')}
               </button>
               <button
                 type="button"
@@ -383,7 +386,7 @@ export default function AudioControlModal({
                     : 'text-white/80 hover:text-white'
                 }`}
               >
-                🔁 كامل السورة
+                🔁 {t('repeat_full_surah', 'كامل السورة')}
               </button>
               <button
                 type="button"
@@ -394,7 +397,7 @@ export default function AudioControlModal({
                     : 'text-white/80 hover:text-white'
                 }`}
               >
-                📚 عدة سور
+                📚 {t('repeat_multi_surah', 'عدة سور')}
               </button>
             </div>
 
@@ -405,7 +408,7 @@ export default function AudioControlModal({
                   <div className="flex flex-col gap-1">
                     <label className="text-[11px] text-white/80 font-bold flex items-center gap-1">
                       <span>🟢</span>
-                      <span>من الآية:</span>
+                      <span>{t('from_ayah', 'من الآية:')}</span>
                     </label>
                     <select
                       value={ayahRangeStart}
@@ -418,7 +421,7 @@ export default function AudioControlModal({
                     >
                       {Array.from({ length: totalVerses }, (_, i) => i + 1).map((num) => (
                         <option key={num} value={num} className="bg-[#123B2A] text-white">
-                          الآية {num}
+                          {t('ayah', 'الآية')} {num}
                         </option>
                       ))}
                     </select>
@@ -427,7 +430,7 @@ export default function AudioControlModal({
                   <div className="flex flex-col gap-1">
                     <label className="text-[11px] text-white/80 font-bold flex items-center gap-1">
                       <span>🛑</span>
-                      <span>إلى الآية:</span>
+                      <span>{t('to_ayah', 'إلى الآية:')}</span>
                     </label>
                     <select
                       value={ayahRangeEnd}
@@ -439,7 +442,7 @@ export default function AudioControlModal({
                     >
                       {Array.from({ length: totalVerses - ayahRangeStart + 1 }, (_, i) => ayahRangeStart + i).map((num) => (
                         <option key={num} value={num} className="bg-[#123B2A] text-white">
-                          الآية {num}
+                          {t('ayah', 'الآية')} {num}
                         </option>
                       ))}
                     </select>
@@ -448,7 +451,7 @@ export default function AudioControlModal({
 
                 {/* Repeat Count Stepper */}
                 <div className="p-2.5 rounded-xl bg-black/30 border border-white/10 flex items-center gap-2">
-                  <span className="text-xs text-white/90 font-bold shrink-0">مرات التكرار:</span>
+                  <span className="text-xs text-white/90 font-bold shrink-0">{t('repeat_count', 'مرات التكرار:')}</span>
                   <button
                     type="button"
                     onClick={() => setRangeRepeatCount(Math.max(1, rangeRepeatCount - 1))}
@@ -485,7 +488,7 @@ export default function AudioControlModal({
                         : 'bg-white/10 text-white/70 border-white/20'
                     }`}
                   >
-                    مستمر ∞
+                    {t('continuous_loop', 'مستمر ∞')}
                   </button>
                 </div>
 
@@ -493,7 +496,7 @@ export default function AudioControlModal({
                 <div className="space-y-1.5 p-2.5 rounded-xl bg-black/25 border border-white/10">
                   <label className="text-[11px] text-[#C8A85B] font-bold flex items-center gap-1.5">
                     <span>⚙️</span>
-                    <span>طريقة التكرار:</span>
+                    <span>{t('repeat_method', 'طريقة التكرار:')}</span>
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
@@ -505,8 +508,8 @@ export default function AudioControlModal({
                           : 'bg-white/5 text-white/80 border-white/15 hover:bg-white/10'
                       }`}
                     >
-                      <span className="font-black text-xs">🔁 كل آية على حدة</span>
-                      <span className="text-[9px] opacity-80 mt-0.5">(تحفيظ وتثبيت)</span>
+                      <span className="font-black text-xs">🔁 {t('each_verse_alone', 'كل آية على حدة')}</span>
+                      <span className="text-[9px] opacity-80 mt-0.5">{t('for_memorization', '(تحفيظ وتثبيت)')}</span>
                     </button>
                     <button
                       type="button"
@@ -517,14 +520,26 @@ export default function AudioControlModal({
                           : 'bg-white/5 text-white/80 border-white/15 hover:bg-white/10'
                       }`}
                     >
-                      <span className="font-black text-xs">🔄 كامل المقطع معاً</span>
-                      <span className="text-[9px] opacity-80 mt-0.5">(سرد ومراجعة)</span>
+                      <span className="font-black text-xs">🔄 {t('whole_passage_together', 'كامل المقطع معاً')}</span>
+                      <span className="text-[9px] opacity-80 mt-0.5">{t('for_review', '(سرد ومراجعة)')}</span>
                     </button>
                   </div>
                   <p className="text-[10px] text-white/70 leading-relaxed pt-1 border-t border-white/5">
                     {ayahRepeatMode === 'each_verse'
-                      ? `💡 سيتم تكرار كل آية ${rangeRepeatCount === 999 ? 'بشكل مستمر ∞' : rangeRepeatCount + ' مرات'} على حدة، ثم الانتقال تلقائياً للآية التالية حتى الآية ${ayahRangeEnd}.`
-                      : `💡 سيتم سرد الآيات من ${ayahRangeStart} إلى ${ayahRangeEnd} معاً، ثم إعادة كامل المقطع ${rangeRepeatCount === 999 ? 'باستمرار ∞' : rangeRepeatCount + ' مرات'}.`}
+                      ? (lang === 'en'
+                          ? `💡 Each verse will repeat ${rangeRepeatCount === 999 ? 'continuously ∞' : `${rangeRepeatCount} times`} individually, then advance automatically to verse ${ayahRangeEnd}.`
+                          : lang === 'tr'
+                          ? `💡 Her ayet ayrı ayrı ${rangeRepeatCount === 999 ? 'sürekli ∞' : `${rangeRepeatCount} kez`} tekrarlanacak, sonra otomatik olarak ${ayahRangeEnd}. ayete geçecektir.`
+                          : lang === 'ur'
+                          ? `💡 ہر آیت ${rangeRepeatCount === 999 ? 'مسلسل ∞' : `${rangeRepeatCount} بار`} الگ الگ دہرائی جائے گی، پھر خود بخود آیت ${ayahRangeEnd} تک جائے گی۔`
+                          : `💡 سيتم تكرار كل آية ${rangeRepeatCount === 999 ? 'بشكل مستمر ∞' : rangeRepeatCount + ' مرات'} على حدة، ثم الانتقال تلقائياً للآية التالية حتى الآية ${ayahRangeEnd}.`)
+                      : (lang === 'en'
+                          ? `💡 Verses from ${ayahRangeStart} to ${ayahRangeEnd} will play together, repeating the full passage ${rangeRepeatCount === 999 ? 'continuously ∞' : `${rangeRepeatCount} times`}.`
+                          : lang === 'tr'
+                          ? `💡 ${ayahRangeStart} ile ${ayahRangeEnd} arasındaki ayetler birlikte okunacak ve tüm bölüm ${rangeRepeatCount === 999 ? 'sürekli ∞' : `${rangeRepeatCount} kez`} tekrarlanacaktır.`
+                          : lang === 'ur'
+                          ? `💡 آیات ${ayahRangeStart} سے ${ayahRangeEnd} تک ایک ساتھ پڑھی جائیں گی، پھر پورا حصہ ${rangeRepeatCount === 999 ? 'مسلسل ∞' : `${rangeRepeatCount} بار`} دہرایا جائے گا۔`
+                          : `💡 سيتم سرد الآيات من ${ayahRangeStart} إلى ${ayahRangeEnd} معاً، ثم إعادة كامل المقطع ${rangeRepeatCount === 999 ? 'باستمرار ∞' : rangeRepeatCount + ' مرات'}.`)}
                   </p>
                 </div>
 
@@ -539,8 +554,8 @@ export default function AudioControlModal({
                   <span>🔁</span>
                   <span>
                     {ayahRepeatMode === 'each_verse'
-                      ? `بدء التكرار: كل آية ${rangeRepeatCount === 999 ? 'مستمر ∞' : `${rangeRepeatCount} مرات`}`
-                      : `بدء تكرار المقطع (${ayahRangeStart} إلى ${ayahRangeEnd})`}
+                      ? `${t('start_loop', 'بدء التكرار')}: ${t('each_verse_alone', 'كل آية')} ${rangeRepeatCount === 999 ? t('continuous_loop', 'مستمر ∞') : `${rangeRepeatCount}x`}`
+                      : `${t('start_loop', 'بدء تكرار المقطع')} (${ayahRangeStart} - ${ayahRangeEnd})`}
                   </span>
                   <span className="bg-[#123B2A]/15 px-2 py-0.5 rounded text-xs font-black">
                     [{ayahRangeStart}-{ayahRangeEnd}]
@@ -553,7 +568,7 @@ export default function AudioControlModal({
             {repeatTab === 'surah' && (
               <div className="space-y-3 pt-1">
                 <div className="p-2.5 rounded-xl bg-black/30 border border-white/10 flex items-center gap-2">
-                  <span className="text-xs text-white/90 font-bold shrink-0">مرات التكرار:</span>
+                  <span className="text-xs text-white/90 font-bold shrink-0">{t('repeat_count', 'مرات التكرار:')}</span>
                   <button
                     type="button"
                     onClick={() => setRepeatCount(Math.max(1, repeatCount - 1))}
@@ -590,7 +605,7 @@ export default function AudioControlModal({
                         : 'bg-white/10 text-white/70 border-white/20'
                     }`}
                   >
-                    مستمر ∞
+                    {t('continuous_loop', 'مستمر ∞')}
                   </button>
                 </div>
 
@@ -599,7 +614,7 @@ export default function AudioControlModal({
                   onClick={onTogglePlay}
                   className="w-full py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-[#C8A85B] text-[#123B2A] hover:bg-[#d4b66d] transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>{isPlaying ? '⏸ إيقاف مؤقت' : `▶ تشغيل سورة ${currentSurahMeta.name} كاملة`}</span>
+                  <span>{isPlaying ? `⏸ ${t('pause', 'إيقاف مؤقت')}` : `▶ ${t('play', 'تشغيل')} ${t('surah', 'سورة')} ${currentSurahMeta.name} ${t('repeat_full_surah', 'كاملة')}`}</span>
                 </button>
               </div>
             )}
@@ -608,7 +623,7 @@ export default function AudioControlModal({
             {repeatTab === 'multi' && (
               <div className="space-y-3 pt-1">
                 <p className="text-xs text-white/80 leading-relaxed">
-                  تكرار مجموعة سور محددة تتابعاً (مثل المعوذات، جزء عم، يس والواقعة والملك) للمراجعة والحفظ.
+                  {t('multi_surah_desc', 'تكرار مجموعة سور محددة تتابعاً للمراجعة والحفظ.')}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -622,8 +637,8 @@ export default function AudioControlModal({
                     <span>⚙️</span>
                     <span>
                       {selectedSurahsToLoop.length > 0
-                        ? `تعديل السور المحددة (${selectedSurahsToLoop.length})`
-                        : 'تحديد السور للتكرار'}
+                        ? `${t('edit_selected_surahs', 'تعديل السور المحددة')} (${selectedSurahsToLoop.length})`
+                        : t('select_surahs_for_loop', 'تحديد السور للتكرار')}
                     </span>
                   </button>
 
@@ -639,7 +654,7 @@ export default function AudioControlModal({
                         : 'bg-white/5 text-white/30 border-white/10 cursor-not-allowed'
                     }`}
                   >
-                    {isMultiSurahLoop ? 'إيقاف التكرار' : 'بدء التكرار'}
+                    {isMultiSurahLoop ? t('stop', 'إيقاف التكرار') : t('start_loop', 'بدء التكرار')}
                   </button>
                 </div>
               </div>
@@ -654,7 +669,7 @@ export default function AudioControlModal({
             onClick={onClose}
             className="px-6 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition cursor-pointer"
           >
-            إغلاق
+            {t('close', 'إغلاق')}
           </button>
         </div>
       </div>

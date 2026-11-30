@@ -53,8 +53,7 @@ import { useAutoAthkar } from '@/hooks/useAutoAthkar';
 import AthkarToast from '@/components/common/AthkarToast';
 import { getPageFromIDB } from '@/lib/offline-manager';
 import { stopAccessibilitySpeech } from '@/lib/accessibility';
-
-
+import { useTranslation } from '@/lib/i18n';
 
 // Helper to get the chapter number from a verse
 function getChapterNumber(verse: Verse): number {
@@ -63,6 +62,7 @@ function getChapterNumber(verse: Verse): number {
 
 function MushafReaderInner() {
   const router = useRouter();
+  const { t, isRtl } = useTranslation();
   const searchParams = useSearchParams();
   const pageParam = searchParams.get('page');
 
@@ -199,11 +199,11 @@ function MushafReaderInner() {
 
   const handleSetStopMark = useCallback(() => {
     setRealReadingPosition(currentPage, false);
-    setStopMarkToast(`📌 تم تثبيت صفحة ${currentPage} كموضع توقفك الحالي في القراءة`);
+    setStopMarkToast(`📌 ${t('stop_mark_confirmed')} (${t('page')} ${currentPage})`);
     setTimeout(() => {
       setStopMarkToast(null);
     }, 2800);
-  }, [currentPage]);
+  }, [currentPage, t]);
 
   // Check if current page is stored in IndexedDB (offline-ready for all mobile devices)
   useEffect(() => {
@@ -1649,27 +1649,27 @@ function MushafReaderInner() {
           onClick={() => setShowNoteModal(false)}
           role="dialog"
           aria-modal="true"
-          aria-label="إضافة ملاحظة"
+          aria-label={t('note_modal_title')}
         >
           <div
             className="relative w-full max-w-md max-h-[88vh] sm:max-h-[90vh] my-auto rounded-3xl p-6 shadow-2xl border-2 border-[#C8A85B]/60 flex flex-col overflow-y-auto flash-modal-window"
             style={{ backgroundColor: bgColor }}
             onClick={(e) => e.stopPropagation()}
-            dir="rtl"
+            dir={isRtl ? 'rtl' : 'ltr'}
           >
             <h3
               className="text-lg font-bold mb-4 text-center"
               style={{ color: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
             >
-              إضافة ملاحظة
+              {t('note_modal_title')}
             </h3>
             <p className="text-sm text-center mb-3" style={{ color: textColor, opacity: 0.7 }}>
-              الآية {noteVerse.verseKey}
+              {t('ayah')} {noteVerse.verseKey}
             </p>
             <textarea
               value={noteInput}
               onChange={(e) => setNoteInput(e.target.value)}
-              placeholder="اكتب ملاحظتك هنا..."
+              placeholder={t('write_note_placeholder')}
               className="w-full px-4 py-3 rounded-xl border-2 text-sm resize-none h-32"
               style={{
                 borderColor: '#C8A85B',
@@ -1677,7 +1677,7 @@ function MushafReaderInner() {
                 backgroundColor: 'transparent',
                 fontFamily: "'Tajawal', sans-serif",
               }}
-              dir="rtl"
+              dir={isRtl ? 'rtl' : 'ltr'}
               autoFocus
             />
             <div className="flex gap-3 mt-4">
@@ -1686,14 +1686,14 @@ function MushafReaderInner() {
                 className="flex-1 py-3 rounded-xl text-white font-medium"
                 style={{ backgroundColor: '#123B2A', fontFamily: "'Tajawal', sans-serif" }}
               >
-                حفظ
+                {t('save')}
               </button>
               <button
                 onClick={() => { setShowNoteModal(false); setNoteVerse(null); }}
                 className="flex-1 py-3 rounded-xl font-medium"
                 style={{ color: '#123B2A', backgroundColor: 'rgba(18,59,42,0.1)', fontFamily: "'Tajawal', sans-serif" }}
               >
-                إلغاء
+                {t('cancel')}
               </button>
             </div>
           </div>
