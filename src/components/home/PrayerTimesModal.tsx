@@ -942,10 +942,10 @@ export default function PrayerTimesModal({
               </button>
             )}
 
-            {/* Figure-8 Calibration Hint */}
+            {/* Calibration Hint */}
             <div className="bg-black/30 border border-white/10 px-3 py-1.5 rounded-xl text-center w-full shrink-0">
               <span className="text-[10px] sm:text-[11px] text-white/75 leading-tight">
-                🔄 {t('compass_calibration_hint', 'حرّك الهاتف على شكل رقم (8) في الهواء لمعايرة البوصلة وضمان الدقة')}
+                🔄 {t('compass_calibration_hint', 'أمل الهاتف يميناً ويساراً أو دوّره أفقياً (عند الحاجة للمعايرة فقط)')}
               </span>
             </div>
 

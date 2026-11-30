@@ -128,7 +128,7 @@ export const TRANSLATIONS = {
     distance_to_kaaba: 'المسافة إلى الكعبة المشرفة',
     qibla_angle: 'زاوية القبلة',
     device_heading: 'اتجاه الهاتف',
-    compass_calibration_hint: 'حرّك الهاتف على شكل رقم (8) في الهواء لمعايرة البوصلة وضمان الدقة',
+    compass_calibration_hint: 'أمل الهاتف يميناً ويساراً أو دوّره أفقياً (عند الحاجة للمعايرة فقط)',
     compass_permission_btn: 'السماح بالوصول لمستشعر البوصلة',
 
     // Read Quran Modal
@@ -501,7 +501,7 @@ export const TRANSLATIONS = {
     distance_to_kaaba: 'Distance to Holy Kaaba',
     qibla_angle: 'Qibla Angle',
     device_heading: 'Device Heading',
-    compass_calibration_hint: 'Move phone in a figure-8 motion in the air to calibrate the compass',
+    compass_calibration_hint: 'Tilt phone side-to-side or rotate horizontally (only if calibration is needed)',
     compass_permission_btn: 'Enable Compass Sensor',
 
     // Read Quran Modal
@@ -874,7 +874,7 @@ export const TRANSLATIONS = {
     distance_to_kaaba: 'کعبہ شریف سے فاصلہ',
     qibla_angle: 'قبلہ کا زاویہ',
     device_heading: 'فون کا رخ',
-    compass_calibration_hint: 'قطب نما کی درستگی کے لیے فون کو ہوا میں 8 کے ہندسے کی طرح گھمائیں',
+    compass_calibration_hint: 'فون کو دائیں بائیں ہلائیں یا افقی گھمائیں (صرف ضرورت کے وقت)',
     compass_permission_btn: 'قطب نما سینسر فعال کریں',
 
     // Read Quran Modal
@@ -1247,7 +1247,7 @@ export const TRANSLATIONS = {
     distance_to_kaaba: 'Kabe-i Muazzama’ya Mesafe',
     qibla_angle: 'Kıble Açısı',
     device_heading: 'Cihaz Yönü',
-    compass_calibration_hint: 'Pusula kalibrasyonu ve tam hassasiyet için telefonu havada 8 şeklinde hareket ettirin',
+    compass_calibration_hint: 'Telefonu sağa-sola eğin veya yatay olarak çevirin (yalnızca gerekirse)',
     compass_permission_btn: 'Pusula Sensörünü Etkinleştir',
 
     // Read Quran Modal
