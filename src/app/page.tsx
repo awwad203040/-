@@ -919,7 +919,7 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="mt-auto">
-                <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
+                <h3 className="text-[13px] sm:text-base md:text-lg font-black text-[#123B2A] leading-tight" style={{ fontFamily: "'Amiri', serif" }}>
                   {t('read_quran')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
@@ -970,7 +970,7 @@ export default function HomePage() {
               <div className="mt-auto">
                 <div className="flex items-center justify-between">
                   <h3
-                    className={`text-base sm:text-lg font-black ${audio.isPlaying ? 'text-[#0B5B43]' : 'text-[#123B2A]'}`}
+                    className={`text-[13px] sm:text-base md:text-lg font-black leading-tight ${audio.isPlaying ? 'text-[#0B5B43]' : 'text-[#123B2A]'}`}
                     style={{ fontFamily: "'Amiri', serif" }}
                   >
                     {t('listen_quran')}
@@ -1010,7 +1010,7 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="mt-auto">
-                <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
+                <h3 className="text-[13px] sm:text-base md:text-lg font-black text-[#123B2A] leading-tight" style={{ fontFamily: "'Amiri', serif" }}>
                   {t('prayer_times')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
@@ -1121,7 +1121,7 @@ export default function HomePage() {
                 </span>
               </div>
               <div className="mt-auto">
-                <h3 className="text-base sm:text-lg font-black text-[#123B2A]" style={{ fontFamily: "'Amiri', serif" }}>
+                <h3 className="text-[13px] sm:text-base md:text-lg font-black text-[#123B2A] leading-tight" style={{ fontFamily: "'Amiri', serif" }}>
                   {t('athkar')}
                 </h3>
                 <p className="text-[11px] text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>

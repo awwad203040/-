@@ -37,13 +37,13 @@ export const TRANSLATIONS = {
     edit: 'تعديل',
     continue_reading: 'متابعة القراءة من صفحة',
     open_mushaf: 'فتح المصحف ←',
-    read_quran: 'اقرأ القرآن',
+    read_quran: 'اقرأ القرآن (وتفسيره)',
     read_quran_sub: 'السور • الأجزاء • الختمة',
     index: 'فهرس',
-    listen_quran: 'استمع للقرآن',
+    listen_quran: 'استمع للقرآن (وتكرار وحفظ)',
     reciter_prefix: 'الشيخ:',
     active: 'نشط',
-    prayer_times: 'أوقات الصلوات',
+    prayer_times: 'أوقات الصلوات (وتحديد القبلة)',
     remaining: 'متبقي:',
     next_prayer: 'الصلاة القادمة:',
     quran_radios: 'إذاعات القرآن الكريم',
@@ -53,7 +53,7 @@ export const TRANSLATIONS = {
     download_mushaf: 'تحميل المصحف',
     download_mushaf_sub: 'القراءة بدون اتصال',
     offline: 'بدون نت',
-    athkar: 'الأذكار',
+    athkar: 'الأذكار (حدد أوقات الأذكار)',
     athkar_sub: 'أذكار تلقائية وصلاة على النبي',
     every_mins: 'كل',
     min_short: 'د',
@@ -97,7 +97,7 @@ export const TRANSLATIONS = {
     asr: 'العصر',
     maghrib: 'المغرب',
     isha: 'العشاء',
-    prayer_modal_title: 'مواقيت الصلاة',
+    prayer_modal_title: 'أوقات الصلوات (وتحديد القبلة)',
     update_gps: 'تحديث موقعي (GPS)',
     detecting_location: 'جاري التحديد...',
     auto_gps: 'GPS تلقائي',
@@ -134,7 +134,7 @@ export const TRANSLATIONS = {
     qibla_reset_btn: 'إعادة ضبط (تلقائي)',
 
     // Read Quran Modal
-    read_quran_title: 'اقرأ القرآن الكريم',
+    read_quran_title: 'اقرأ القرآن الكريم (وتفسيره)',
     comprehensive_index: 'الفهرس الشامل',
     read_quran_desc: 'تصفح السور والأجزاء وتتبع الختمة وتصحيح التلاوة',
     tab_surahs: 'السور',
@@ -156,7 +156,7 @@ export const TRANSLATIONS = {
     bookmarks_hint: 'يمكنك حفظ أي آية أثناء القراءة للرجوع إليها لاحقاً هنا',
 
     // Athkar Modal
-    athkar_modal_title: 'الأذكار والتسبيح',
+    athkar_modal_title: 'الأذكار (حدد أوقات الأذكار)',
     athkar_modal_subtitle: 'أذكار تلقائية ومسبحة إلكترونية',
     tab_settings: 'إعدادات الأذكار',
     tab_list: 'قائمة الأذكار',
@@ -239,7 +239,7 @@ export const TRANSLATIONS = {
     time_yesterday: 'أمس',
 
     // Extended Audio Modal
-    audio_listen_quran: 'استمع للقرآن الكريم',
+    audio_listen_quran: 'استمع للقرآن الكريم (وتكرار وحفظ)',
     audio_sub_features: 'اختيار القارئ • تكرار الآيات والسور • الحفظ المتقن',
     select_sheikh: 'اختر الشيخ / القارئ:',
     download_offline_short: 'تنزيل بدون نت',
@@ -264,7 +264,7 @@ export const TRANSLATIONS = {
     select_surahs_for_loop: 'تحديد السور للتكرار',
 
     // Extended Athkar Modal
-    athkar_auto_voice: 'الأذكار الصوتية التلقائية',
+    athkar_auto_voice: 'الأذكار (حدد أوقات الأذكار)',
     athkar_auto_desc: 'تذكير صوتي ندي بالأذكار مع تكرار الصلاة على النبي ﷺ بين كل ذكر وآخر',
     tab_intervals_settings: 'إعدادات التنبيه والفترات',
     tab_athkar_salawat: 'الأذكار وتكرار الصلاة على النبي ﷺ',
@@ -412,13 +412,13 @@ export const TRANSLATIONS = {
     edit: 'Edit',
     continue_reading: 'Continue reading from page',
     open_mushaf: 'Open Quran →',
-    read_quran: 'Read Quran',
+    read_quran: 'Read Quran (with Tafsir)',
     read_quran_sub: 'Surahs • Juzs • Khatmah',
     index: 'Index',
-    listen_quran: 'Listen to Quran',
+    listen_quran: 'Listen to Quran (Repeat & Memorize)',
     reciter_prefix: 'Reciter:',
     active: 'Active',
-    prayer_times: 'Prayer Times',
+    prayer_times: 'Prayer Times (Qibla Direction)',
     remaining: 'Remaining:',
     next_prayer: 'Next prayer:',
     quran_radios: 'Quran Radios',
@@ -428,7 +428,7 @@ export const TRANSLATIONS = {
     download_mushaf: 'Download Quran',
     download_mushaf_sub: 'Read Offline without Internet',
     offline: 'Offline',
-    athkar: 'Athkar & Prayers',
+    athkar: 'Athkar (Set Athkar Times)',
     athkar_sub: 'Auto Remembrances & Salawat',
     every_mins: 'Every',
     min_short: 'm',
@@ -472,7 +472,7 @@ export const TRANSLATIONS = {
     asr: 'Asr',
     maghrib: 'Maghrib',
     isha: 'Isha',
-    prayer_modal_title: 'Prayer Times & Adhan',
+    prayer_modal_title: 'Prayer Times (Qibla Direction)',
     update_gps: 'Update Location (GPS)',
     detecting_location: 'Detecting...',
     auto_gps: 'Auto GPS',
@@ -509,7 +509,7 @@ export const TRANSLATIONS = {
     qibla_reset_btn: 'Reset (Auto)',
 
     // Read Quran Modal
-    read_quran_title: 'Read the Holy Quran',
+    read_quran_title: 'Read the Holy Quran (with Tafsir)',
     comprehensive_index: 'Comprehensive Index',
     read_quran_desc: 'Browse surahs, juzs, track khatmah and practice recitation',
     tab_surahs: 'Surahs',
@@ -531,7 +531,7 @@ export const TRANSLATIONS = {
     bookmarks_hint: 'You can bookmark any verse while reading to return to it here later',
 
     // Athkar Modal
-    athkar_modal_title: 'Athkar & Tasbih',
+    athkar_modal_title: 'Athkar (Set Athkar Times)',
     athkar_modal_subtitle: 'Automatic Remembrances & Electronic Tasbih',
     tab_settings: 'Athkar Settings',
     tab_list: 'Athkar List',
@@ -614,7 +614,7 @@ export const TRANSLATIONS = {
     time_yesterday: 'Yesterday',
 
     // Extended Audio Modal
-    audio_listen_quran: 'Listen to the Holy Quran',
+    audio_listen_quran: 'Listen to the Holy Quran (Repeat & Memorize)',
     audio_sub_features: 'Choose reciter • Repeat verses & surahs • Memorization',
     select_sheikh: 'Choose Sheikh / Reciter:',
     download_offline_short: 'Offline Download',
@@ -639,7 +639,7 @@ export const TRANSLATIONS = {
     select_surahs_for_loop: 'Select surahs to loop',
 
     // Extended Athkar Modal
-    athkar_auto_voice: 'Automatic Voice Athkar',
+    athkar_auto_voice: 'Athkar (Set Athkar Times)',
     athkar_auto_desc: 'Gentle voice remembrance with Salawat on the Prophet ﷺ between each thikr',
     tab_intervals_settings: 'Alert & Interval Settings',
     tab_athkar_salawat: 'Athkar & Salawat upon the Prophet ﷺ',
@@ -787,13 +787,13 @@ export const TRANSLATIONS = {
     edit: 'ترمیم',
     continue_reading: 'صفحہ سے پڑھنا جاری رکھیں',
     open_mushaf: 'مصحف کھولیں ←',
-    read_quran: 'قرآن پڑھیں',
+    read_quran: 'قرآن پڑھیں (اور تفسیر)',
     read_quran_sub: 'سورتیں • پارے • ختمِ قرآن',
     index: 'فہرست',
-    listen_quran: 'قرآن سنیں',
+    listen_quran: 'قرآن سنیں (تکرار اور حفظ)',
     reciter_prefix: 'قاری:',
     active: 'فعال',
-    prayer_times: 'اوقاتِ نماز',
+    prayer_times: 'اوقاتِ نماز (اور قبلہ رخ)',
     remaining: 'باقی وقت:',
     next_prayer: 'اگلی نماز:',
     quran_radios: 'قرآن ریڈیو',
@@ -803,7 +803,7 @@ export const TRANSLATIONS = {
     download_mushaf: 'مصحف ڈاؤن لوڈ',
     download_mushaf_sub: 'انٹرنیٹ کے بغیر تلاوت کریں',
     offline: 'آف لائن',
-    athkar: 'اذکار و تسبیحات',
+    athkar: 'اذکار (اذکار کے اوقات مقرر کریں)',
     athkar_sub: 'خودکار اذکار اور درود شریف',
     every_mins: 'ہر',
     min_short: 'منٹ',
@@ -847,7 +847,7 @@ export const TRANSLATIONS = {
     asr: 'عصر',
     maghrib: 'مغرب',
     isha: 'عشاء',
-    prayer_modal_title: 'اوقاتِ نماز اور اذان',
+    prayer_modal_title: 'اوقاتِ نماز (اور قبلہ رخ)',
     update_gps: 'مقام اپ ڈیٹ کریں (GPS)',
     detecting_location: 'تلاش جاری ہے...',
     auto_gps: 'خودکار GPS',
@@ -884,7 +884,7 @@ export const TRANSLATIONS = {
     qibla_reset_btn: 'ری سیٹ (خودکار)',
 
     // Read Quran Modal
-    read_quran_title: 'قرآن مجید پڑھیں',
+    read_quran_title: 'قرآن مجید پڑھیں (اور تفسیر)',
     comprehensive_index: 'جامع فہرست',
     read_quran_desc: 'سورتیں، پارے دیکھیں، ختمِ قرآن اور تلاوت کی درستگی',
     tab_surahs: 'سورتیں',
@@ -906,7 +906,7 @@ export const TRANSLATIONS = {
     bookmarks_hint: 'تلاوت کے دوران کسی بھی آیت کو یہاں بعد میں دیکھنے کے لیے محفوظ کر سکتے ہیں',
 
     // Athkar Modal
-    athkar_modal_title: 'اذکار و تسبیحات',
+    athkar_modal_title: 'اذکار (اذکار کے اوقات مقرر کریں)',
     athkar_modal_subtitle: 'خودکار اذکار اور الیکٹرانک تسبیح',
     tab_settings: 'اذکار کی ترتیبات',
     tab_list: 'اذکار کی فہرست',
@@ -989,7 +989,7 @@ export const TRANSLATIONS = {
     time_yesterday: 'کل',
 
     // Extended Audio Modal
-    audio_listen_quran: 'قرآن پاک سنیں',
+    audio_listen_quran: 'قرآن پاک سنیں (تکرار اور حفظ)',
     audio_sub_features: 'قاری کا انتخاب • آیات و سورتوں کا تکرار • پختہ حفظ',
     select_sheikh: 'شیخ / قاری کا انتخاب کریں:',
     download_offline_short: 'بغیر انٹرنیٹ ڈاؤن لوڈ',
@@ -1014,7 +1014,7 @@ export const TRANSLATIONS = {
     select_surahs_for_loop: 'تکرار کے لیے سورتیں منتخب کریں',
 
     // Extended Athkar Modal
-    athkar_auto_voice: 'خودکار صوتی اذکار',
+    athkar_auto_voice: 'اذکار (اذکار کے اوقات مقرر کریں)',
     athkar_auto_desc: 'ہر ذکر کے درمیان نبی کریم ﷺ پر درود پاک کے ساتھ دلفریب صوتی یاد دہانی',
     tab_intervals_settings: 'الرٹ اور وقفوں کی ترتیبات',
     tab_athkar_salawat: 'اذکار اور درود شریف کا تکرار',
@@ -1162,13 +1162,13 @@ export const TRANSLATIONS = {
     edit: 'Düzenle',
     continue_reading: 'Sayfadan okumaya devam et:',
     open_mushaf: 'Mushafı Aç →',
-    read_quran: "Kur'an Oku",
+    read_quran: "Kur'an Oku (ve Tefsiri)",
     read_quran_sub: 'Sureler • Cüzler • Hatim',
     index: 'Fihrist',
-    listen_quran: "Kur'an Dinle",
+    listen_quran: "Kur'an Dinle (Tekrar ve Ezber)",
     reciter_prefix: 'Kari:',
     active: 'Aktif',
-    prayer_times: 'Namaz Vakitleri',
+    prayer_times: 'Namaz Vakitleri (ve Kıble Yönü)',
     remaining: 'Kalan Vakit:',
     next_prayer: 'Sıradaki Namaz:',
     quran_radios: "Kur'an Radyoları",
@@ -1178,7 +1178,7 @@ export const TRANSLATIONS = {
     download_mushaf: 'Mushafı İndir',
     download_mushaf_sub: 'İnternetsiz Çevrimdışı Okuma',
     offline: 'Çevrimdışı',
-    athkar: 'Zikir ve Tesbihat',
+    athkar: 'Zikirler (Zikir Vakitlerini Belirle)',
     athkar_sub: 'Otomatik Zikirler ve Salavat-ı Şerife',
     every_mins: 'Her',
     min_short: 'dk',
@@ -1222,7 +1222,7 @@ export const TRANSLATIONS = {
     asr: 'İkindi',
     maghrib: 'Akşam',
     isha: 'Yatsı',
-    prayer_modal_title: 'Namaz Vakitleri ve Ezan',
+    prayer_modal_title: 'Namaz Vakitleri (ve Kıble Yönü)',
     update_gps: 'Konumu Güncelle (GPS)',
     detecting_location: 'Belirleniyor...',
     auto_gps: 'Otomatik GPS',
@@ -1259,7 +1259,7 @@ export const TRANSLATIONS = {
     qibla_reset_btn: 'Sıfırla (Otomatik)',
 
     // Read Quran Modal
-    read_quran_title: "Kur'an-ı Kerim Oku",
+    read_quran_title: "Kur'an-ı Kerim Oku (ve Tefsiri)",
     comprehensive_index: 'Kapsamlı Fihrist',
     read_quran_desc: 'Sureleri, cüzleri inceleyin, hatim takip edin ve kıraat çalışın',
     tab_surahs: 'Sureler',
@@ -1281,7 +1281,7 @@ export const TRANSLATIONS = {
     bookmarks_hint: 'Okurken herhangi bir ayeti daha sonra buraya dönmek için işaretleyebilirsiniz',
 
     // Athkar Modal
-    athkar_modal_title: 'Zikirler ve Tesbihat',
+    athkar_modal_title: 'Zikirler (Zikir Vakitlerini Belirle)',
     athkar_modal_subtitle: 'Otomatik Zikirler ve Elektronik Tesbih',
     tab_settings: 'Zikir Ayarları',
     tab_list: 'Zikir Listesi',
@@ -1364,7 +1364,7 @@ export const TRANSLATIONS = {
     time_yesterday: 'Dün',
 
     // Extended Audio Modal
-    audio_listen_quran: "Kur'an-ı Kerim Dinle",
+    audio_listen_quran: "Kur'an-ı Kerim Dinle (Tekrar ve Ezber)",
     audio_sub_features: 'Hafız seçimi • Ayet ve sure tekrarı • Ezber',
     select_sheikh: 'Şeyh / Hafız Seçin:',
     download_offline_short: 'İnternetsiz İndir',
@@ -1389,7 +1389,7 @@ export const TRANSLATIONS = {
     select_surahs_for_loop: 'Tekrar için sure seç',
 
     // Extended Athkar Modal
-    athkar_auto_voice: 'Otomatik Sesli Zikirler',
+    athkar_auto_voice: 'Zikirler (Zikir Vakitlerini Belirle)',
     athkar_auto_desc: 'Her zikir arasında Peygamberimize ﷺ salavat ile tatlı sesli zikir hatırlatması',
     tab_intervals_settings: 'Uyarı ve Aralık Ayarları',
     tab_athkar_salawat: 'Zikirler ve Salavat Tekrarı',

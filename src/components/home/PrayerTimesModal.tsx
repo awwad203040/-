@@ -277,7 +277,7 @@ export default function PrayerTimesModal({
             <span className="text-2xl">{activeTab === 'times' ? '🕌' : '🧭'}</span>
             <div className="flex items-baseline gap-2">
               <h2 id="prayer-times-title" className="text-base sm:text-lg font-bold text-[#F7EED8]" style={{ fontFamily: "'Amiri', serif" }}>
-                {activeTab === 'times' ? t('prayer_modal_title', 'مواقيت الصلاة') : t('qibla_compass_title', 'بوصلة القبلة المشرفة')}
+                {activeTab === 'times' ? t('prayer_modal_title', 'أوقات الصلوات (وتحديد القبلة)') : t('qibla_compass_title', 'بوصلة القبلة المشرفة')}
               </h2>
               <span className="text-[11px] sm:text-xs text-[#C8A85B]">
                 {prayerData.cityName} • {prayerData.hijriDate}

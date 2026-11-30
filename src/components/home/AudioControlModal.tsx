@@ -116,7 +116,7 @@ export default function AudioControlModal({
             <span className="text-2xl">🎧</span>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-[#F7EED8]" style={{ fontFamily: "'Amiri', serif" }}>
-                {t('audio_listen_quran', 'استمع للقرآن الكريم')}
+                {t('audio_listen_quran', 'استمع للقرآن الكريم (وتكرار وحفظ)')}
               </h2>
               <p className="text-[11px] text-[#C8A85B]">
                 {t('audio_sub_features', 'اختيار القارئ • تكرار الآيات والسور • الحفظ المتقن')}

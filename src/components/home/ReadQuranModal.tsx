@@ -119,7 +119,7 @@ export default function ReadQuranModal({
                 className="text-lg sm:text-xl font-bold flex items-center gap-2 text-[#F7EED8]"
                 style={{ fontFamily: "'Amiri', serif" }}
               >
-                <span>{t('read_quran_title', 'اقرأ القرآن الكريم')}</span>
+                <span>{t('read_quran_title', 'اقرأ القرآن الكريم (وتفسيره)')}</span>
                 <span className="text-xs font-normal px-2 py-0.5 rounded-full bg-[#C8A85B]/30 text-[#F5D88A] border border-[#C8A85B]/40">
                   {t('comprehensive_index', 'الفهرس الشامل')}
                 </span>

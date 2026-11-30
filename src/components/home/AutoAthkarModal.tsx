@@ -189,7 +189,7 @@ export default function AutoAthkarModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={t('athkar_auto_voice', 'الأذكار الصوتية التلقائية')}
+      aria-label={t('athkar_auto_voice', 'الأذكار (حدد أوقات الأذكار)')}
     >
       {/* Modal Dialog */}
       <div
@@ -209,7 +209,7 @@ export default function AutoAthkarModal({
             </div>
             <div>
               <h2 className="text-lg font-bold" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                {t('athkar_auto_voice', 'الأذكار الصوتية التلقائية')}
+                {t('athkar_auto_voice', 'الأذكار (حدد أوقات الأذكار)')}
               </h2>
               <p className="text-xs opacity-80" style={{ fontFamily: "'Tajawal', sans-serif" }}>
                 {t('athkar_auto_desc', 'تذكير صوتي ندي بالأذكار مع تكرار الصلاة على النبي ﷺ بين كل ذكر وآخر')}
