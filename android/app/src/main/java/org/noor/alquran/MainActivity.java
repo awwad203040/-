@@ -355,6 +355,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        PrayerFlashSilentHelper.checkAndAutoRestoreRinger(this);
         configureWebViewSettings();
         // Continue permissions flow if user just returned from system settings
         checkAndPromptNextPermission();

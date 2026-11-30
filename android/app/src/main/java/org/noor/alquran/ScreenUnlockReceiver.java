@@ -75,6 +75,9 @@ public class ScreenUnlockReceiver extends BroadcastReceiver {
         }
 
         try {
+            // Watchdog: auto restore ringer if 20 minutes elapsed since Adhan silent mode
+            PrayerFlashSilentHelper.checkAndAutoRestoreRinger(context);
+
             // 1. Phone screen was closed / locked
             if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                 wasScreenOff.set(true);

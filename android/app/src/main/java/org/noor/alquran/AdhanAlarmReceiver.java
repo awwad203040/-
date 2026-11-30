@@ -157,9 +157,14 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
 
         final PendingResult pendingResult = goAsync();
         final AtomicBoolean finished = new AtomicBoolean(false);
+        final PrayerFlipToMuteHelper fallbackFlip = new PrayerFlipToMuteHelper();
+        boolean isTestInit = "test".equals(prayerKey) || (prayerName != null && prayerName.contains("تجربة"));
 
         Runnable cleanup = () -> {
             if (finished.compareAndSet(false, true)) {
+                try {
+                    fallbackFlip.stop();
+                } catch (Exception ignored) {}
                 try {
                     PrayerFlashSilentHelper.stopCameraTorch(context);
                 } catch (Exception ignored) {}
@@ -186,10 +191,21 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
 
         new Handler(Looper.getMainLooper()).postDelayed(cleanup, 240000L); // 240s watchdog timeout (adhan audio is 223s)
 
-        boolean isTest = "test".equals(prayerKey) || (prayerName != null && prayerName.contains("تجربة"));
+        boolean isTest = isTestInit;
         try {
-            // Camera LED flash disabled per user request: only top-of-screen notification flash operates
-            // PrayerFlashSilentHelper.startAdhanFlashlight(context);
+            // Ensure camera torch is completely turned off
+            PrayerFlashSilentHelper.stopCameraTorch(context);
+
+            // Start FlipToMute for direct fallback playback
+            fallbackFlip.start(context, () -> {
+                Log.i(TAG, "Direct fallback Adhan stopped via FlipToMute (قلب الهاتف على الشاشة)!");
+                if (!isTest) {
+                    PrayerFlashSilentHelper.setSilentModeForPrayer(context, 20);
+                }
+                stopActivePlayer();
+                cleanup.run();
+            });
+
             showAdhanHeadsUpNotification(context, prayerName, cityName, prayerTime12, hijriDate);
 
             int soundResId = context.getResources().getIdentifier("adhan", "raw", context.getPackageName());

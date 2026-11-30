@@ -196,11 +196,10 @@ public class PrayerNotificationHelper {
                     "أذان الصلوات (صوتي مباشر وبدون اهتزاز)",
                     NotificationManager.IMPORTANCE_HIGH
             );
-            adhanChannel.setDescription("تنبيه أذان الصلوات المباشر بصوت الشيخ محمد جازي مع فلاش وبدون اهتزاز");
+            adhanChannel.setDescription("تنبيه أذان الصلوات المباشر بصوت الشيخ محمد جازي وبدون فلاش كشاف وبدون اهتزاز");
             // Delete system chime ding completely so only the Adhan audio plays!
             adhanChannel.setSound(null, null);
-            adhanChannel.enableLights(true);
-            adhanChannel.setLightColor(Color.WHITE);
+            adhanChannel.enableLights(false);
             adhanChannel.enableVibration(false);
             adhanChannel.setVibrationPattern(new long[]{0});
             adhanChannel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
@@ -315,8 +314,7 @@ public class PrayerNotificationHelper {
         if (isAdhanAlert) {
             builder.setPriority(NotificationCompat.PRIORITY_MAX)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                    .setFullScreenIntent(openPi, true)
-                    .setLights(Color.WHITE, 500, 500);
+                    .setFullScreenIntent(openPi, true);
 
             // Add Stop Adhan button
             Intent stopIntent = new Intent(context, NoorAudioService.class);
@@ -335,9 +333,6 @@ public class PrayerNotificationHelper {
 
         Notification notification = builder.build();
         notification.flags |= Notification.FLAG_ONGOING_EVENT | Notification.FLAG_NO_CLEAR;
-        if (isAdhanAlert) {
-            notification.flags |= Notification.FLAG_SHOW_LIGHTS;
-        }
         return notification;
     }
 

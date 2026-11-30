@@ -59,6 +59,7 @@ public class NoorAudioService extends Service {
     private String currentAdhanTime12 = null;
     private String currentAdhanHijri = null;
     private boolean isTestAdhan = false;
+    private PrayerFlipToMuteHelper flipDetector = null;
 
     @Override
     public void onCreate() {
@@ -120,8 +121,18 @@ public class NoorAudioService extends Service {
         // Acquire WakeLock for up to 5 minutes (Azan length is ~3.7 min / 223s)
         acquireWakeLock(300000L);
 
-        // Camera LED flash disabled per user request: only top-of-screen notification flash operates
-        // PrayerFlashSilentHelper.startAdhanFlashlight(this);
+        // Ensure camera flashlight is completely stopped
+        PrayerFlashSilentHelper.stopCameraTorch(this);
+
+        // Start FlipToMute listener: flip phone face down on its screen to mute/stop Adhan (like Salatuk)
+        if (flipDetector != null) {
+            flipDetector.stop();
+        }
+        flipDetector = new PrayerFlipToMuteHelper();
+        flipDetector.start(this, () -> {
+            Log.i(TAG, "Adhan stopped via FlipToMute (قلب الهاتف على الشاشة)!");
+            stopPlaybackAndService();
+        });
 
         // Build Salatuk notification
         Notification notification = PrayerNotificationHelper.buildSalatukNotification(
@@ -337,10 +348,9 @@ public class NoorAudioService extends Service {
                 "أذان الصلوات (صوتي مباشر)",
                 NotificationManager.IMPORTANCE_HIGH
         );
-        adhanChannel.setDescription("تنبيه أذان الصلوات المباشر بصوت الشيخ محمد جازي مع فلاش وبدون صوت تنبيه النظام المزعج");
+        adhanChannel.setDescription("تنبيه أذان الصلوات المباشر بصوت الشيخ محمد جازي وبدون فلاش كشاف");
         adhanChannel.setSound(null, null); // Mute system alert chime
-        adhanChannel.enableLights(true);
-        adhanChannel.setLightColor(Color.WHITE);
+        adhanChannel.enableLights(false);
         adhanChannel.enableVibration(false); // No chime/vibration beep
         adhanChannel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(adhanChannel);
@@ -473,6 +483,10 @@ public class NoorAudioService extends Service {
     }
 
     private void finishAdhan() {
+        if (flipDetector != null) {
+            flipDetector.stop();
+            flipDetector = null;
+        }
         stopAdhanTicker();
         cancelTimeout();
         PrayerFlashSilentHelper.stopCameraTorch(this);
@@ -531,6 +545,10 @@ public class NoorAudioService extends Service {
     }
 
     private void stopPlaybackAndService() {
+        if (flipDetector != null) {
+            flipDetector.stop();
+            flipDetector = null;
+        }
         stopAdhanTicker();
         cancelTimeout();
         PrayerFlashSilentHelper.stopCameraTorch(this);

@@ -31,6 +31,9 @@ public class PrayerNotificationReceiver extends BroadcastReceiver {
         String action = intent != null ? intent.getAction() : null;
         Log.i(TAG, "PrayerNotificationReceiver received: " + action);
 
+        // 1. Silent mode 20-minute watchdog: guarantee phone ringer is restored after 20 minutes
+        PrayerFlashSilentHelper.checkAndAutoRestoreRinger(context);
+
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || "android.intent.action.MY_PACKAGE_REPLACED".equals(action)) {
             startPerpetualPrayerNotification(context);
             return;
