@@ -306,7 +306,88 @@ export default function HomePage() {
 
   // Handle voice command results from BlindVoiceAssistantModal or Google Assistant
   const handleVoiceCommandResult = useCallback((res: VoiceCommandResult) => {
-    if (res.action === 'play_surah' && res.surahNumber) {
+    if (res.action === 'repeat_ayah_range') {
+      let sNum = res.surahNumber || audio.currentSurah || selectedSurahForAudio || 1;
+      const recId = res.reciterId || selectedReciterId || 7;
+      if (recId === 114 && !isSurahAvailableForReciter(114, sNum)) {
+        sNum = getNextSurahForReciter(114, sNum);
+      }
+      const maxVerses = SURAH_METADATA[sNum]?.versesCount || 286;
+      const startAyah = Math.max(1, Math.min(maxVerses, res.ayahStart || 1));
+      const endAyah = Math.max(startAyah, Math.min(maxVerses, res.ayahEnd || startAyah));
+      const repeats = Math.max(1, Math.min(999, res.repeatCount || 3));
+      const mode = res.repeatMode || 'whole_range';
+
+      const sName = res.surahName || getSurahName(sNum);
+      const rName = res.reciterName || POPULAR_RECITERS.find((r) => r.id === recId)?.name || currentReciter.name;
+
+      if (res.reciterId && res.reciterId !== selectedReciterId) {
+        setSelectedReciterId(res.reciterId);
+        saveSettings({ selectedReciterId: res.reciterId });
+      }
+
+      setSelectedSurahForAudio(sNum);
+      setAyahRangeStart(startAyah);
+      setAyahRangeEnd(endAyah);
+      setRangeRepeatCount(repeats);
+      setAyahRepeatMode(mode);
+      setRepeatTab('ayahs');
+
+      triggerHaptic('repeat');
+      const repLabel = repeats === 999 ? 'بشكل مستمر' : repeats === 2 ? 'مرتين' : `${repeats} مرات`;
+      const rangeLabel = startAyah === endAyah ? `الآية ${startAyah}` : `من الآية ${startAyah} إلى الآية ${endAyah}`;
+      announceToScreenReader(`جاري تكرار ${rangeLabel} من سورة ${sName} ${repLabel} بصوت الشيخ ${rName}`);
+      audio.startAyahRangeLoop(sNum, startAyah, endAyah, recId, rName, repeats, mode);
+    } else if (res.action === 'repeat_surah') {
+      const repeats = Math.max(2, Math.min(999, res.repeatCount || 3));
+      const recId = res.reciterId || selectedReciterId || 7;
+
+      // إذا طلب تكرار المقطع أو الآية الحالية دون أرقام جديدة وكان نطاق الآيات نشطاً بالفعل
+      if (!res.surahNumber && audio.isAyahRangeLooping && audio.ayahRangeStart && audio.ayahRangeEnd) {
+        const sNum = audio.currentSurah || selectedSurahForAudio || 1;
+        const rName = res.reciterName || POPULAR_RECITERS.find((r) => r.id === recId)?.name || currentReciter.name;
+        const mode = res.repeatMode || audio.ayahRepeatMode || 'whole_range';
+        setRangeRepeatCount(repeats);
+        setAyahRepeatMode(mode);
+        triggerHaptic('repeat');
+        audio.startAyahRangeLoop(sNum, audio.ayahRangeStart, audio.ayahRangeEnd, recId, rName, repeats, mode);
+        return;
+      }
+
+      // إذا طلب تكرار الآية الحالية بدون رقم آية وكان يقرأ مقطع آية الآن
+      if (!res.surahNumber && res.isAyahRepeat && audio.currentAyahNumber && audio.currentSurah) {
+        const sNum = audio.currentSurah;
+        const ayah = audio.currentAyahNumber;
+        const rName = res.reciterName || POPULAR_RECITERS.find((r) => r.id === recId)?.name || currentReciter.name;
+        setAyahRangeStart(ayah);
+        setAyahRangeEnd(ayah);
+        setRangeRepeatCount(repeats);
+        triggerHaptic('repeat');
+        audio.startAyahRangeLoop(sNum, ayah, ayah, recId, rName, repeats, 'each_verse');
+        return;
+      }
+
+      let sNum = res.surahNumber || audio.currentSurah || selectedSurahForAudio || 1;
+      if (recId === 114 && !isSurahAvailableForReciter(114, sNum)) {
+        sNum = getNextSurahForReciter(114, sNum);
+      }
+      const sName = res.surahName || getSurahName(sNum);
+      const rName = res.reciterName || POPULAR_RECITERS.find((r) => r.id === recId)?.name || currentReciter.name;
+
+      if (res.reciterId && res.reciterId !== selectedReciterId) {
+        setSelectedReciterId(res.reciterId);
+        saveSettings({ selectedReciterId: res.reciterId });
+      }
+
+      audio.stopAyahRangeLoop();
+      audio.setRepeatCount(repeats);
+      setSelectedSurahForAudio(sNum);
+      setRepeatTab('surah');
+      triggerHaptic('repeat');
+      const repLabel = repeats === 999 ? 'بشكل مستمر' : repeats === 2 ? 'مرتين' : `${repeats} مرات`;
+      announceToScreenReader(`جاري تشغيل وتكرار سورة ${sName} ${repLabel} بصوت الشيخ ${rName}`);
+      audio.loadAndPlay(sNum, recId, sName, rName, undefined, true);
+    } else if (res.action === 'play_surah' && res.surahNumber) {
       let sNum = res.surahNumber;
       const recId = res.reciterId || selectedReciterId || 7;
       if (recId === 114 && !isSurahAvailableForReciter(114, sNum)) {
@@ -380,7 +461,7 @@ export default function HomePage() {
         setShowRadiosModal(true);
       }
     }
-  }, [selectedReciterId, currentReciter.name, audio, quranRadio]);
+  }, [selectedReciterId, selectedSurahForAudio, currentReciter.name, audio, quranRadio]);
 
   // Keep a stable ref for handleVoiceCommandResult to avoid re-triggering effects
   const handleVoiceCommandResultRef = useRef(handleVoiceCommandResult);

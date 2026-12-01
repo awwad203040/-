@@ -22,6 +22,8 @@ import {
 export interface VoiceCommandResult {
   action:
     | 'play_surah'
+    | 'repeat_surah'
+    | 'repeat_ayah_range'
     | 'pause'
     | 'resume'
     | 'next'
@@ -35,6 +37,12 @@ export interface VoiceCommandResult {
   surahName?: string;
   reciterId?: number;
   reciterName?: string;
+  repeatCount?: number;
+  ayahStart?: number;
+  ayahEnd?: number;
+  repeatMode?: 'each_verse' | 'whole_range';
+  isClipRepeat?: boolean;
+  isAyahRepeat?: boolean;
   stationId?: string;
   stationName?: string;
   originalText: string;
@@ -818,6 +826,238 @@ function normalizeLatinSpeech(raw: string): string {
     .trim();
 }
 
+// تحويل الكلمات العددية العربية المنطوقة أو الأرقام إلى عدد صحيح
+const ARABIC_WORD_NUMBERS: Record<string, number> = {
+  'واحد': 1, 'واحده': 1, 'الاول': 1, 'الاولي': 1, 'اول': 1,
+  'اثنين': 2, 'اثنان': 2, 'ثنتين': 2, 'تنتين': 2, 'الثاني': 2, 'الثانيه': 2,
+  'ثلاث': 3, 'ثلاثه': 3, 'تلات': 3, 'تلاته': 3, 'الثالث': 3, 'الثالثه': 3,
+  'اربع': 4, 'اربعه': 4, 'الرابع': 4, 'الرابعه': 4,
+  'خمس': 5, 'خمسه': 5, 'الخامس': 5, 'الخامسه': 5,
+  'ست': 6, 'سته': 6, 'السادس': 6, 'السادسه': 6,
+  'سبع': 7, 'سبعه': 7, 'السابع': 7, 'السابعه': 7,
+  'ثمان': 8, 'ثماني': 8, 'ثمانيه': 8, 'تمانيه': 8, 'الثامن': 8, 'الثامنه': 8,
+  'تسع': 9, 'تسعه': 9, 'التاسع': 9, 'التاسعه': 9,
+  'عشر': 10, 'عشره': 10, 'العاشر': 10, 'العاشره': 10,
+  'احد عشر': 11, 'احدي عشر': 11, 'حداشر': 11,
+  'اثنا عشر': 12, 'اثني عشر': 12, 'اتناشر': 12, 'ثنعش': 12,
+  'ثلاثه عشر': 13, 'ثلاث عشر': 13, 'تلاتاشر': 13,
+  'اربعه عشر': 14, 'اربع عشر': 14, 'اربعتاشر': 14,
+  'خمسه عشر': 15, 'خمس عشر': 15, 'خمستاشر': 15,
+  'سته عشر': 16, 'ست عشر': 16, 'ستاشر': 16,
+  'سبعه عشر': 17, 'سبع عشر': 17, 'سبعتاشر': 17,
+  'ثمانيه عشر': 18, 'ثماني عشر': 18, 'تمنتاشر': 18,
+  'تسعه عشر': 19, 'تسع عشر': 19, 'تسعتاشر': 19,
+  'عشرين': 20, 'عشرون': 20,
+  'ثلاثين': 30, 'ثلاثون': 30,
+  'اربعين': 40, 'اربعون': 40,
+  'خمسين': 50, 'خمسون': 50,
+  'ستين': 60, 'ستون': 60,
+  'سبعين': 70, 'سبعون': 70,
+  'ثمانين': 80, 'ثمانون': 80,
+  'تسعين': 90, 'تسعون': 90,
+  'ميه': 100, 'مائه': 100, 'مئه': 100,
+  'ميتين': 200, 'مئتين': 200, 'مائتين': 200, 'مئتان': 200,
+};
+
+function parseArabicNumberPhrase(rawPhrase: string): number | null {
+  const clean = rawPhrase.trim().replace(/\s+/g, ' ');
+  if (!clean) return null;
+
+  const digitMatch = clean.match(/\b(\d{1,3})\b/);
+  if (digitMatch) {
+    const val = parseInt(digitMatch[1], 10);
+    return val > 0 ? val : null;
+  }
+
+  if (clean === 'مرتين' || clean === 'مرتان') return 2;
+  if (clean === 'مره' || clean === 'مره واحده') return 1;
+
+  if (ARABIC_WORD_NUMBERS[clean] !== undefined) {
+    return ARABIC_WORD_NUMBERS[clean];
+  }
+
+  // أرقام مركبة مثل: خمسه وعشرين / مائتين وخمسه وخمسين
+  const tokens = clean.split(/\s+/);
+  let total = 0;
+  let matchedAny = false;
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i].replace(/^و(?=[ا-ي])/, '');
+    if (i + 1 < tokens.length) {
+      const twoWord = `${t} ${tokens[i + 1]}`;
+      if (ARABIC_WORD_NUMBERS[twoWord] !== undefined) {
+        total += ARABIC_WORD_NUMBERS[twoWord];
+        matchedAny = true;
+        i++;
+        continue;
+      }
+    }
+    if (ARABIC_WORD_NUMBERS[t] !== undefined) {
+      total += ARABIC_WORD_NUMBERS[t];
+      matchedAny = true;
+    }
+  }
+  return matchedAny && total > 0 ? total : null;
+}
+
+const NUMBER_TOKEN_PATTERN = '(?:\\d{1,3}|مئتين|مائتين|ميتين|مائه|مئه|ميه|تسعين|تسعون|ثمانين|ثمانون|سبعين|سبعون|ستين|ستون|خمسين|خمسون|اربعين|اربعون|ثلاثين|ثلاثون|عشرين|عشرون|تسعه\\s+عشر|ثمانيه\\s+عشر|سبعه\\s+عشر|سته\\s+عشر|خمسه\\s+عشر|اربعه\\s+عشر|ثلاثه\\s+عشر|اثنا\\s+عشر|اثني\\s+عشر|احد\\s+عشر|احدي\\s+عشر|العاشره|العاشر|التاسعه|التاسع|الثامنه|الثامن|السابعه|السابع|السادسه|السادس|الخامسه|الخامس|الرابعه|الرابع|الثالثه|الثالث|الثانيه|الثاني|الاولي|الاول|عشره|عشر|تسعه|تسع|ثمانيه|ثماني|ثمان|سبعه|سبع|سته|ست|خمسه|خمس|اربعه|اربع|ثلاثه|ثلاث|تلاته|تلات|اثنين|اثنان|ثنتين|واحده|واحد|اول)(?:\\s+و(?:\\d{1,3}|[ا-ي]+)){0,2}';
+
+interface ExtractedRepeatAndRange {
+  hasRepeatIntent: boolean;
+  repeatCount?: number;
+  ayahStart?: number;
+  ayahEnd?: number;
+  repeatMode: 'each_verse' | 'whole_range';
+  isClipRepeat: boolean;
+  isAyahRepeat: boolean;
+  famousSurahHint?: number;
+  strippedArabicText: string;
+}
+
+function extractRepeatAndRangeFromSpeech(normalized: string, latinNorm: string): ExtractedRepeatAndRange {
+  let working = normalized;
+  let hasRepeatIntent = /(?:^|\s)(?:كرر|كررها|كررلي|كرر لي|تكرار|تكرير|اعاده|اعد|ردد|حفظ)(?:\s|$)/.test(working) ||
+    /\b(?:repeat|loop|times)\b/.test(latinNorm);
+
+  const isClipRepeat = /(?:المقطع|مقطع)/.test(working);
+  const isAyahRepeat = /(?:ايه|الايه|ايات|الايات)/.test(working);
+  const repeatMode: 'each_verse' | 'whole_range' =
+    /(?:كل\s+ايه|لكل\s+ايه|ايه\s+بايه|كل\s+آية|each\s+verse)/.test(working + ' ' + latinNorm)
+      ? 'each_verse'
+      : 'whole_range';
+
+  let ayahStart: number | undefined;
+  let ayahEnd: number | undefined;
+  let famousSurahHint: number | undefined;
+
+  // 1. آية الكرسي
+  if (/ايه\s+الكرسي/.test(working)) {
+    ayahStart = 255;
+    ayahEnd = 255;
+    famousSurahHint = 2;
+    working = working.replace(/ايه\s+الكرسي/g, ' ').trim();
+  }
+
+  // 2. نطاق الآيات: "من آية X إلى آية Y" أو "من الآية X لآية Y" أو "من X إلى Y"
+  const rangeRegex = new RegExp(
+    `(?:من\\s+)?(?:الايه|ايه|آيه)\\s*(${NUMBER_TOKEN_PATTERN})\\s*(?:الي|ال|لي|ل|لـ|لغايه|حتي|وحتي|-)\\s*(?:الايه|ايه|آيه)?\\s*(${NUMBER_TOKEN_PATTERN})`,
+    'u'
+  );
+  const rangeMatch = working.match(rangeRegex);
+  if (rangeMatch) {
+    const n1 = parseArabicNumberPhrase(rangeMatch[1]);
+    const n2 = parseArabicNumberPhrase(rangeMatch[2]);
+    if (n1 && n2) {
+      ayahStart = Math.min(n1, n2);
+      ayahEnd = Math.max(n1, n2);
+      working = working.replace(rangeMatch[0], ' ').trim();
+    }
+  } else {
+    // نطاق إنجليزي: from ayah/verse X to Y
+    const enRange = latinNorm.match(/(?:from\s+)?(?:ayah|verse)\s*(\d{1,3})\s*(?:to|-)\s*(?:ayah|verse)?\s*(\d{1,3})/);
+    if (enRange) {
+      const n1 = parseInt(enRange[1], 10);
+      const n2 = parseInt(enRange[2], 10);
+      if (n1 > 0 && n2 > 0) {
+        ayahStart = Math.min(n1, n2);
+        ayahEnd = Math.max(n1, n2);
+      }
+    }
+  }
+
+  // 3. آية مفردة: "آية 5" أو "الآية الخامسة"
+  if (ayahStart === undefined) {
+    const singleAyahRegex = new RegExp(`(?:الايه|ايه|آيه)\\s*(${NUMBER_TOKEN_PATTERN})`, 'u');
+    const singleMatch = working.match(singleAyahRegex);
+    if (singleMatch) {
+      const n = parseArabicNumberPhrase(singleMatch[1]);
+      if (n) {
+        ayahStart = n;
+        ayahEnd = n;
+        working = working.replace(singleMatch[0], ' ').trim();
+      }
+    } else {
+      const enSingle = latinNorm.match(/(?:ayah|verse)\s*(\d{1,3})/);
+      if (enSingle) {
+        const n = parseInt(enSingle[1], 10);
+        if (n > 0) {
+          ayahStart = n;
+          ayahEnd = n;
+        }
+      }
+    }
+  }
+
+  // 4. عدد التكرارات
+  let repeatCount: number | undefined;
+  if (/(?:مستمر|بلا\s+توقف|على\s+طول|علي\s+طول|دائما|لا\s+تتوقف|مفتوح|infinite|forever|continuous)/.test(working + ' ' + latinNorm)) {
+    repeatCount = 999;
+    hasRepeatIntent = true;
+    working = working.replace(/(?:تكرار\s+)?(?:مستمر|بلا\s+توقف|علي\s+طول|على\s+طول|دائما|لا\s+تتوقف)/g, ' ').trim();
+  }
+
+  if (repeatCount === undefined) {
+    if (/(?:^|\s)(?:مرتين|مرتان)(?:\s|$)/.test(working)) {
+      repeatCount = 2;
+      hasRepeatIntent = true;
+      working = working.replace(/(?:^|\s)(?:مرتين|مرتان)(?:\s|$)/g, ' ').trim();
+    } else {
+      const timesRegex = new RegExp(
+        `(?:عدد\\s+(?:التكرارات|التكرار)|بعدد|تكرار|تكرير)?\\s*(${NUMBER_TOKEN_PATTERN})\\s*(?:مرات|مره|تكرارات|تكرار)`,
+        'u'
+      );
+      const timesMatch = working.match(timesRegex);
+      if (timesMatch) {
+        const parsed = parseArabicNumberPhrase(timesMatch[1]);
+        if (parsed) {
+          repeatCount = Math.min(999, Math.max(1, parsed));
+          hasRepeatIntent = true;
+          working = working.replace(timesMatch[0], ' ').trim();
+        }
+      } else {
+        // صيغة: "كررها 5" أو "تكرار 5"
+        const verbNumRegex = new RegExp(`(?:كررها|كرر|تكرار|تكرير)\\s+(${NUMBER_TOKEN_PATTERN})(?:\\s|$)`, 'u');
+        const verbNumMatch = working.match(verbNumRegex);
+        if (verbNumMatch) {
+          const parsed = parseArabicNumberPhrase(verbNumMatch[1]);
+          if (parsed) {
+            repeatCount = Math.min(999, Math.max(1, parsed));
+            hasRepeatIntent = true;
+            working = working.replace(verbNumMatch[0], ' ').trim();
+          }
+        } else {
+          const enTimes = latinNorm.match(/(\d{1,3})\s*times?/);
+          if (enTimes) {
+            repeatCount = Math.min(999, Math.max(1, parseInt(enTimes[1], 10)));
+            hasRepeatIntent = true;
+          }
+        }
+      }
+    }
+  }
+
+  // تنظيف كلمات التكرار والمقطع الزائدة قبل مطابقة اسم السورة
+  working = working
+    .replace(/(?:^|\s)(?:و?كررها|و?كررلي|و?كرر لي|و?كرر|و?تكرار|و?تكرير|و?اعاده|و?اعد|و?ردد|المقطع الصوتي|المقطع|الصوتي|عدد التكرارات|المطلوبه|المطلوب|من|الي|ل|لي)(?=\s|$)/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (ayahStart !== undefined && repeatCount === undefined && hasRepeatIntent) {
+    repeatCount = 3; // الافتراضي عند طلب التكرار بدون تحديد رقم
+  }
+
+  return {
+    hasRepeatIntent,
+    repeatCount,
+    ayahStart,
+    ayahEnd,
+    repeatMode,
+    isClipRepeat,
+    isAyahRepeat,
+    famousSurahHint,
+    strippedArabicText: working,
+  };
+}
+
 function getLocalizedVoiceFeedback(
   kind:
     | 'unknown_empty'
@@ -830,15 +1070,29 @@ function getLocalizedVoiceFeedback(
     | 'play_radio'
     | 'open_radios'
     | 'play_surah'
+    | 'repeat_surah'
+    | 'repeat_ayah_range'
     | 'unknown_input',
   lang: SupportedLanguage,
-  params?: { surah?: string; reciter?: string; station?: string; page?: number; raw?: string }
+  params?: {
+    surah?: string;
+    reciter?: string;
+    station?: string;
+    page?: number;
+    raw?: string;
+    repeatCount?: number;
+    ayahStart?: number;
+    ayahEnd?: number;
+  }
 ): string {
   const s = params?.surah || '';
   const r = params?.reciter || '';
   const st = params?.station || '';
   const p = params?.page || 1;
   const raw = params?.raw || '';
+  const rep = params?.repeatCount || 3;
+  const a1 = params?.ayahStart || 1;
+  const a2 = params?.ayahEnd || a1;
 
   if (lang === 'en') {
     switch (kind) {
@@ -862,6 +1116,12 @@ function getLocalizedVoiceFeedback(
         return 'Opening Holy Quran Radio stations.';
       case 'play_surah':
         return r ? `Playing Surah ${s} recited by Sheikh ${r}.` : `Playing Surah ${s}.`;
+      case 'repeat_surah':
+        return `Repeating Surah ${s ? s + ' ' : ''}${rep === 999 ? 'continuously' : `${rep} times`}${r ? ` by Sheikh ${r}` : ''}.`;
+      case 'repeat_ayah_range':
+        return a1 === a2
+          ? `Repeating Ayah ${a1} of Surah ${s} ${rep === 999 ? 'continuously' : `${rep} times`}${r ? ` by Sheikh ${r}` : ''}.`
+          : `Repeating verses ${a1} to ${a2} of Surah ${s} ${rep === 999 ? 'continuously' : `${rep} times`}${r ? ` by Sheikh ${r}` : ''}.`;
       case 'unknown_input':
         return `Sorry, I could not recognize "${raw}". Try saying a Surah name like "Surah Al-Kahf" or "Surah Al-Baqarah".`;
     }
@@ -889,6 +1149,12 @@ function getLocalizedVoiceFeedback(
         return 'قرآنِ کریم ریڈیو اسٹیشنز کھولے جا رہے ہیں۔';
       case 'play_surah':
         return r ? `سورۃ ${s} شیخ ${r} کی آواز میں چلائی جا رہی ہے۔` : `سورۃ ${s} چلائی جا رہی ہے۔`;
+      case 'repeat_surah':
+        return `سورۃ ${s} ${rep === 999 ? 'مسلسل' : `${rep} مرتبہ`} دہرائی جا رہی ہے۔`;
+      case 'repeat_ayah_range':
+        return a1 === a2
+          ? `آیت ${a1} ${rep === 999 ? 'مسلسل' : `${rep} مرتبہ`} دہرائی جا رہی ہے۔`
+          : `آیت ${a1} سے ${a2} تک ${rep === 999 ? 'مسلسل' : `${rep} مرتبہ`} دہرایا جا رہا ہے۔`;
       case 'unknown_input':
         return `معذرت، "${raw}" کی سمجھ نہیں آئی۔ براہ کرم سورۃ کا نام بولیں، جیسے "سورۃ الکہف"۔`;
     }
@@ -916,6 +1182,12 @@ function getLocalizedVoiceFeedback(
         return 'Kur’an-ı Kerim Radyo istasyonları açılıyor.';
       case 'play_surah':
         return r ? `${s} Suresi, ${r} kıraatiyle çalınıyor.` : `${s} Suresi çalınıyor.`;
+      case 'repeat_surah':
+        return `${s} Suresi ${rep === 999 ? 'sürekli' : `${rep} kez`} tekrarlanıyor.`;
+      case 'repeat_ayah_range':
+        return a1 === a2
+          ? `${a1}. ayet ${rep === 999 ? 'sürekli' : `${rep} kez`} tekrarlanıyor.`
+          : `${a1}-${a2}. ayetler ${rep === 999 ? 'sürekli' : `${rep} kez`} tekrarlanıyor.`;
       case 'unknown_input':
         return `Üzgünüm, "${raw}" anlaşılamadı. "Kehf Suresi" veya "Bakara Suresi" gibi bir sure adı söyleyin.`;
     }
@@ -942,6 +1214,21 @@ function getLocalizedVoiceFeedback(
       return 'تم فتح نافذة إذاعات القرآن الكريم.';
     case 'play_surah':
       return r ? `جاري تشغيل سورة ${s} بصوت الشيخ ${r}.` : `جاري تشغيل سورة ${s}.`;
+    case 'repeat_surah': {
+      const repTxt = rep === 999 ? 'بشكل مستمر' : rep === 2 ? 'مرتين' : `${rep} مرات`;
+      const sPart = s ? `سورة ${s} ` : 'السورة ';
+      return r
+        ? `جاري تشغيل وتكرار ${sPart}${repTxt} بصوت الشيخ ${r}.`
+        : `جاري تشغيل وتكرار ${sPart}${repTxt}.`;
+    }
+    case 'repeat_ayah_range': {
+      const repTxt = rep === 999 ? 'بشكل مستمر' : rep === 2 ? 'مرتين' : `${rep} مرات`;
+      const sPart = s ? `من سورة ${s} ` : '';
+      const rangeTxt = a1 === a2 ? `الآية ${a1}` : `من الآية ${a1} إلى الآية ${a2}`;
+      return r
+        ? `جاري تكرار ${rangeTxt} ${sPart}${repTxt} بصوت الشيخ ${r}.`
+        : `جاري تكرار ${rangeTxt} ${sPart}${repTxt}.`;
+    }
     case 'unknown_input':
       return `عذراً، لم أتعرف على "${raw}". تفضل بنطق اسم السورة مثل: "سورة الكهف" أو "سورة البقرة".`;
   }
@@ -1134,12 +1421,58 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
   }
   const localizedReciterName = detectedReciter ? getLocalizedReciterName(detectedReciter.id, activeLang) : undefined;
 
+  // ح2. استخراج أوامر التكرار (تكرار السورة أو آية محددة أو مقطع من آية إلى آية وعدد التكرارات)
+  const repeatInfo = extractRepeatAndRangeFromSpeech(normalized, latinNorm);
+  const workingText = repeatInfo.strippedArabicText || normalized;
+
   // البحث عن السورة بالرقم المباشر (مثلاً "سورة رقم 18" أو "surah 18")
-  const numberMatch = normalized.match(/(?:سوره|رقم)\s*(\d{1,3})/) || latinNorm.match(/(?:surah|sura|sure|chapter)\s*(\d{1,3})/);
+  const numberMatch = workingText.match(/(?:سوره|رقم)\s*(\d{1,3})/) || latinNorm.match(/(?:surah|sura|sure|chapter)\s*(\d{1,3})/);
   if (numberMatch && numberMatch[1]) {
     const num = parseInt(numberMatch[1], 10);
     if (num >= 1 && num <= 114) {
       const sName = getLocalizedSurahName(num, activeLang);
+      if (repeatInfo.ayahStart !== undefined) {
+        const rep = repeatInfo.repeatCount || 3;
+        return {
+          action: 'repeat_ayah_range',
+          surahNumber: num,
+          surahName: sName,
+          reciterId: detectedReciter?.id,
+          reciterName: localizedReciterName,
+          repeatCount: rep,
+          ayahStart: repeatInfo.ayahStart,
+          ayahEnd: repeatInfo.ayahEnd ?? repeatInfo.ayahStart,
+          repeatMode: repeatInfo.repeatMode,
+          isClipRepeat: repeatInfo.isClipRepeat,
+          isAyahRepeat: repeatInfo.isAyahRepeat,
+          originalText: rawInput,
+          feedbackMessage: getLocalizedVoiceFeedback('repeat_ayah_range', activeLang, {
+            surah: sName,
+            reciter: localizedReciterName,
+            repeatCount: rep,
+            ayahStart: repeatInfo.ayahStart,
+            ayahEnd: repeatInfo.ayahEnd ?? repeatInfo.ayahStart,
+          }),
+        };
+      }
+      if (repeatInfo.hasRepeatIntent && repeatInfo.repeatCount && repeatInfo.repeatCount > 1) {
+        return {
+          action: 'repeat_surah',
+          surahNumber: num,
+          surahName: sName,
+          reciterId: detectedReciter?.id,
+          reciterName: localizedReciterName,
+          repeatCount: repeatInfo.repeatCount,
+          isClipRepeat: repeatInfo.isClipRepeat,
+          isAyahRepeat: repeatInfo.isAyahRepeat,
+          originalText: rawInput,
+          feedbackMessage: getLocalizedVoiceFeedback('repeat_surah', activeLang, {
+            surah: sName,
+            reciter: localizedReciterName,
+            repeatCount: repeatInfo.repeatCount,
+          }),
+        };
+      }
       return {
         action: 'play_surah',
         surahNumber: num,
@@ -1156,8 +1489,8 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
   }
 
   // ط. تنظيف كلمات الطلب المعتادة للوصول إلى اسم السورة الصافي
-  const splitParts = normalized.split(/(?:^|\s)(?:بصوت|صوت|للقارئ|لقارئ|للشيخ)(?:\s|$)/);
-  const surahClause = (splitParts[0] || '').trim();
+  const splitParts = workingText.split(/(?:^|\s)(?:بصوت|صوت|للقارئ|لقارئ|للشيخ)(?:\s|$)/);
+  const surahClause = (splitParts[0]?.trim() ? splitParts[0] : workingText).trim();
 
   let cleanName = surahClause
     .replace(/^(شغل لي|شغل|تشغيل|استمع الى|استمع لـ|استمع ل|استمع|اسمعني|اسمع|اقرا لي|اقرا|تلاوة|تلاوه|افتح لي|افتح|اريد|ابغى|ابغي|ابي|ودي اسمع|ممكن سورة|ممكن سوره|القران|القران الكريم)\s*/g, '')
@@ -1171,7 +1504,11 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
       cleanName = cleanName.replace(new RegExp(`(?:^|\\s)(?:الشيخ|قارئ|القارئ)?\\s*${normKey}(?:\\s|$)`, 'g'), ' ').trim();
     }
   }
-  cleanName = cleanName.replace(/(?:^|\s)(?:الشيخ|قارئ|القارئ)(?:\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+  cleanName = cleanName
+    .replace(/(?:^|\s)(?:بصوت|صوت|للقارئ|لقارئ|للشيخ|الشيخ|قارئ|القارئ)(?:\s|$)/g, ' ')
+    .replace(/^(?:سوره|سورة|سورۃ)\s+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 
   const cleanTokens = cleanName.split(/\s+/).filter(Boolean);
   const cleanWithoutAl = cleanName.startsWith('ال') && cleanName.length > 2 ? cleanName.substring(2) : cleanName;
@@ -1180,94 +1517,148 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
   let bestMatch: { surahNumber: number; surahName: string; score: number } | null = null;
   let highestScore = 0;
 
-  for (let s = 1; s <= 114; s++) {
-    const meta = SURAH_METADATA[s];
-    if (!meta) continue;
+  if (cleanName.length > 0 || latinNorm.length > 0) {
+    for (let s = 1; s <= 114; s++) {
+      const meta = SURAH_METADATA[s];
+      if (!meta) continue;
 
-    const normOfficial = normalizeArabicSpeech(meta.name);
-    const aliases = (SURAH_ALIASES[s] || []).map((a) => normalizeArabicSpeech(a)).filter((a) => a.length > 1 || a === 'ص' || a === 'ق');
-    const candidateNames = [normOfficial, ...aliases];
+      const normOfficial = normalizeArabicSpeech(meta.name);
+      const aliases = (SURAH_ALIASES[s] || []).map((a) => normalizeArabicSpeech(a)).filter((a) => a.length > 1 || a === 'ص' || a === 'ق');
+      const candidateNames = [normOfficial, ...aliases];
 
-    for (const name of candidateNames) {
-      if (!name) continue;
-      const nameWithoutAl = name.startsWith('ال') && name.length > 2 ? name.substring(2) : name;
+      for (const name of candidateNames) {
+        if (!name) continue;
+        const nameWithoutAl = name.startsWith('ال') && name.length > 2 ? name.substring(2) : name;
 
-      let score = 0;
+        let score = 0;
 
-      if (name.length === 1) {
-        if (cleanName === name) {
-          score = 1500;
-        } else if (cleanTokens.includes(name) && cleanTokens.length <= 2) {
-          score = 1200;
-        }
-      } else {
-        if (cleanName === name) {
-          score = 2000 + name.length * 10;
-        } else if (cleanName === nameWithoutAl) {
-          score = 1900 + name.length * 10;
-        } else if (cleanWithoutAl === name) {
-          score = 1850 + name.length * 10;
-        } else if (cleanWithoutAl === nameWithoutAl) {
-          score = 1800 + name.length * 10;
-        } else if (cleanTokens.includes(name)) {
-          score = 1400 + name.length * 10;
-        } else if (cleanTokens.includes(nameWithoutAl)) {
-          score = 1350 + name.length * 10;
-        } else if (name.includes(' ') && cleanName.includes(name)) {
-          score = 1600 + name.length * 10;
+        if (name.length === 1) {
+          if (cleanName === name) {
+            score = 1500;
+          } else if (cleanTokens.includes(name) && cleanTokens.length <= 2) {
+            score = 1200;
+          }
         } else {
-          const wordRegexWithAl = new RegExp(`(?:^|\\s)${name}(?:\\s|$)`, 'u');
-          const wordRegexNoAl = new RegExp(`(?:^|\\s)${nameWithoutAl}(?:\\s|$)`, 'u');
+          if (cleanName === name) {
+            score = 2000 + name.length * 10;
+          } else if (cleanName === nameWithoutAl) {
+            score = 1900 + name.length * 10;
+          } else if (cleanWithoutAl === name) {
+            score = 1850 + name.length * 10;
+          } else if (cleanWithoutAl === nameWithoutAl) {
+            score = 1800 + name.length * 10;
+          } else if (cleanTokens.includes(name)) {
+            score = 1400 + name.length * 10;
+          } else if (cleanTokens.includes(nameWithoutAl)) {
+            score = 1350 + name.length * 10;
+          } else if (name.includes(' ') && cleanName.includes(name)) {
+            score = 1600 + name.length * 10;
+          } else {
+            const wordRegexWithAl = new RegExp(`(?:^|\\s)${name}(?:\\s|$)`, 'u');
+            const wordRegexNoAl = new RegExp(`(?:^|\\s)${nameWithoutAl}(?:\\s|$)`, 'u');
 
-          if (wordRegexWithAl.test(cleanName)) {
-            score = 1000 + name.length * 10;
-          } else if (wordRegexNoAl.test(cleanName)) {
-            score = 950 + name.length * 10;
-          } else if (wordRegexWithAl.test(normalized)) {
-            score = 700 + name.length * 5;
-          } else if (wordRegexNoAl.test(normalized)) {
-            score = 650 + name.length * 5;
+            if (wordRegexWithAl.test(cleanName)) {
+              score = 1000 + name.length * 10;
+            } else if (wordRegexNoAl.test(cleanName)) {
+              score = 950 + name.length * 10;
+            } else if (wordRegexWithAl.test(workingText)) {
+              score = 700 + name.length * 5;
+            } else if (wordRegexNoAl.test(workingText)) {
+              score = 650 + name.length * 5;
+            }
           }
         }
+
+        if (score > highestScore) {
+          highestScore = score;
+          bestMatch = { surahNumber: s, surahName: meta.name, score };
+        }
       }
 
-      if (score > highestScore) {
-        highestScore = score;
-        bestMatch = { surahNumber: s, surahName: meta.name, score };
-      }
-    }
+      if (latinNorm) {
+        const cleanLatin = latinNorm
+          .replace(/^(play|open|listen to|read|recite|repeat|loop|surah|sura|sure|suresi)\s+/g, '')
+          .replace(/\s+(suresi|surah|sura|chapter)$/g, '')
+          .trim();
+        const enName = normalizeLatinSpeech(getLocalizedSurahName(s, 'en'));
+        const trName = normalizeLatinSpeech(getLocalizedSurahName(s, 'tr'));
+        const enShort = enName.replace(/^(al |an |ar |as |ash |at |az |adh )/, '').trim();
 
-    if (latinNorm) {
-      const cleanLatin = latinNorm
-        .replace(/^(play|open|listen to|read|recite|surah|sura|sure|suresi)\s+/g, '')
-        .replace(/\s+(suresi|surah|sura|chapter)$/g, '')
-        .trim();
-      const enName = normalizeLatinSpeech(getLocalizedSurahName(s, 'en'));
-      const trName = normalizeLatinSpeech(getLocalizedSurahName(s, 'tr'));
-      const enShort = enName.replace(/^(al |an |ar |as |ash |at |az |adh )/, '').trim();
-
-      let lScore = 0;
-      if (cleanLatin === enName || cleanLatin === trName) {
-        lScore = 2000 + cleanLatin.length * 10;
-      } else if (cleanLatin === enShort && enShort.length > 2) {
-        lScore = 1800 + enShort.length * 10;
-      } else if (enShort.length > 2 && latinNorm.includes(enShort)) {
-        lScore = 900 + enShort.length * 10;
-      } else if (trName.length > 2 && latinNorm.includes(trName)) {
-        lScore = 950 + trName.length * 10;
-      }
-      if (lScore > highestScore) {
-        highestScore = lScore;
-        bestMatch = { surahNumber: s, surahName: meta.name, score: lScore };
+        let lScore = 0;
+        if (cleanLatin === enName || cleanLatin === trName) {
+          lScore = 2000 + cleanLatin.length * 10;
+        } else if (cleanLatin === enShort && enShort.length > 2) {
+          lScore = 1800 + enShort.length * 10;
+        } else if (enShort.length > 2 && latinNorm.includes(enShort)) {
+          lScore = 900 + enShort.length * 10;
+        } else if (trName.length > 2 && latinNorm.includes(trName)) {
+          lScore = 950 + trName.length * 10;
+        }
+        if (lScore > highestScore) {
+          highestScore = lScore;
+          bestMatch = { surahNumber: s, surahName: meta.name, score: lScore };
+        }
       }
     }
   }
 
-  if (bestMatch && bestMatch.surahNumber >= 1 && bestMatch.surahNumber <= 114) {
-    const sName = getLocalizedSurahName(bestMatch.surahNumber, activeLang);
+  const resolvedSurahNum = bestMatch?.surahNumber || repeatInfo.famousSurahHint;
+
+  // ك. إذا طُلب تكرار آية أو مقطع (من آية كذا إلى آية كذا) — حتى لو لم يذكر السورة (تُستخدم السورة الحالية)
+  if (repeatInfo.ayahStart !== undefined) {
+    const sName = resolvedSurahNum ? getLocalizedSurahName(resolvedSurahNum, activeLang) : '';
+    const rep = repeatInfo.repeatCount || 3;
+    return {
+      action: 'repeat_ayah_range',
+      surahNumber: resolvedSurahNum,
+      surahName: sName || undefined,
+      reciterId: detectedReciter?.id,
+      reciterName: localizedReciterName,
+      repeatCount: rep,
+      ayahStart: repeatInfo.ayahStart,
+      ayahEnd: repeatInfo.ayahEnd ?? repeatInfo.ayahStart,
+      repeatMode: repeatInfo.repeatMode,
+      isClipRepeat: repeatInfo.isClipRepeat,
+      isAyahRepeat: repeatInfo.isAyahRepeat,
+      originalText: rawInput,
+      feedbackMessage: getLocalizedVoiceFeedback('repeat_ayah_range', activeLang, {
+        surah: sName,
+        reciter: localizedReciterName,
+        repeatCount: rep,
+        ayahStart: repeatInfo.ayahStart,
+        ayahEnd: repeatInfo.ayahEnd ?? repeatInfo.ayahStart,
+      }),
+    };
+  }
+
+  // ل. إذا طُلب تكرار السورة أو المقطع/الآية الحالية بعدد محدد
+  if (repeatInfo.hasRepeatIntent) {
+    const sName = resolvedSurahNum ? getLocalizedSurahName(resolvedSurahNum, activeLang) : '';
+    const rep = repeatInfo.repeatCount || 3;
+    return {
+      action: 'repeat_surah',
+      surahNumber: resolvedSurahNum,
+      surahName: sName || undefined,
+      reciterId: detectedReciter?.id,
+      reciterName: localizedReciterName,
+      repeatCount: rep,
+      repeatMode: repeatInfo.repeatMode,
+      isClipRepeat: repeatInfo.isClipRepeat,
+      isAyahRepeat: repeatInfo.isAyahRepeat,
+      originalText: rawInput,
+      feedbackMessage: getLocalizedVoiceFeedback('repeat_surah', activeLang, {
+        surah: sName,
+        reciter: localizedReciterName,
+        repeatCount: rep,
+      }),
+    };
+  }
+
+  if (resolvedSurahNum && resolvedSurahNum >= 1 && resolvedSurahNum <= 114) {
+    const sName = getLocalizedSurahName(resolvedSurahNum, activeLang);
     return {
       action: 'play_surah',
-      surahNumber: bestMatch.surahNumber,
+      surahNumber: resolvedSurahNum,
       surahName: sName,
       reciterId: detectedReciter?.id,
       reciterName: localizedReciterName,
