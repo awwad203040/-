@@ -54,12 +54,12 @@ export default function PillarsOfIslamModal({ isOpen, onClose }: PillarsOfIslamM
     >
       <div
         ref={scrollContainerRef}
-        className="relative bg-[#123B2A] border-2 border-[#C8A85B] rounded-2xl sm:rounded-3xl w-full max-w-2xl max-h-[94vh] my-auto p-3 sm:p-5 pb-6 text-white shadow-2xl flex flex-col gap-3 overflow-y-auto overscroll-contain flash-modal-window"
+        className="relative bg-[#123B2A] border-2 border-[#C8A85B] rounded-2xl sm:rounded-3xl w-full max-w-2xl max-h-[95vh] my-auto p-2.5 sm:p-5 pb-3.5 sm:pb-5 text-white shadow-2xl flex flex-col gap-2 sm:gap-3 overflow-y-auto overscroll-contain flash-modal-window"
         onClick={(e) => e.stopPropagation()}
         style={{ fontFamily: "'Tajawal', sans-serif", WebkitOverflowScrolling: 'touch' }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#C8A85B]/35 pb-2.5 shrink-0 flash-modal-header">
+        <div className="flex items-center justify-between border-b border-[#C8A85B]/35 pb-2 shrink-0 flash-modal-header">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="text-2xl sm:text-3xl shrink-0">
               {selectedPillar ? selectedPillar.icon : '🕋'}
@@ -103,56 +103,56 @@ export default function PillarsOfIslamModal({ isOpen, onClose }: PillarsOfIslamM
           </div>
         </div>
 
-        {/* MAIN VIEW: 5 WINDOWS FOR THE FIVE PILLARS */}
+        {/* MAIN VIEW: 5 WINDOWS FOR THE FIVE PILLARS (FITS ALL 5 IN ONE SCREEN) */}
         {!selectedPillar ? (
-          <div className="flex flex-col gap-3">
-            {/* Prophetic Hadith Intro Card */}
-            <div className="bg-gradient-to-br from-[#184E38] via-[#0E3827] to-[#0A261B] p-3.5 rounded-2xl border border-[#C8A85B]/60 shadow-inner text-center">
+          <div className="flex flex-col gap-2">
+            {/* Compact Prophetic Hadith Intro Card */}
+            <div className="bg-gradient-to-br from-[#184E38] via-[#0E3827] to-[#0A261B] p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-[#C8A85B]/60 shadow-inner text-center">
               <p
-                className="text-sm sm:text-base font-bold text-[#F7EED8] leading-relaxed"
+                className="text-xs sm:text-sm font-bold text-[#F7EED8] leading-snug"
                 style={{ fontFamily: "'Amiri', serif" }}
               >
                 {PILLARS_HADITH.text}
               </p>
-              <p className="text-[11px] text-[#C8A85B] font-bold mt-1.5">
+              <p className="text-[10px] sm:text-[11px] text-[#C8A85B] font-bold mt-1">
                 {PILLARS_HADITH.source}
               </p>
             </div>
 
-            {/* 5 Interactive Pillar Windows */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* 5 Interactive Pillar Windows (2x2 + 1 full-width) */}
+            <div className="grid grid-cols-2 gap-2">
               {ISLAM_PILLARS.map((pillar, idx) => (
                 <button
                   key={pillar.id}
                   type="button"
                   onClick={() => handleSelectPillar(pillar.id)}
-                  className={`group relative flex flex-col justify-between p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.015] active:scale-[0.98] transition-all shadow-lg hover:shadow-xl cursor-pointer text-right overflow-hidden flash-window ${
-                    idx === 4 ? 'sm:col-span-2' : ''
+                  className={`group relative flex flex-col justify-between p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.015] active:scale-[0.98] transition-all shadow-md hover:shadow-xl cursor-pointer text-right overflow-hidden flash-window ${
+                    idx === 4 ? 'col-span-2' : ''
                   }`}
                   style={{
                     background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
                   }}
                 >
-                  <div className="flex items-center justify-between w-full mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-2xl sm:text-3xl filter drop-shadow">{pillar.icon}</span>
-                      <span className="text-[10px] sm:text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2.5 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
+                  <div className="flex items-center justify-between w-full gap-1 mb-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xl sm:text-2xl filter drop-shadow shrink-0">{pillar.icon}</span>
+                      <span className="text-[9px] sm:text-[10px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs whitespace-nowrap">
                         {pillar.numberLabel}
                       </span>
                     </div>
-                    <span className="text-xs font-extrabold text-[#123B2A] bg-[#C8A85B]/25 px-2.5 py-0.5 rounded-full border border-[#C8A85B]/50">
-                      الأحكام والروابط ←
+                    <span className="text-[9px] sm:text-[10px] font-extrabold text-[#123B2A] bg-[#C8A85B]/25 px-1.5 sm:px-2 py-0.5 rounded-full border border-[#C8A85B]/50 whitespace-nowrap">
+                      الأحكام ←
                     </span>
                   </div>
 
                   <div>
                     <h3
-                      className="text-base sm:text-lg font-black text-[#123B2A] leading-tight"
+                      className="text-sm sm:text-base font-black text-[#123B2A] leading-tight"
                       style={{ fontFamily: "'Amiri', serif" }}
                     >
                       {pillar.title}
                     </h3>
-                    <p className="text-[11px] sm:text-xs text-[#6B4F17] font-bold mt-1 leading-relaxed">
+                    <p className="text-[10px] sm:text-[11px] text-[#6B4F17] font-bold mt-0.5 line-clamp-2 sm:line-clamp-none leading-snug">
                       {pillar.summary}
                     </p>
                   </div>

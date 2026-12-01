@@ -21,10 +21,10 @@ export default function AnimatedLogo({
       showSparkles: false,
     },
     md: {
-      wrapper: 'w-11 h-11 sm:w-16 sm:h-16',
-      rounded: 'rounded-xl sm:rounded-2xl',
-      border: 'border-2 border-[#C8A85B]/75',
-      sparkleSize: 'w-2.5 h-2.5 sm:w-3 sm:h-3',
+      wrapper: 'w-14 h-14',
+      rounded: 'rounded-2xl',
+      border: 'border-2 border-[#C8A85B]/70',
+      sparkleSize: 'w-3 h-3',
       showSparkles: true,
     },
     lg: {
