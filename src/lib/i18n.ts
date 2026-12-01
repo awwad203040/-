@@ -67,6 +67,9 @@ export const TRANSLATIONS = {
     pillars_of_islam: 'أركان الإسلام',
     pillars_of_islam_sub: 'الشهادتان • الصلاة • الزكاة • الصيام • الحج (أحكام ومصادر)',
     pillars_badge: '٥ أركان',
+    accessibility_voice: 'المكفوفين ونطق السورة',
+    accessibility_voice_sub: 'نطق السورة • التكرار • تسهيل الوصول',
+    access_voice_badge: 'وصول وصوت',
 
     // General Actions & Controls
     back: 'العودة',
@@ -445,6 +448,9 @@ export const TRANSLATIONS = {
     pillars_of_islam: 'Pillars of Islam',
     pillars_of_islam_sub: 'Shahada • Prayer • Zakah • Fasting • Hajj (Rulings & Links)',
     pillars_badge: '5 Pillars',
+    accessibility_voice: 'Blind Mode & Voice Surah',
+    accessibility_voice_sub: 'Voice Surah • Repeat • Easy Access',
+    access_voice_badge: 'Access & Voice',
 
     // General Actions & Controls
     back: 'Back',
@@ -823,6 +829,9 @@ export const TRANSLATIONS = {
     pillars_of_islam: 'ارکانِ اسلام',
     pillars_of_islam_sub: 'شہادتین • نماز • زکوٰۃ • روزہ • حج (شرعی احکام و روابط)',
     pillars_badge: '۵ ارکان',
+    accessibility_voice: 'نابینا معاونت و سورۃ',
+    accessibility_voice_sub: 'سورۃ بولنا • تکرار • آسان رسائی',
+    access_voice_badge: 'رسائی و آواز',
 
     // General Actions & Controls
     back: 'واپس',
@@ -1201,6 +1210,9 @@ export const TRANSLATIONS = {
     pillars_of_islam: 'İslam’ın Şartları',
     pillars_of_islam_sub: 'Şehadet • Namaz • Zekât • Oruç • Hac (Hükümler ve Kaynaklar)',
     pillars_badge: '5 Şart',
+    accessibility_voice: 'Görme Engelli & Sesli Sure',
+    accessibility_voice_sub: 'Sesli Sure • Tekrar • Kolay Erişim',
+    access_voice_badge: 'Erişim ve Ses',
 
     // General Actions & Controls
     back: 'Geri',

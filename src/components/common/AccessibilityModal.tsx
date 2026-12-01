@@ -1,33 +1,72 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   AccessibilitySettings,
   getAccessibilitySettings,
   saveAccessibilitySettings,
   triggerHaptic,
   speakAccessibility,
+  stopAccessibilitySpeech,
   announceToScreenReader,
 } from '@/lib/accessibility';
-import { openNativeVoiceMatchSettings, requestNativeAudioPermission } from '@/lib/athkar-native-bridge';
+import {
+  isSpeechRecognitionSupported,
+  startVoiceListening,
+  stopVoiceListening,
+  VoiceCommandResult,
+} from '@/lib/voice-command-engine';
+import {
+  openNativeVoiceMatchSettings,
+  checkNativeAudioPermission,
+  requestNativeAudioPermission,
+  openNativeAppSettings,
+} from '@/lib/athkar-native-bridge';
 import { setAutoVoiceAssistantOnLaunch, isAutoVoiceAssistantOnLaunch } from '@/lib/storage';
 import { useTranslation } from '@/lib/i18n';
 
 interface AccessibilityModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onExecuteCommand?: (command: VoiceCommandResult) => void;
+  autoStartVoice?: boolean;
 }
 
-export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps) {
+export function AccessibilityModal({
+  isOpen,
+  onClose,
+  onExecuteCommand,
+  autoStartVoice = false,
+}: AccessibilityModalProps) {
   const { t, isRtl, lang } = useTranslation();
   const [settings, setSettings] = useState<AccessibilitySettings>(getAccessibilitySettings);
   const [isTestingVoice, setIsTestingVoice] = useState(false);
   const [voiceMatchStatus, setVoiceMatchStatus] = useState<'idle' | 'opened' | 'manual'>('idle');
 
+  // Voice Assistant ("نطق السورة") states
+  const [isListening, setIsListening] = useState(false);
+  const [transcript, setTranscript] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const [statusText, setStatusText] = useState('');
+  const [permissionGranted, setPermissionGranted] = useState<boolean>(true);
+  const [supported, setSupported] = useState(true);
+  const [autoLaunch, setAutoLaunch] = useState<boolean>(false);
+
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const openTimeRef = useRef<number>(0);
+  const isActionExecutedRef = useRef<boolean>(false);
+  const onExecuteCommandRef = useRef(onExecuteCommand);
+  const onCloseRef = useRef(onClose);
+  onExecuteCommandRef.current = onExecuteCommand;
+  onCloseRef.current = onClose;
+
   const copy = {
     ar: {
-      openAnnounce: 'تم فتح نافذة إعدادات تسهيل الوصول وخدمة المكفوفين',
-      openSpeak: 'نافذة إعدادات تسهيل الوصول وخدمة المكفوفين',
+      modalTitle: 'المكفوفين ونطق السورة',
+      openAnnounce: 'تم فتح نافذة إعدادات المكفوفين ونطق السورة',
+      openSpeak: 'نافذة إعدادات المكفوفين ونطق السورة',
+      voiceHeaderBadge: 'المساعد الصوتي الذكي ونطق السورة',
+      voiceSubTitle: 'انطق اسم السورة أو الشيخ أو التكرار أو الإذاعة فوراً',
       blindOn: 'تم تفعيل وضع المكفوفين الشامل، وسيعمل المساعد الصوتي تلقائياً عند فتح التطبيق',
       blindOff: 'تم إيقاف وضع المكفوفين الشامل، ولن يفتح المساعد الصوتي تلقائياً',
       voiceOn: 'تم تشغيل المساعد الصوتي',
@@ -39,7 +78,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       voiceTitle: 'المساعد الصوتي الناطق',
       voiceDesc: 'نطق أسماء السور، الآيات، والإجراءات',
       cmdTitle: 'التعرف على الأوامر الصوتية',
-      cmdDesc: 'تشغيل أي سورة بمجرد نطق اسمها بصوتك',
+      cmdDesc: 'تشغيل أي سورة وتكرارها بمجرد نطقها بصوتك',
       cmdOn: 'تم تفعيل التعرف على الأوامر الصوتية',
       cmdOff: 'تم إيقاف التعرف على الأوامر الصوتية',
       hapticTitle: 'الاهتزاز اللمسي الذكي (Haptics)',
@@ -69,8 +108,11 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       swipeDesc: 'الانتقال السريع للسورة التالية أو السابقة',
     },
     en: {
-      openAnnounce: 'Opened Accessibility & Blind Assistance settings window',
-      openSpeak: 'Accessibility and Blind Assistance settings',
+      modalTitle: 'Blind Mode & Voice Surah',
+      openAnnounce: 'Opened Blind Mode & Voice Surah settings window',
+      openSpeak: 'Blind Mode and Voice Surah settings',
+      voiceHeaderBadge: 'Smart Voice Assistant & Surah Speech',
+      voiceSubTitle: 'Speak a Surah, Reciter, Repeat range, or Radio name',
       blindOn: 'Comprehensive Blind Mode enabled; Voice Assistant will launch automatically on startup',
       blindOff: 'Comprehensive Blind Mode disabled; Voice Assistant will not auto-launch',
       voiceOn: 'Voice guidance enabled',
@@ -82,7 +124,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       voiceTitle: 'Spoken Voice Guidance',
       voiceDesc: 'Announces Surah names, verses, and actions aloud',
       cmdTitle: 'Voice Command Recognition',
-      cmdDesc: 'Play any Surah just by speaking its name',
+      cmdDesc: 'Play or repeat any Surah just by speaking its name',
       cmdOn: 'Voice command recognition enabled',
       cmdOff: 'Voice command recognition disabled',
       hapticTitle: 'Smart Haptic Feedback',
@@ -112,8 +154,11 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       swipeDesc: 'Quickly skip to the next or previous Surah',
     },
     ur: {
-      openAnnounce: 'رسائی اور بصارت سے محروم افراد کی معاونت کی ترتیبات کھل گئیں',
-      openSpeak: 'رسائی اور بصارت سے محروم افراد کی ترتیبات',
+      modalTitle: 'نابینا افراد اور سورۃ بولنا',
+      openAnnounce: 'نابینا افراد کی معاونت اور صوتی سورۃ کی ترتیبات کھل گئیں',
+      openSpeak: 'نابینا افراد کی معاونت اور صوتی سورۃ کی ترتیبات',
+      voiceHeaderBadge: 'اسمارٹ صوتی معاون اور سورۃ بولنا',
+      voiceSubTitle: 'فوری سننے کے لیے سورۃ، قاری، تکرار یا ریڈیو کا نام بولیں',
       blindOn: 'مکمل نابینا موڈ فعال ہو گیا، ایپ کھولنے پر صوتی معاون خودکار چلے گا',
       blindOff: 'مکمل نابینا موڈ بند کر دیا گیا، صوتی معاون خودکار نہیں کھلے گا',
       voiceOn: 'صوتی رہنمائی چالو کر دی گئی',
@@ -125,7 +170,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       voiceTitle: 'بولنے والا صوتی معاون',
       voiceDesc: 'سورتوں کے نام، آیات اور اعمال بلند آواز سے بتائے',
       cmdTitle: 'صوتی احکامات کی شناخت',
-      cmdDesc: 'صرف نام بول کر کوئی بھی سورۃ چلائیں',
+      cmdDesc: 'صرف نام بول کر کوئی بھی سورۃ چلائیں یا دہرائیں',
       cmdOn: 'صوتی احکامات کی شناخت فعال ہو گئی',
       cmdOff: 'صوتی احکامات کی شناخت بند کر دی گئی',
       hapticTitle: 'اسمارٹ لمسی وائبریشن (Haptics)',
@@ -155,8 +200,11 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       swipeDesc: 'اگلی یا پچھلی سورۃ پر فوری منتقلی',
     },
     tr: {
-      openAnnounce: 'Erişilebilirlik ve Görme Engelli Desteği ayarları açıldı',
-      openSpeak: 'Erişilebilirlik ve Görme Engelli Desteği ayarları',
+      modalTitle: 'Görme Engelli ve Sesli Sure',
+      openAnnounce: 'Görme Engelli Desteği ve Sesli Sure penceresi açıldı',
+      openSpeak: 'Görme Engelli Desteği ve Sesli Sure ayarları',
+      voiceHeaderBadge: 'Akıllı Sesli Asistan ve Sesli Sure',
+      voiceSubTitle: 'Dinlemek için sure, hafız, tekrar veya radyo adı söyleyin',
       blindOn: 'Kapsamlı Görme Engelli Modu açıldı; uygulama açılışta sesli asistanı otomatik başlatacak',
       blindOff: 'Kapsamlı Görme Engelli Modu kapatıldı; sesli asistan otomatik açılmayacak',
       voiceOn: 'Sesli rehberlik açıldı',
@@ -168,7 +216,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       voiceTitle: 'Sesli Yönlendirme',
       voiceDesc: 'Sure adlarını, ayetleri ve işlemleri sesli okur',
       cmdTitle: 'Sesli Komut Tanıma',
-      cmdDesc: 'Sadece sure adını söyleyerek tilaveti başlatın',
+      cmdDesc: 'Sadece sure adını söyleyerek tilaveti başlatın veya tekrarlayın',
       cmdOn: 'Sesli komut tanıma açıldı',
       cmdOff: 'Sesli komut tanıma kapatıldı',
       hapticTitle: 'Akıllı Dokunsal Titreşim (Haptics)',
@@ -199,16 +247,307 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
     },
   }[lang];
 
-  useEffect(() => {
-    if (isOpen) {
-      setSettings(getAccessibilitySettings());
-      setVoiceMatchStatus('idle');
-      announceToScreenReader(copy.openAnnounce, true);
-      speakAccessibility(copy.openSpeak);
+  const getListeningPrompt = useCallback(() => {
+    if (lang === 'en') return 'Listening now... speak a Surah or Radio name';
+    if (lang === 'tr') return 'Dinliyorum... Bir sure veya radyo adı söyleyin';
+    if (lang === 'ur') return 'میں سن رہا ہوں... سورۃ یا ریڈیو کا نام بولیں';
+    return 'أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة';
+  }, [lang]);
+
+  const getOpeningPrompt = useCallback(() => {
+    if (lang === 'en') return 'Opening voice input...';
+    if (lang === 'tr') return 'Sesli konuşma penceresi açılıyor...';
+    if (lang === 'ur') return 'بولنے کے لیے ونڈو کھل رہی ہے...';
+    return 'جاري فتح نافذة التحدث...';
+  }, [lang]);
+
+  const getRecognizedPrompt = useCallback(() => {
+    if (lang === 'en') return 'Your request was recognized successfully';
+    if (lang === 'tr') return 'İsteğiniz başarıyla tanındı';
+    if (lang === 'ur') return 'آپ کی درخواست کی کامیابی سے شناخت ہو گئی ہے';
+    return 'تم التعرف على طلبك بنجاح';
+  }, [lang]);
+
+  const startListeningSession = useCallback(
+    (forceDialog = false) => {
+      stopAccessibilitySpeech();
+      setTranscript('');
+      setFeedback('');
+      setStatusText(forceDialog ? getOpeningPrompt() : getListeningPrompt());
+
+      const started = startVoiceListening({
+        forceDialog,
+        onStart: () => {
+          setIsListening(true);
+          setPermissionGranted(true);
+          setStatusText(getListeningPrompt());
+          announceToScreenReader(getListeningPrompt(), true);
+        },
+        onInterimResult: (text) => {
+          setTranscript(text);
+        },
+        onFinalResult: (result) => {
+          setIsListening(false);
+          setTranscript(result.originalText);
+          setFeedback(result.feedbackMessage);
+
+          if (result.action === 'unknown') {
+            setStatusText(result.feedbackMessage);
+            speakAccessibility(result.feedbackMessage, { force: true });
+            announceToScreenReader(result.feedbackMessage, true);
+            return;
+          }
+
+          setStatusText(getRecognizedPrompt());
+          speakAccessibility(result.feedbackMessage, { force: true });
+          announceToScreenReader(result.feedbackMessage, true);
+
+          if (onExecuteCommandRef.current) {
+            timeoutRef.current = setTimeout(() => {
+              isActionExecutedRef.current = true;
+              stopAccessibilitySpeech();
+              onExecuteCommandRef.current?.(result);
+              onCloseRef.current();
+            }, 1200);
+          }
+        },
+        onError: (errMsg) => {
+          setIsListening(false);
+          if (
+            errMsg.includes('صلاحية الميكروفون') ||
+            errMsg.includes('إذن الميكروفون') ||
+            errMsg.includes('permission_denied') ||
+            errMsg.includes('permission')
+          ) {
+            setPermissionGranted(false);
+            const permMsg =
+              lang === 'en'
+                ? 'Please grant microphone permission to speak'
+                : lang === 'tr'
+                ? 'Konuşmak için lütfen mikrofon izni verin'
+                : lang === 'ur'
+                ? 'بات کرنے کے لیے مائیکروفون کی اجازت دیں'
+                : 'يرجى منح صلاحية الميكروفون للتحدث';
+            setStatusText(permMsg);
+          } else {
+            setStatusText(errMsg);
+          }
+          speakAccessibility(errMsg, { force: true });
+          announceToScreenReader(errMsg, true);
+        },
+        onEnd: () => {
+          setIsListening(false);
+        },
+      });
+
+      if (!started) {
+        setIsListening(false);
+        setStatusText(
+          lang === 'en'
+            ? 'Click microphone to speak'
+            : lang === 'tr'
+            ? 'Konuşmak için mikrofona tıklayın'
+            : lang === 'ur'
+            ? 'بولنے کے لیے مائیکروفون دبائیں'
+            : 'انقر على الميكروفون للتحدث'
+        );
+      }
+    },
+    [lang, getListeningPrompt, getOpeningPrompt, getRecognizedPrompt]
+  );
+
+  const handleRequestPermission = useCallback(async () => {
+    triggerHaptic('tap');
+    const reqMsg =
+      lang === 'en'
+        ? 'Requesting microphone permission...'
+        : lang === 'tr'
+        ? 'Mikrofon izni isteniyor...'
+        : lang === 'ur'
+        ? 'مائیکروفون کی اجازت طلب کی جا رہی ہے...'
+        : 'جاري طلب صلاحية الميكروفون...';
+    speakAccessibility(reqMsg);
+    const granted = await requestNativeAudioPermission();
+    if (granted) {
+      setPermissionGranted(true);
+      triggerHaptic('success');
+      const actMsg =
+        lang === 'en'
+          ? 'Microphone enabled, listening now...'
+          : lang === 'tr'
+          ? 'Mikrofon etkinleştirildi, dinliyorum...'
+          : lang === 'ur'
+          ? 'مائیکروفون فعال ہو گیا، سن رہا ہوں...'
+          : 'تم تفعيل الميكروفون بنجاح، أستمع إليك الآن...';
+      setStatusText(actMsg);
+      speakAccessibility(actMsg, { force: true });
+      startListeningSession(true);
+    } else {
+      setPermissionGranted(false);
+      const denMsg =
+        lang === 'en'
+          ? 'Please enable microphone permission in device settings'
+          : lang === 'tr'
+          ? 'Lütfen cihaz ayarlarından mikrofon iznini etkinleştirin'
+          : lang === 'ur'
+          ? 'براہ کرم ڈیوائس سیٹنگز سے مائیکروفون فعال کریں'
+          : 'يرجى تفعيل صلاحية الميكروفون من إعدادات الهاتف';
+      setStatusText(denMsg);
+      speakAccessibility(denMsg);
+      await openNativeAppSettings();
     }
-  }, [isOpen, copy.openAnnounce, copy.openSpeak]);
+  }, [lang, startListeningSession]);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    if (isOpen) {
+      openTimeRef.current = Date.now();
+      isActionExecutedRef.current = false;
+      setSettings(getAccessibilitySettings());
+      setAutoLaunch(isAutoVoiceAssistantOnLaunch());
+      setSupported(isSpeechRecognitionSupported());
+      setVoiceMatchStatus('idle');
+      setTranscript('');
+      setFeedback('');
+
+      if (autoStartVoice) {
+        const greetingSpeech =
+          lang === 'en'
+            ? 'Voice assistant: please speak a Surah or Quran Radio name'
+            : lang === 'tr'
+            ? 'Sesli asistan: lütfen bir sure veya Kuran radyosu adı söyleyin'
+            : lang === 'ur'
+            ? 'صوتی معاون: برائے مہربانی سورۃ یا قرآن ریڈیو کا نام بولیں'
+            : 'المساعد الصوتي، تفضل بنطق اسم السورة أو إذاعة القرآن الكريم';
+        announceToScreenReader(copy.openAnnounce, true);
+        speakAccessibility(greetingSpeech, { force: true });
+        setStatusText(getListeningPrompt());
+
+        checkNativeAudioPermission().then((granted) => {
+          if (isCancelled) return;
+          setPermissionGranted(granted);
+          if (!granted) {
+            const permReq =
+              lang === 'en'
+                ? 'Please click grant permission to enable microphone'
+                : lang === 'tr'
+                ? 'Mikrofonu açmak için lütfen izin ver düğmesine tıklayın'
+                : lang === 'ur'
+                ? 'مائیکروفون چلانے کے لیے براہ کرم اجازت دینے والے بٹن پر کلک کریں'
+                : 'يرجى النقر على زر منح الصلاحية لتشغيل الميكروفون';
+            setStatusText(permReq);
+            speakAccessibility(permReq, { force: true });
+          }
+        });
+
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        timeoutRef.current = setTimeout(() => {
+          if (!isCancelled) {
+            startListeningSession(true);
+          }
+        }, 1800);
+      } else {
+        announceToScreenReader(copy.openAnnounce, true);
+        speakAccessibility(copy.openSpeak);
+        setStatusText(
+          lang === 'en'
+            ? 'Tap the microphone to speak a Surah or command'
+            : lang === 'tr'
+            ? 'Sure veya komut söylemek için mikrofona dokunun'
+            : lang === 'ur'
+            ? 'سورۃ یا کمانڈ بولنے کے لیے مائیکروفون دبائیں'
+            : 'اضغط على الميكروفون لنطق اسم السورة أو أمر التكرار'
+        );
+        checkNativeAudioPermission().then((granted) => {
+          if (!isCancelled) setPermissionGranted(granted);
+        });
+      }
+
+      return () => {
+        isCancelled = true;
+        stopVoiceListening();
+        if (!isActionExecutedRef.current) {
+          stopAccessibilitySpeech();
+        }
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      };
+    } else {
+      isCancelled = true;
+      stopVoiceListening();
+      if (!isActionExecutedRef.current) {
+        stopAccessibilitySpeech();
+      }
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    }
+  }, [isOpen, autoStartVoice, lang, copy.openAnnounce, copy.openSpeak, getListeningPrompt, startListeningSession]);
 
   if (!isOpen) return null;
+
+  const handleCloseClean = () => {
+    stopVoiceListening();
+    stopAccessibilitySpeech();
+    triggerHaptic('tap');
+    onClose();
+  };
+
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget && Date.now() - openTimeRef.current > 400) {
+      handleCloseClean();
+    }
+  };
+
+  const handleManualMicClick = () => {
+    if (permissionGranted === false) {
+      handleRequestPermission();
+      return;
+    }
+    if (isListening) {
+      stopVoiceListening();
+      setIsListening(false);
+      triggerHaptic('tap');
+      return;
+    }
+    stopAccessibilitySpeech();
+    triggerHaptic('tap');
+    startListeningSession(true);
+  };
+
+  const sampleCommands =
+    lang === 'en'
+      ? ['Surah Al-Kahf', 'Egypt Quran Radio', 'Saudi Quran Radio', 'Surah Yasin by Alafasy', 'Quran Radios', 'Where did I stop']
+      : lang === 'tr'
+      ? ['Kehf Suresi', 'Mısır Kuran Radyosu', 'Suudi Kuran Radyosu', 'Alafasy Yasin Suresi', 'Kuran Radyoları', 'Nerede kaldım']
+      : lang === 'ur'
+      ? ['سورۃ الکہف', 'مصر قرآن ریڈیو', 'سعودی قرآن ریڈیو', 'سورۃ یس قاری عفاسی', 'قرآن ریڈیو', 'میں کہاں رکا تھا']
+      : ['سورة الكهف', 'إذاعة القرآن الكريم مصر', 'إذاعة السعودية', 'سورة يس بصوت العفاسي', 'إذاعات القرآن الكريم', 'أين توقفت'];
+
+  const handleSampleClick = (cmd: string) => {
+    stopVoiceListening();
+    triggerHaptic('tap');
+    const reqPrompt =
+      lang === 'en'
+        ? `Requesting: ${cmd}`
+        : lang === 'tr'
+        ? `İsteniyor: ${cmd}`
+        : lang === 'ur'
+        ? `درخواست کی جا رہی ہے: ${cmd}`
+        : `جاري طلب: ${cmd}`;
+    speakAccessibility(reqPrompt, { force: true });
+    import('@/lib/voice-command-engine').then(({ parseVoiceCommand }) => {
+      const res = parseVoiceCommand(cmd, lang);
+      setTranscript(cmd);
+      setFeedback(res.feedbackMessage);
+      speakAccessibility(res.feedbackMessage, { force: true });
+      if (onExecuteCommandRef.current) {
+        timeoutRef.current = setTimeout(() => {
+          isActionExecutedRef.current = true;
+          onExecuteCommandRef.current?.(res);
+          onCloseRef.current();
+        }, 900);
+      }
+    });
+  };
 
   const handleToggleBlindMode = () => {
     const newVal = !settings.blindMode;
@@ -218,6 +557,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       hapticFeedback: true,
     });
     setAutoVoiceAssistantOnLaunch(newVal);
+    setAutoLaunch(newVal);
     setSettings(updated);
     triggerHaptic('success');
     const msg = newVal ? copy.blindOn : copy.blindOff;
@@ -250,25 +590,25 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
       role="dialog"
       aria-modal="true"
       aria-labelledby="accessibility-title"
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-1 sm:p-2 md:p-4 overflow-y-auto animate-in fade-in"
-      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-1 sm:p-2 md:p-4 overflow-y-auto animate-in fade-in"
+      onClick={handleBackdropClick}
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <div
-        className="relative bg-[#123B2A] border-2 border-[#C8A85B] rounded-2xl sm:rounded-3xl w-full max-w-2xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto p-4 sm:p-5 text-white shadow-2xl flex flex-col gap-4 overflow-y-auto flash-modal-window"
+        className="relative bg-gradient-to-b from-[#123B2A] to-[#0A2318] border-2 border-[#C8A85B] rounded-2xl sm:rounded-3xl w-full max-w-2xl h-[95vh] sm:h-[94vh] max-h-[96vh] my-auto p-4 sm:p-5 text-white shadow-2xl flex flex-col gap-4 overflow-y-auto flash-modal-window"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#C8A85B]/30 pb-3 flash-modal-header">
+        <div className="flex items-center justify-between border-b border-[#C8A85B]/30 pb-3 flash-modal-header shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-2xl" aria-hidden="true">🦯</span>
+            <span className="text-2xl" aria-hidden="true">🦯🎙️</span>
             <h2 id="accessibility-title" className="text-lg font-bold text-[#F7EED8]">
-              {t('accessibility_title', 'تسهيل الوصول للمكفوفين')}
+              {copy.modalTitle}
             </h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseClean}
             aria-label={t('close', 'إغلاق')}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 cursor-pointer"
           >
@@ -276,7 +616,118 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           </button>
         </div>
 
-        {/* Master Toggle: Blind Mode */}
+        {/* SECTION 1: Voice Surah & Smart Voice Assistant (من نافذة نطق السورة كاملة) */}
+        <div className="bg-[#0D281C]/90 p-4 rounded-2xl border border-[#C8A85B]/55 flex flex-col items-center gap-4 shadow-lg">
+          <div className="text-center w-full">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C8A85B]/20 border border-[#C8A85B]/40 text-[#F7EED8] text-xs font-semibold mb-1.5">
+              <span>🎙️</span>
+              <span>{copy.voiceHeaderBadge}</span>
+            </div>
+            <p className="text-sm font-bold text-[#F7EED8]">{copy.voiceSubTitle}</p>
+          </div>
+
+          {/* Big Central Mic Button */}
+          <div className="relative my-1">
+            {isListening && (
+              <>
+                <div className="absolute -inset-4 rounded-full bg-[#C8A85B]/25 animate-ping opacity-75" />
+                <div className="absolute -inset-8 rounded-full bg-[#0B5B43]/30 animate-pulse" />
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={handleManualMicClick}
+              aria-label={isListening ? t('listening_stop', 'إيقاف') : t('voice_tap_mic', 'اضغط على الميكروفون للتحدث')}
+              className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center shadow-2xl transition-all cursor-pointer transform active:scale-95 ${
+                isListening
+                  ? 'bg-gradient-to-br from-[#C8A85B] to-[#997732] ring-4 ring-[#C8A85B]/60 scale-105'
+                  : 'bg-gradient-to-br from-[#0B5B43] to-[#123B2A] border-2 border-[#C8A85B]/60 hover:border-[#C8A85B]'
+              }`}
+            >
+              <span className="text-3xl sm:text-4xl mb-1">{isListening ? '🎙️' : '🎤'}</span>
+              <span className="text-[11px] font-bold text-white tracking-wide">
+                {isListening ? t('voice_listening_now', 'أستمع إليك...') : t('voice_speaking_now', 'تحدث الآن')}
+              </span>
+            </button>
+          </div>
+
+          {/* Status & Transcript Box */}
+          <div className="w-full bg-black/30 border border-[#C8A85B]/30 rounded-2xl p-3.5 text-center space-y-1.5">
+            <p className="text-xs font-bold text-[#C8A85B]">{statusText}</p>
+            {transcript && (
+              <p className="text-sm font-semibold text-white bg-white/10 py-1.5 px-3 rounded-xl inline-block max-w-full break-words">
+                &ldquo;{transcript}&rdquo;
+              </p>
+            )}
+            {feedback && (
+              <p className="text-xs text-emerald-300 leading-relaxed pt-0.5">{feedback}</p>
+            )}
+            {!supported && (
+              <p className="text-xs text-red-300 pt-1">
+                {t('voice_not_supported', 'عذراً، متصفحك لا يدعم ميزة التحدث الصوتي المباشر، يمكنك اختيار السورة أو الإذاعة بالضغط على الأمثلة أدناه.')}
+              </p>
+            )}
+          </div>
+
+          {/* Permission Action Banner if not granted */}
+          {permissionGranted === false && (
+            <div className="w-full bg-[#2A1515] border-2 border-red-400/50 rounded-2xl p-3.5 flex flex-col items-center gap-2 text-center shadow-lg">
+              <span className="text-sm font-bold text-red-200 flex items-center gap-1.5">
+                <span>🎙️</span>
+                <span>{t('voice_permission_required', 'يلزم تفعيل إذن الميكروفون')}</span>
+              </span>
+              <p className="text-[11px] text-white/80 leading-relaxed">
+                {t('voice_permission_desc', 'لتتمكن من نطق اسم أي سورة أو إذاعة والاستماع إليها فوراً، يرجى السماح بصلاحية الميكروفون.')}
+              </p>
+              <div className="flex w-full gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleRequestPermission}
+                  className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-[#C8A85B] via-[#dfc278] to-[#C8A85B] text-[#123B2A] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-98 transition cursor-pointer hover:brightness-105"
+                >
+                  <span>🎙️</span>
+                  <span>{t('voice_grant_perm_now', 'منح الصلاحية الآن')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    triggerHaptic('tap');
+                    await openNativeAppSettings();
+                  }}
+                  className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold cursor-pointer transition"
+                >
+                  ⚙️ {t('settings', 'الإعدادات')}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Sample Voice Pills */}
+          <div className="w-full">
+            <p className="text-[11px] text-[#F7EED8]/80 mb-2 font-semibold">
+              {t('voice_quick_samples', 'أو اختر سورة أو إذاعة بنقرة سريعة:')}
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {sampleCommands.map((cmd) => (
+                <button
+                  key={cmd}
+                  type="button"
+                  onClick={() => handleSampleClick(cmd)}
+                  className="py-2 px-2.5 rounded-xl bg-white/10 hover:bg-[#C8A85B]/20 border border-white/10 hover:border-[#C8A85B]/50 text-xs text-white text-center transition cursor-pointer font-medium"
+                >
+                  {cmd}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <p className="w-full text-[11px] text-white/80 bg-black/20 px-3 py-2 rounded-xl border border-white/10 leading-relaxed">
+            {t('voice_guidance_footer', '💡 يمكنك نطق: «سورة الكهف بصوت العفاسي» أو «كرر من آية 1 إلى 5 ثلاث مرات» أو «افتح إذاعة القرآن الكريم مصر»')}
+          </p>
+        </div>
+
+        {/* SECTION 2: Master Toggle: Blind Mode & Auto-Launch */}
         <div className="bg-[#0D281C] p-3.5 rounded-xl border border-[#C8A85B]/50 flex items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
             <span className="font-bold text-[#C8A85B] text-sm">{copy.blindTitle}</span>
@@ -296,7 +747,50 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           </button>
         </div>
 
-        {/* Individual Switches */}
+        {/* Auto Launch Voice Assistant on Startup */}
+        <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between gap-2 text-xs text-white">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-lg">⚡</span>
+            <span className="font-bold truncate">
+              {t('voice_auto_launch_label', 'فتح المساعد الصوتي دائماً عند تشغيل التطبيق:')}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const next = !autoLaunch;
+              setAutoLaunch(next);
+              setAutoVoiceAssistantOnLaunch(next);
+              triggerHaptic('tap');
+              const autoLaunchMsg = next
+                ? lang === 'en'
+                  ? 'Voice assistant on launch enabled'
+                  : lang === 'tr'
+                  ? 'Açılışta sesli asistan etkinleştirildi'
+                  : lang === 'ur'
+                  ? 'ایپ کھلنے پر صوتی معاون کا آغاز فعال ہو گیا ہے'
+                  : 'تم تفعيل فتح المساعد الصوتي تلقائياً عند تشغيل التطبيق'
+                : lang === 'en'
+                ? 'Auto launch disabled'
+                : lang === 'tr'
+                ? 'Otomatik başlatma devre dışı'
+                : lang === 'ur'
+                ? 'خودکار آغاز غیر فعال ہو گیا ہے'
+                : 'تم إيقاف الفتح التلقائي';
+              speakAccessibility(autoLaunchMsg, { force: true });
+            }}
+            role="switch"
+            aria-checked={autoLaunch}
+            aria-label={t('voice_auto_launch_label', 'الفتح التلقائي للمساعد الصوتي')}
+            className={`w-12 h-6 rounded-full transition-colors p-0.5 cursor-pointer flex items-center shrink-0 ${
+              autoLaunch ? 'bg-[#C8A85B] justify-end' : 'bg-white/20 justify-start'
+            }`}
+          >
+            <div className="w-5 h-5 rounded-full bg-white shadow-sm" />
+          </button>
+        </div>
+
+        {/* SECTION 3: Individual Accessibility Switches */}
         <div className="flex flex-col gap-2.5">
           {/* Voice Guidance Toggle */}
           <div className="bg-black/25 p-3 rounded-xl border border-white/10 flex items-center justify-between gap-2">
@@ -433,7 +927,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           </div>
         </div>
 
-        {/* Voice Match / Assistant Guide & 1-Click Setup */}
+        {/* SECTION 4: Voice Match / Assistant Guide & 1-Click Setup */}
         <div className="bg-[#0A2318] p-3.5 rounded-xl border border-[#C8A85B]/40 flex flex-col gap-2.5 text-[11px] text-white/90">
           <span className="font-bold text-[#C8A85B] flex items-center gap-1.5">
             <span>🗣️</span>
@@ -447,6 +941,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           <button
             type="button"
             onClick={async () => {
+              stopVoiceListening();
               triggerHaptic('tap');
               speakAccessibility(copy.voiceMatchOpening, { force: true });
               await requestNativeAudioPermission().catch(() => false);
@@ -488,7 +983,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
           )}
         </div>
 
-        {/* Gesture Guide for the Blind */}
+        {/* SECTION 5: Gesture Guide for the Blind */}
         <div className="bg-[#0D281C]/80 p-3 rounded-xl border border-white/15 flex flex-col gap-2">
           <span className="text-xs font-bold text-[#C8A85B] flex items-center gap-1.5">
             <span>👆</span>
@@ -510,10 +1005,12 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
         <button
           type="button"
           onClick={() => {
+            stopVoiceListening();
+            stopAccessibilitySpeech();
             triggerHaptic('success');
             onClose();
           }}
-          className="w-full py-2.5 rounded-xl font-bold text-xs bg-[#C8A85B] text-[#123B2A] hover:bg-[#dfc278] transition cursor-pointer shadow-md text-center"
+          className="w-full py-2.5 rounded-xl font-bold text-xs bg-[#C8A85B] text-[#123B2A] hover:bg-[#dfc278] transition cursor-pointer shadow-md text-center shrink-0"
         >
           {t('save', 'تم وحفظ الإعدادات')}
         </button>

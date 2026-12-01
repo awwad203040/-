@@ -34,7 +34,6 @@ import ReadQuranModal from '@/components/home/ReadQuranModal';
 import QuranRadiosModal from '@/components/home/QuranRadiosModal';
 import AudioControlModal from '@/components/home/AudioControlModal';
 import { useQuranRadio } from '@/hooks/useQuranRadio';
-import BlindVoiceAssistantModal from '@/components/common/BlindVoiceAssistantModal';
 import type { VoiceCommandResult } from '@/lib/voice-command-engine';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
 import { triggerHaptic, speakAccessibility, stopAccessibilitySpeech, announceToScreenReader, getAccessibilitySettings } from '@/lib/accessibility';
@@ -73,9 +72,9 @@ export default function HomePage() {
   const [showMultiSurahModal, setShowMultiSurahModal] = useState(false);
   const [showEditProgressModal, setShowEditProgressModal] = useState(false);
   const [showAccessibilityModal, setShowAccessibilityModal] = useState(false);
+  const [voiceModalAutoStart, setVoiceModalAutoStart] = useState(false);
   const [showPrayerModal, setShowPrayerModal] = useState(false);
   const [showReadQuranModal, setShowReadQuranModal] = useState(false);
-  const [showVoiceAssistantModal, setShowVoiceAssistantModal] = useState(false);
   const [showAudioModal, setShowAudioModal] = useState(false);
   const quranRadio = useQuranRadio();
   const [showRadiosModal, setShowRadiosModal] = useState(false);
@@ -472,9 +471,10 @@ export default function HomePage() {
   // Track if auto-launch has already been evaluated for this session
   const hasAutoVoiceCheckedRef = useRef(false);
 
-  // Stable callback to close the voice assistant modal
-  const handleCloseVoiceModal = useCallback(() => {
-    setShowVoiceAssistantModal(false);
+  // Stable callback to close the unified Accessibility & Voice Surah modal
+  const handleCloseAccessibilityModal = useCallback(() => {
+    setShowAccessibilityModal(false);
+    setVoiceModalAutoStart(false);
   }, []);
 
   // Listen for native voice commands triggered by Android intents (Google Assistant / Voice Match)
@@ -486,7 +486,8 @@ export default function HomePage() {
       const shouldLaunch = acc.blindMode || isAutoVoiceAssistantOnLaunch();
       if (shouldLaunch) {
         setTimeout(() => {
-          setShowVoiceAssistantModal(true);
+          setVoiceModalAutoStart(true);
+          setShowAccessibilityModal(true);
         }, 350);
       }
     }
@@ -500,14 +501,16 @@ export default function HomePage() {
             handleVoiceCommandResultRef.current(res);
           });
         } else {
-          setShowVoiceAssistantModal(true);
+          setVoiceModalAutoStart(true);
+          setShowAccessibilityModal(true);
         }
       }
     }).catch(() => {});
 
     // 3. Also listen for custom events if already mounted
     const handleVoiceTrigger = () => {
-      setShowVoiceAssistantModal(true);
+      setVoiceModalAutoStart(true);
+      setShowAccessibilityModal(true);
     };
 
     const handleVoiceSearch = (e: Event) => {
@@ -519,7 +522,8 @@ export default function HomePage() {
           handleVoiceCommandResultRef.current(res);
         });
       } else {
-        setShowVoiceAssistantModal(true);
+        setVoiceModalAutoStart(true);
+        setShowAccessibilityModal(true);
       }
     };
 
@@ -541,7 +545,6 @@ export default function HomePage() {
     showOfflineModal,
     showAthkarModal,
     showAccessibilityModal,
-    showVoiceAssistantModal,
     showReciterModal,
     showOfflineAudioModal,
     showMultiSurahModal,
@@ -561,7 +564,6 @@ export default function HomePage() {
       showOfflineModal,
       showAthkarModal,
       showAccessibilityModal,
-      showVoiceAssistantModal,
       showReciterModal,
       showOfflineAudioModal,
       showMultiSurahModal,
@@ -582,7 +584,7 @@ export default function HomePage() {
     setShowOfflineModal(false);
     setShowAthkarModal(false);
     setShowAccessibilityModal(false);
-    setShowVoiceAssistantModal(false);
+    setVoiceModalAutoStart(false);
     setShowReciterModal(false);
     setShowOfflineAudioModal(false);
     setShowMultiSurahModal(false);
@@ -601,7 +603,6 @@ export default function HomePage() {
     showOfflineModal ||
     showAthkarModal ||
     showAccessibilityModal ||
-    showVoiceAssistantModal ||
     showReciterModal ||
     showOfflineAudioModal ||
     showMultiSurahModal ||
@@ -647,7 +648,6 @@ export default function HomePage() {
         s.showOfflineModal ||
         s.showAthkarModal ||
         s.showAccessibilityModal ||
-        s.showVoiceAssistantModal ||
         s.showReciterModal ||
         s.showOfflineAudioModal ||
         s.showMultiSurahModal ||
@@ -682,7 +682,6 @@ export default function HomePage() {
         s.showOfflineModal ||
         s.showAthkarModal ||
         s.showAccessibilityModal ||
-        s.showVoiceAssistantModal ||
         s.showReciterModal ||
         s.showOfflineAudioModal ||
         s.showMultiSurahModal ||
@@ -1219,91 +1218,63 @@ export default function HomePage() {
               </div>
             </button>
 
-            {/* ROW 4: RIGHT = المكفوفين */}
+            {/* ROW 4: RIGHT = المكفوفين ونطق السورة (مدمجة) */}
             <button
               type="button"
               onClick={() => {
                 triggerHaptic('tap');
+                setVoiceModalAutoStart(false);
                 setShowAccessibilityModal(true);
               }}
               className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-7 ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
-              aria-label={t('accessibility')}
+              aria-label={t('accessibility_voice', 'المكفوفين ونطق السورة')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-3xl filter drop-shadow">🦯</span>
+                <span className="text-2xl sm:text-3xl filter drop-shadow">🦯🎙️</span>
                 <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
-                  {t('access_badge')}
+                  {t('access_voice_badge', 'وصول وصوت')}
                 </span>
               </div>
               <div className="mt-auto">
-                <h3 className="text-[17px] sm:text-lg md:text-xl font-black text-[#123B2A] leading-snug" style={{ fontFamily: "'Amiri', serif" }}>
-                  {t('accessibility')}
+                <h3 className="text-[15px] sm:text-lg md:text-xl font-black text-[#123B2A] leading-snug" style={{ fontFamily: "'Amiri', serif" }}>
+                  {t('accessibility_voice', 'المكفوفين ونطق السورة')}
                 </h3>
                 <p className="text-xs sm:text-[13px] text-[#5C410D] font-extrabold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  {t('accessibility_sub')}
+                  {t('accessibility_voice_sub', 'نطق السورة • التكرار • تسهيل الوصول')}
                 </p>
               </div>
             </button>
 
-            {/* ROW 4: LEFT = نطق السورة */}
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('tap');
-                setShowVoiceAssistantModal(true);
-              }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-8 ${isRtl ? 'text-right' : 'text-left'}`}
-              style={{
-                background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
-              }}
-              aria-label={t('voice_assistant')}
-            >
-              <div className="flex items-center justify-between w-full">
-                <span className="text-3xl filter drop-shadow animate-bounce">🎙️</span>
-                <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
-                  {t('voice_badge')}
-                </span>
-              </div>
-              <div className="mt-auto">
-                <h3 className="text-[17px] sm:text-lg md:text-xl font-black text-[#123B2A] leading-snug" style={{ fontFamily: "'Amiri', serif" }}>
-                  {t('voice_assistant')}
-                </h3>
-                <p className="text-xs sm:text-[13px] text-[#5C410D] font-extrabold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                  {t('voice_assistant_sub')}
-                </p>
-              </div>
-            </button>
-
-            {/* ROW 5 (FULL WIDTH): نافذة أركان الإسلام الخمسة */}
+            {/* ROW 4: LEFT = أركان الإسلام الخمسة */}
             <button
               type="button"
               onClick={() => {
                 triggerHaptic('tap');
                 setShowPillarsModal(true);
               }}
-              className={`col-span-2 group relative flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.01] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-[5.25rem] sm:min-h-[5.75rem] overflow-hidden flash-window flash-delay-2 ${isRtl ? 'text-right' : 'text-left'}`}
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-8 ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
               aria-label={t('pillars_of_islam', 'أركان الإسلام')}
             >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <span className="text-3xl sm:text-4xl filter drop-shadow shrink-0">🕋</span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-lg sm:text-xl font-black text-[#123B2A] leading-snug" style={{ fontFamily: "'Amiri', serif" }}>
-                    {t('pillars_of_islam', 'أركان الإسلام')}
-                  </h3>
-                  <p className="text-xs sm:text-[13px] text-[#5C410D] font-extrabold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
-                    {t('pillars_of_islam_sub', 'الشهادتان • الصلاة • الزكاة • الصيام • الحج (أحكام ومصادر)')}
-                  </p>
-                </div>
+              <div className="flex items-center justify-between w-full">
+                <span className="text-3xl filter drop-shadow">🕋</span>
+                <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
+                  {t('pillars_badge', '٥ أركان')}
+                </span>
               </div>
-              <span className="text-[11px] sm:text-xs font-black text-[#FFD700] bg-[#123B2A] px-2.5 py-1 rounded-full border border-[#C8A85B]/60 shadow-xs shrink-0">
-                {t('pillars_badge', '٥ أركان')}
-              </span>
+              <div className="mt-auto">
+                <h3 className="text-[17px] sm:text-lg md:text-xl font-black text-[#123B2A] leading-snug" style={{ fontFamily: "'Amiri', serif" }}>
+                  {t('pillars_of_islam', 'أركان الإسلام')}
+                </h3>
+                <p className="text-xs sm:text-[13px] text-[#5C410D] font-extrabold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
+                  {t('pillars_of_islam_sub', 'الشهادتان • الصلاة • الزكاة • الصيام • الحج')}
+                </p>
+              </div>
             </button>
           </div>
         </div>
@@ -1519,10 +1490,12 @@ export default function HomePage() {
         onProgressUpdated={refreshProgress}
       />
 
-      {/* Accessibility & Blind Assistance Modal */}
+      {/* Unified Accessibility & Voice Surah Modal (المكفوفين ونطق السورة) */}
       <AccessibilityModal
         isOpen={showAccessibilityModal}
-        onClose={() => setShowAccessibilityModal(false)}
+        onClose={handleCloseAccessibilityModal}
+        onExecuteCommand={handleVoiceCommandResult}
+        autoStartVoice={voiceModalAutoStart}
       />
 
       {/* Prayer Times Modal */}
@@ -1550,7 +1523,8 @@ export default function HomePage() {
           type="button"
           onClick={() => {
             triggerHaptic('tap');
-            setShowVoiceAssistantModal(true);
+            setVoiceModalAutoStart(true);
+            setShowAccessibilityModal(true);
           }}
           className="relative group flex items-center gap-2 p-3 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-[#C8A85B] to-[#997732] text-[#123B2A] font-bold shadow-2xl border-2 border-[#F7EED8] hover:scale-105 active:scale-95 transition-all cursor-pointer ring-4 ring-[#C8A85B]/30"
           aria-label="المساعد الصوتي لأنيس المحراب - انطق اسم السورة لتشغيلها بصوتك"
@@ -1564,13 +1538,6 @@ export default function HomePage() {
           <span className="absolute -inset-1 rounded-full bg-[#C8A85B]/30 animate-pulse -z-10 pointer-events-none" />
         </button>
       </div>
-
-      {/* Blind Voice Assistant Modal (Speech Recognition & Hands-Free Player) */}
-      <BlindVoiceAssistantModal
-        isOpen={showVoiceAssistantModal}
-        onClose={handleCloseVoiceModal}
-        onExecuteCommand={handleVoiceCommandResult}
-      />
 
       {/* Quran Live Radios Modal */}
       <QuranRadiosModal
