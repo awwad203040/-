@@ -194,26 +194,6 @@ export default function PrayerTimesModal({
     setTimeout(checkDnd, 1500);
   };
 
-  if (!isOpen) return null;
-
-  const {
-    prayerData,
-    settings,
-    isGpsLoading,
-    gpsError,
-    isTestAdhanPlaying,
-    requestGpsLocation,
-    selectCity,
-    setMethod,
-    toggleMasterAdhan,
-    togglePrayerAdhan,
-    toggleFajrTathweeb,
-    testAdhan,
-    stopTestAdhan,
-  } = prayerHook;
-
-  const fajrTathweebEnabled = settings.fajrTathweebEnabled !== false;
-
   // Tathweeb Audio Preview state (Sheikh Muhammad Jazy - الصلاة خير من النوم)
   const [isTathweebPlaying, setIsTathweebPlaying] = useState(false);
   const tathweebAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -243,12 +223,37 @@ export default function PrayerTimesModal({
   }, [isTathweebPlaying]);
 
   useEffect(() => {
+    if (!isOpen && tathweebAudioRef.current) {
+      tathweebAudioRef.current.pause();
+      tathweebAudioRef.current.currentTime = 0;
+      setIsTathweebPlaying(false);
+    }
     return () => {
       if (tathweebAudioRef.current) {
         tathweebAudioRef.current.pause();
       }
     };
-  }, []);
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const {
+    prayerData,
+    settings,
+    isGpsLoading,
+    gpsError,
+    isTestAdhanPlaying,
+    requestGpsLocation,
+    selectCity,
+    setMethod,
+    toggleMasterAdhan,
+    togglePrayerAdhan,
+    toggleFajrTathweeb,
+    testAdhan,
+    stopTestAdhan,
+  } = prayerHook;
+
+  const fajrTathweebEnabled = settings.fajrTathweebEnabled !== false;
 
   const prayers = [
     { key: 'fajr' as const, name: t('fajr', 'الفجر'), icon: '🌌', time: prayerData.fajr12, hasAdhan: true },
@@ -480,8 +485,9 @@ export default function PrayerTimesModal({
 
                     {/* زر التشغيل والإيقاف (ON/OFF Toggle Switch) */}
                     <button
-                      onClick={toggleFajrTathweeb}
+                      onClick={() => toggleFajrTathweeb?.()}
                       type="button"
+                      dir="ltr"
                       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                         fajrTathweebEnabled ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]' : 'bg-gray-600'
                       }`}

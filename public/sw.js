@@ -1,5 +1,5 @@
-// Anis Al-Mihrab - Noor & Huda Service Worker (PWA Offline Support & Instant Updates v27)
-const CACHE_NAME = 'anis-almihrab-v27';
+// Anis Al-Mihrab - Noor & Huda Service Worker (PWA Offline Support & Instant Updates v28)
+const CACHE_NAME = 'anis-almihrab-v28';
 const PAGES_CACHE_NAME = 'noor-mushaf-pages-v1';
 
 const CORE_ASSETS = [
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   '/icon-512.png',
   '/audio/adhan.ogg',
   '/audio/adhan.ogg?v=mohamed-jazi-v2',
+  '/audio/fajr_tathweeb.mp3',
   '/audio/athkar/tasbeeh-azeem.mp3',
   '/audio/athkar/tawheed-1.mp3',
   '/audio/athkar/hawqala-1.mp3',
