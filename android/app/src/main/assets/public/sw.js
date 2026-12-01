@@ -1,5 +1,5 @@
-// Anis Al-Mihrab - Noor & Huda Service Worker (PWA Offline Support & Instant Updates v29)
-const CACHE_NAME = 'anis-almihrab-v29';
+// Anis Al-Mihrab - Noor & Huda Service Worker (PWA Offline Support & Instant Updates v30)
+const CACHE_NAME = 'anis-almihrab-v30';
 const PAGES_CACHE_NAME = 'noor-mushaf-pages-v1';
 
 const CORE_ASSETS = [
@@ -145,15 +145,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Heavy external recitation audio streams bypass SW
-  if (url.hostname.includes('verses.quran.com') || url.hostname.includes('audio.qurancdn.com')) {
+  // Heavy external recitation audio streams & live version API bypass SW
+  if (
+    url.hostname.includes('verses.quran.com') ||
+    url.hostname.includes('audio.qurancdn.com') ||
+    url.pathname.startsWith('/api/app-version')
+  ) {
     return;
   }
 
-  // 2. Navigation (HTML Pages): Network-First with 100% offline fallback
+  // 2. Navigation (HTML Pages): Network-First (bypassing HTTP cache) with 100% offline fallback
   if (event.request.mode === 'navigate' || event.request.destination === 'document') {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-cache' })
         .then((networkResponse) => {
           if (networkResponse.ok) {
             const clone = networkResponse.clone();

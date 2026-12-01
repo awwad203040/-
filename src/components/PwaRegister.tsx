@@ -45,11 +45,20 @@ export default function PwaRegister() {
 
     navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
 
+    let cleanupListeners: (() => void) | undefined;
+
     const registerSW = async () => {
       try {
-        const registration = await navigator.serviceWorker.register('/sw.js');
+        const registration = await navigator.serviceWorker.register('/sw.js', {
+          updateViaCache: 'none',
+        });
 
-        // Check for updates immediately
+        // If a waiting worker already exists, activate it immediately
+        if (registration.waiting) {
+          registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+
+        // Check for updates immediately on open
         registration.update().catch(() => {});
 
         // Listen for new worker installation
@@ -59,22 +68,26 @@ export default function PwaRegister() {
 
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              // A new version is available; tell it to activate immediately
+              // A new version is available; activate immediately without user prompt
               newWorker.postMessage({ type: 'SKIP_WAITING' });
             }
           });
         });
 
-        // Periodic update check every 20 minutes
+        // Periodic update check every 10 minutes
         const intervalId = setInterval(() => {
           registration.update().catch(() => {});
-        }, 20 * 60 * 1000);
+        }, 10 * 60 * 1000);
 
-        // Check for update on visibility change (when user returns to app)
+        // Check for update on visibility change / focus (when user opens or returns to app)
         const handleVisibilityChange = () => {
           if (document.visibilityState === 'visible') {
             registration.update().catch(() => {});
           }
+        };
+
+        const handleFocus = () => {
+          registration.update().catch(() => {});
         };
 
         // Check for update when coming back online
@@ -83,11 +96,13 @@ export default function PwaRegister() {
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('focus', handleFocus);
         window.addEventListener('online', handleOnline);
 
-        return () => {
+        cleanupListeners = () => {
           clearInterval(intervalId);
           document.removeEventListener('visibilitychange', handleVisibilityChange);
+          window.removeEventListener('focus', handleFocus);
           window.removeEventListener('online', handleOnline);
         };
       } catch (err) {
@@ -99,10 +114,11 @@ export default function PwaRegister() {
       registerSW();
     } else {
       window.addEventListener('load', registerSW);
-      return () => window.removeEventListener('load', registerSW);
     }
 
     return () => {
+      window.removeEventListener('load', registerSW);
+      cleanupListeners?.();
       navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
     };
   }, []);

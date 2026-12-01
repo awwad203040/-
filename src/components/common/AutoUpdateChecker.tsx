@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
-import { Capacitor } from '@capacitor/core';
-import { downloadAndInstallNativeUpdate, getNativeAppVersion } from '@/lib/adhan-native-bridge';
+import { useEffect, useCallback, useRef } from 'react';
 import { forcePwaUpdate } from '@/components/PwaRegister';
 
-export const CURRENT_APP_VERSION_CODE = 25;
-export const CURRENT_APP_VERSION_NAME = '3.7.6';
+export const CURRENT_APP_VERSION_CODE = 27;
+export const CURRENT_APP_VERSION_NAME = '3.8.0';
+const CURRENT_BUILD_ID = process.env.NEXT_PUBLIC_APP_BUILD_ID || '';
 
 interface RemoteVersionInfo {
   versionCode: number;
   versionName: string;
+  buildId?: string;
   apkUrl: string;
   releaseDate?: string;
   title?: string;
@@ -19,96 +19,138 @@ interface RemoteVersionInfo {
 
 /**
  * AutoUpdateChecker:
- * Handles automatic, seamless background update detection and downloading.
- * Per user instructions: Zero startup popup modals or disruptive confirmation dialogs!
- * Preserves user settings, bookmarks, and reading progress completely.
+ * Performs silent, automatic OTA web-app updates whenever the user opens or returns to the app.
+ * - NEVER downloads APK files automatically or prompts the user to download/update.
+ * - Preserves 100% of user settings (localStorage), bookmarks, prayer times, Qibla, and offline Quran pages.
  */
 export default function AutoUpdateChecker() {
-  const performUpdate = useCallback(async (info: RemoteVersionInfo) => {
+  const isCheckingRef = useRef(false);
+
+  const performSilentOtaRefresh = useCallback(async (remoteBuildId: string) => {
+    if (typeof window === 'undefined') return;
+
     try {
-      if (Capacitor.isNativePlatform()) {
-        console.log('NoorAlQuran: Initiating seamless background update download for v' + info.versionName);
-        await downloadAndInstallNativeUpdate(info.apkUrl);
-      } else {
-        // PWA / Browser mode: silent service worker refresh
-        console.log('NoorAlQuran: Updating PWA service worker in background...');
-        await forcePwaUpdate();
+      // Loop guard: never reload more than once per buildId within the same session
+      const alreadyReloadedFor = sessionStorage.getItem('noor_ota_reloaded_build');
+      if (alreadyReloadedFor === remoteBuildId) {
+        return;
       }
+      sessionStorage.setItem('noor_ota_reloaded_build', remoteBuildId);
+
+      // Update Service Worker first
+      await forcePwaUpdate();
+
+      // Clear only app-shell caches so fresh HTML/JS loads, while keeping offline Quran pages & all localStorage settings intact
+      if ('caches' in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys
+              .filter((k) => k !== 'noor-mushaf-pages-v1')
+              .map((k) => caches.delete(k))
+          );
+        } catch {}
+      }
+
+      // Mark updated build so toast can show cleanly after reload
+      try {
+        localStorage.setItem('noor_last_ota_updated_build', remoteBuildId);
+      } catch {}
+
+      window.location.reload();
     } catch (err) {
-      console.warn('AutoUpdateChecker background update trigger:', err);
+      console.warn('AutoUpdateChecker silent OTA refresh warning:', err);
     }
   }, []);
 
-  useEffect(() => {
-    let isCancelled = false;
+  const checkForUpdates = useCallback(async () => {
+    if (typeof window === 'undefined' || isCheckingRef.current) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
-    const checkUpdate = async () => {
+    isCheckingRef.current = true;
+    try {
+      // Trigger Service Worker background update check
+      forcePwaUpdate().catch(() => {});
+
+      const cacheBuster = Date.now();
+      let res: Response | null = null;
       try {
-        let res: Response | null = null;
+        res = await fetch(`/api/app-version?t=${cacheBuster}`, {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        });
+      } catch {
         try {
-          res = await fetch('https://awwad2030.vercel.app/api/app-version', {
+          res = await fetch(`https://awwad2030.vercel.app/api/app-version?t=${cacheBuster}`, {
             cache: 'no-store',
-            headers: { 'Accept': 'application/json' },
+            headers: { Accept: 'application/json' },
           });
         } catch {
-          res = await fetch('/api/app-version', { cache: 'no-store' });
+          res = null;
         }
+      }
 
-        if (!res || !res.ok) return;
-        const data = (await res.json()) as RemoteVersionInfo;
+      if (!res || !res.ok) return;
+      const data = (await res.json()) as RemoteVersionInfo;
+      if (!data) return;
 
-        if (isCancelled || !data || !data.versionCode) return;
+      const remoteBuildId = data.buildId || '';
+      if (remoteBuildId && CURRENT_BUILD_ID && remoteBuildId !== CURRENT_BUILD_ID) {
+        await performSilentOtaRefresh(remoteBuildId);
+      }
+    } catch {
+      // Silent fail for offline scenarios
+    } finally {
+      isCheckingRef.current = false;
+    }
+  }, [performSilentOtaRefresh]);
 
-        // Query real native app version if available
-        let realNativeCode = CURRENT_APP_VERSION_CODE;
-        if (Capacitor.isNativePlatform()) {
-          const nativeVer = await getNativeAppVersion();
-          if (nativeVer && nativeVer.versionCode) {
-            realNativeCode = Math.max(realNativeCode, nativeVer.versionCode);
-          }
-        }
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
 
-        const storedInstalledCode = typeof window !== 'undefined'
-          ? parseInt(localStorage.getItem('noor_installed_version_code') || '0', 10)
-          : 0;
+    // If we just reloaded after a silent OTA update, show the subtle non-blocking toast
+    try {
+      const updatedBuild = localStorage.getItem('noor_last_ota_updated_build');
+      if (updatedBuild && CURRENT_BUILD_ID && updatedBuild === CURRENT_BUILD_ID) {
+        localStorage.removeItem('noor_last_ota_updated_build');
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('noor-pwa-updated'));
+        }, 600);
+      }
+    } catch {}
 
-        const effectiveCurrentCode = Math.max(CURRENT_APP_VERSION_CODE, realNativeCode, storedInstalledCode);
+    // Initial check shortly after launch so startup UI renders immediately
+    const startupTimer = setTimeout(() => {
+      checkForUpdates();
+    }, 1500);
 
-        if (data.versionCode > effectiveCurrentCode) {
-          // If update was not triggered in the last 20 minutes, perform automatic silent download
-          const lastAutoPrompt = typeof window !== 'undefined'
-            ? parseInt(localStorage.getItem('noor_last_auto_update_prompt') || '0', 10)
-            : 0;
-
-          const now = Date.now();
-          if (now - lastAutoPrompt > 20 * 60 * 1000) {
-            if (typeof window !== 'undefined') {
-              localStorage.setItem('noor_last_auto_update_prompt', String(now));
-            }
-            performUpdate(data);
-          }
-        } else {
-          // Synchronize local installed version code
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('noor_installed_version_code', String(effectiveCurrentCode));
-          }
-        }
-      } catch {
-        // Silent fail for network-less scenarios
+    // Check automatically when returning to the app or coming back online
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkForUpdates();
       }
     };
+    const handleFocus = () => checkForUpdates();
+    const handleOnline = () => checkForUpdates();
 
-    // 10-second delay so app startup is 100% instant and unblocked
-    const timer = setTimeout(() => {
-      checkUpdate();
-    }, 10000);
+    // Periodic silent check every 10 minutes while app stays open
+    const intervalId = setInterval(() => {
+      checkForUpdates();
+    }, 10 * 60 * 1000);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('online', handleOnline);
 
     return () => {
-      isCancelled = true;
-      clearTimeout(timer);
+      clearTimeout(startupTimer);
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('online', handleOnline);
     };
-  }, [performUpdate]);
+  }, [checkForUpdates]);
 
-  // Completely eliminate the popup modal - returns null so no disruptive startup window appears
+  // Zero popup modals or download prompts
   return null;
 }
