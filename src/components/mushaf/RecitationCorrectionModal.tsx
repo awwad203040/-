@@ -42,6 +42,7 @@ export default function RecitationCorrectionModal({
 
   const {
     isListening,
+    isSpeechActive,
     isSupported,
     transcript,
     verification,
@@ -114,6 +115,11 @@ export default function RecitationCorrectionModal({
       return;
     }
 
+    // Pause mic so the Sheikh's playback isn't captured as user recitation
+    if (isListening) {
+      stopListening();
+    }
+
     setAudioError(null);
 
     if (!audio.src || audio.src === window.location.href) {
@@ -134,7 +140,19 @@ export default function RecitationCorrectionModal({
           setIsPlayingSheikh(false);
         });
     }
-  }, [isPlayingSheikh, verseKey]);
+  }, [isPlayingSheikh, isListening, stopListening, verseKey]);
+
+  const handleMicToggle = useCallback(() => {
+    if (isListening) {
+      stopListening();
+    } else {
+      if (audioRef.current && isPlayingSheikh) {
+        audioRef.current.pause();
+        setIsPlayingSheikh(false);
+      }
+      startListening();
+    }
+  }, [isListening, isPlayingSheikh, stopListening, startListening]);
 
   const handleNext = useCallback(() => {
     if (!hasNextVerse || !onNextVerse) return;
@@ -424,6 +442,35 @@ export default function RecitationCorrectionModal({
             </div>
           )}
 
+          {/* Error Guidance & Tajweed Correction Card */}
+          {verification.hasErrors && verification.lastError && !verification.isComplete && (
+            <div
+              className="p-3.5 rounded-2xl border border-rose-300 bg-rose-50/95 text-rose-900 text-xs space-y-1.5 shadow-2xs"
+              style={{ animation: 'fadeIn 0.25s ease-out', fontFamily: "'Tajawal', sans-serif" }}
+            >
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-extrabold text-rose-700">
+                  تنبيه التصحيح: الكلمة المطلوبة «{verification.lastError.expectedWord}»
+                  {verification.lastError.spokenWord && verification.lastError.spokenWord !== '—'
+                    ? ` (المسموع: ${verification.lastError.spokenWord})`
+                    : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={playSheikhAudio}
+                  className="px-2.5 py-1 rounded-lg bg-[#123B2A] text-[#C8A85B] font-bold text-[11px] cursor-pointer active:scale-95"
+                >
+                  🔊 استمع للنطق الصحيح
+                </button>
+              </div>
+              {verification.lastError.tip && (
+                <p className="text-[11px] font-bold text-rose-800/90 leading-relaxed">
+                  💡 {verification.lastError.tip}
+                </p>
+              )}
+            </div>
+          )}
+
           {(!isSupported || lastErrorMsg) && (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
               {lastErrorMsg || t('error')}
@@ -431,13 +478,15 @@ export default function RecitationCorrectionModal({
           )}
 
           {/* Central Microphone Action Bar */}
-          <div className="flex flex-col items-center justify-center py-2 space-y-3">
+          <div className="flex flex-col items-center justify-center py-2 space-y-2.5">
             <button
               type="button"
-              onClick={isListening ? stopListening : startListening}
+              onClick={handleMicToggle}
               className={`relative w-20 h-20 rounded-full flex items-center justify-center text-3xl shadow-xl transition-all active:scale-95 cursor-pointer ${
                 isListening
-                  ? 'bg-rose-600 text-white ring-8 ring-rose-500/25 animate-pulse'
+                  ? isSpeechActive
+                    ? 'bg-emerald-600 text-white ring-8 ring-emerald-500/35 animate-pulse'
+                    : 'bg-rose-600 text-white ring-8 ring-rose-500/25 animate-pulse'
                   : 'bg-[#123B2A] text-[#C8A85B] hover:bg-[#0B5B43]'
               }`}
               aria-label={isListening ? t('stop') : t('play')}
@@ -448,12 +497,25 @@ export default function RecitationCorrectionModal({
             <p
               className="text-sm font-bold text-center"
               style={{
-                color: isListening ? '#C8A85B' : '#123B2A',
+                color: isListening ? (isSpeechActive ? '#0B5B43' : '#C8A85B') : textColor,
                 fontFamily: "'Tajawal', sans-serif",
               }}
             >
-              {isListening ? t('voice_listening') : t('voice_tap_mic')}
+              {isListening
+                ? isSpeechActive
+                  ? 'تم التقاط صوت القارئ — جاري المطابقة...'
+                  : t('voice_listening')
+                : t('voice_tap_mic')}
             </p>
+
+            {transcript && (
+              <p
+                className="text-[11px] opacity-75 text-center max-w-md px-3 line-clamp-2"
+                style={{ color: textColor, fontFamily: "'Amiri', serif" }}
+              >
+                المسموع: {transcript}
+              </p>
+            )}
           </div>
 
           {/* Metrics & Progress Bar */}
