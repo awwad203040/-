@@ -128,7 +128,7 @@ export default function PillarsOfIslamModal({ isOpen, onClose }: PillarsOfIslamM
                   key={pillar.id}
                   type="button"
                   onClick={() => handleSelectPillar(pillar.id)}
-                  className={`group relative flex flex-col justify-between p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.015] active:scale-[0.98] transition-all shadow-md hover:shadow-xl cursor-pointer text-right overflow-hidden flash-window ${
+                  className={`group relative flex flex-col justify-between p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.015] active:scale-[0.98] transition-all shadow-md hover:shadow-xl cursor-pointer text-right overflow-hidden ${
                     idx === 4 ? 'col-span-2' : ''
                   }`}
                   style={{
@@ -137,7 +137,7 @@ export default function PillarsOfIslamModal({ isOpen, onClose }: PillarsOfIslamM
                 >
                   <div className="flex items-center justify-between w-full gap-1 mb-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xl sm:text-2xl filter drop-shadow shrink-0">{pillar.icon}</span>
+                      <span className={`text-xl sm:text-2xl filter drop-shadow shrink-0 window-icon-animated icon-delay-${(idx % 4) + 1}`}>{pillar.icon}</span>
                       <span className="text-[10px] sm:text-xs font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs whitespace-nowrap">
                         {pillar.numberLabel}
                       </span>

@@ -908,7 +908,7 @@ export default function HomePage() {
 
           {/* 3. WIDE CARD: تقدمك في القراءة (بنفس نمط باقي النوافذ: العاج والذهب الملكي) */}
           <div
-            className="w-full rounded-2xl py-2.5 px-3.5 sm:py-3 sm:px-4 border-2 border-[#C8A85B] shadow-lg text-right transition-all flash-window flash-delay-3"
+            className="w-full rounded-2xl py-2.5 px-3.5 sm:py-3 sm:px-4 border-2 border-[#C8A85B] shadow-lg text-right transition-all"
             style={{
               background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
             }}
@@ -916,7 +916,7 @@ export default function HomePage() {
             {/* Header: Title, Owner Badge, Percentage & Edit */}
             <div className="flex justify-between items-center mb-1.5">
               <div className="flex items-center gap-1.5">
-                <span className="text-xl shrink-0 filter drop-shadow">📖</span>
+                <span className="text-xl shrink-0 filter drop-shadow window-icon-animated icon-delay-1">📖</span>
                 <span
                   className="text-sm sm:text-base font-extrabold text-[#123B2A] flex items-center gap-2"
                   style={{ fontFamily: "'Amiri', serif" }}
@@ -994,14 +994,14 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowReadQuranModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-1 ${isRtl ? 'text-right' : 'text-left'}`}
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
               aria-label={t('read_quran')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-3xl filter drop-shadow">📖</span>
+                <span className="text-3xl filter drop-shadow window-icon-animated icon-delay-1">📖</span>
                 <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
                   {t('index')}
                 </span>
@@ -1024,9 +1024,9 @@ export default function HomePage() {
               }}
               className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'} ${
                 audio.isPlaying
-                  ? 'border-emerald-500 ring-2 ring-emerald-400/50 flash-window-emerald'
-                  : 'border-[#C8A85B] flash-window'
-              } flash-delay-2`}
+                  ? 'border-emerald-500 ring-2 ring-emerald-400/50'
+                  : 'border-[#C8A85B]'
+              }`}
               style={{
                 background: audio.isPlaying
                   ? 'linear-gradient(135deg, #E8F5E9 0%, #D2EBD4 50%, #BFE4C3 100%)'
@@ -1037,7 +1037,7 @@ export default function HomePage() {
               aria-label={t('listen_quran')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className={`text-3xl filter drop-shadow ${audio.isPlaying ? 'animate-pulse' : ''}`}>🎧</span>
+                <span className={`text-3xl filter drop-shadow window-icon-animated icon-delay-2 ${audio.isPlaying ? 'animate-bounce' : ''}`}>🎧</span>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -1085,14 +1085,14 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowPrayerModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-3 ${isRtl ? 'text-right' : 'text-left'}`}
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
               aria-label={t('prayer_times')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-3xl filter drop-shadow">🕌</span>
+                <span className="text-3xl filter drop-shadow window-icon-animated icon-delay-3">🕌</span>
                 <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 truncate max-w-[105px] shadow-xs">
                   {prayerTimes.prayerData.nextPrayer.name}: {prayerTimes.prayerData.nextPrayer.time12}
                 </span>
@@ -1116,9 +1116,9 @@ export default function HomePage() {
               }}
               className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'} ${
                 quranRadio.isPlaying
-                  ? 'border-amber-600 ring-2 ring-amber-400/50 flash-window-emerald'
-                  : 'border-[#C8A85B] active:scale-95 flash-window'
-              } flash-delay-4`}
+                  ? 'border-amber-600 ring-2 ring-amber-400/50'
+                  : 'border-[#C8A85B] active:scale-95'
+              }`}
               style={{
                 background: quranRadio.isPlaying
                   ? 'linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 50%, #FFCC80 100%)'
@@ -1127,7 +1127,7 @@ export default function HomePage() {
               aria-label={t('quran_radios')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-3xl filter drop-shadow">📻</span>
+                <span className="text-3xl filter drop-shadow window-icon-animated icon-delay-4">📻</span>
                 <span className={`text-[11px] font-black px-2 py-0.5 rounded-full border shadow-xs ${
                   quranRadio.isPlaying
                     ? 'bg-red-600 text-white border-red-500 animate-pulse'
@@ -1159,14 +1159,14 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowOfflineModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-5 ${isRtl ? 'text-right' : 'text-left'}`}
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
               aria-label={t('download_mushaf')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-3xl filter drop-shadow">📥</span>
+                <span className="text-3xl filter drop-shadow window-icon-animated icon-delay-1">📥</span>
                 <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
                   {t('offline')}
                 </span>
@@ -1190,16 +1190,16 @@ export default function HomePage() {
               }}
               className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 transition-all shadow-lg hover:shadow-2xl hover:scale-[1.02] cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'} ${
                 autoAthkar?.settings?.enabled
-                  ? 'border-emerald-500 ring-2 ring-emerald-400/40 flash-window-emerald'
-                  : 'border-[#C8A85B] active:scale-95 flash-window'
-              } flash-delay-6`}
+                  ? 'border-emerald-500 ring-2 ring-emerald-400/40'
+                  : 'border-[#C8A85B] active:scale-95'
+              }`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
               aria-label={t('athkar')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className={`text-3xl filter drop-shadow ${autoAthkar?.settings?.enabled ? 'animate-bounce' : ''}`}>🔔</span>
+                <span className={`text-3xl filter drop-shadow window-icon-animated icon-delay-2 ${autoAthkar?.settings?.enabled ? 'animate-bounce' : ''}`}>🔔</span>
                 <span className={`text-[11px] font-black px-2 py-0.5 rounded-full border shadow-xs ${
                   autoAthkar?.settings?.enabled
                     ? 'bg-emerald-800 text-white border-emerald-600'
@@ -1226,14 +1226,14 @@ export default function HomePage() {
                 setVoiceModalAutoStart(false);
                 setShowAccessibilityModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-7 ${isRtl ? 'text-right' : 'text-left'}`}
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
               aria-label={t('accessibility_voice', 'المكفوفين ونطق السورة')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-2xl sm:text-3xl filter drop-shadow">🦯🎙️</span>
+                <span className="text-2xl sm:text-3xl filter drop-shadow window-icon-animated icon-delay-3">🦯🎙️</span>
                 <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
                   {t('access_voice_badge', 'وصول وصوت')}
                 </span>
@@ -1255,14 +1255,14 @@ export default function HomePage() {
                 triggerHaptic('tap');
                 setShowPillarsModal(true);
               }}
-              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden flash-window flash-delay-8 ${isRtl ? 'text-right' : 'text-left'}`}
+              className={`group relative flex flex-col justify-between p-3 sm:p-3.5 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.02] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-28 sm:min-h-32 overflow-hidden ${isRtl ? 'text-right' : 'text-left'}`}
               style={{
                 background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
               }}
               aria-label={t('pillars_of_islam', 'أركان الإسلام')}
             >
               <div className="flex items-center justify-between w-full">
-                <span className="text-3xl filter drop-shadow">🕋</span>
+                <span className="text-3xl filter drop-shadow window-icon-animated icon-delay-4">🕋</span>
                 <span className="text-[11px] font-black text-[#FFD700] bg-[#123B2A] px-2 py-0.5 rounded-full border border-[#C8A85B]/60 shadow-xs">
                   {t('pillars_badge', '٥ أركان')}
                 </span>
