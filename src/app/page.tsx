@@ -45,6 +45,7 @@ import { requestNotificationPermission } from '@/lib/athkar-notifications';
 import { Capacitor } from '@capacitor/core';
 import { useTranslation } from '@/lib/i18n';
 import LanguageModal from '@/components/common/LanguageModal';
+import PillarsOfIslamModal from '@/components/home/PillarsOfIslamModal';
 import { getLocalizedSurahName, formatSurahLabel, getLocalizedReciterName } from '@/lib/localized-data';
 
 export default function HomePage() {
@@ -79,6 +80,7 @@ export default function HomePage() {
   const quranRadio = useQuranRadio();
   const [showRadiosModal, setShowRadiosModal] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const [showPillarsModal, setShowPillarsModal] = useState(false);
   const { t, lang, isRtl, currentLanguageInfo } = useTranslation();
 
   // Refresh reading progress freshly from localStorage
@@ -466,6 +468,7 @@ export default function HomePage() {
     showBarcodeModal,
     showInstallModal,
     showLanguageModal,
+    showPillarsModal,
   });
 
   useEffect(() => {
@@ -485,6 +488,7 @@ export default function HomePage() {
       showBarcodeModal,
       showInstallModal,
       showLanguageModal,
+      showPillarsModal,
     };
   });
 
@@ -505,6 +509,7 @@ export default function HomePage() {
     setShowBarcodeModal(false);
     setShowInstallModal(false);
     setShowLanguageModal(false);
+    setShowPillarsModal(false);
   }, []);
 
   const isAnyHomeModalOpen = Boolean(
@@ -522,7 +527,8 @@ export default function HomePage() {
     showEditProgressModal ||
     showBarcodeModal ||
     showInstallModal ||
-    showLanguageModal
+    showLanguageModal ||
+    showPillarsModal
   );
 
   const modalHistoryPushedRef = useRef(false);
@@ -567,7 +573,8 @@ export default function HomePage() {
         s.showEditProgressModal ||
         s.showBarcodeModal ||
         s.showInstallModal ||
-        s.showLanguageModal
+        s.showLanguageModal ||
+        s.showPillarsModal
       );
 
       if (anyOpen) {
@@ -601,7 +608,8 @@ export default function HomePage() {
         s.showEditProgressModal ||
         s.showBarcodeModal ||
         s.showInstallModal ||
-        s.showLanguageModal
+        s.showLanguageModal ||
+        s.showPillarsModal
       );
 
       if (anyOpen) {
@@ -1187,6 +1195,35 @@ export default function HomePage() {
                 </p>
               </div>
             </button>
+
+            {/* ROW 5 (FULL WIDTH): نافذة أركان الإسلام الخمسة */}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('tap');
+                setShowPillarsModal(true);
+              }}
+              className={`col-span-2 group relative flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl border-2 border-[#C8A85B] hover:scale-[1.01] active:scale-95 transition-all shadow-lg hover:shadow-2xl cursor-pointer min-h-[5.25rem] sm:min-h-[5.75rem] overflow-hidden flash-window flash-delay-2 ${isRtl ? 'text-right' : 'text-left'}`}
+              style={{
+                background: 'linear-gradient(135deg, #FFFDF8 0%, #F8F2E2 50%, #EFE4C8 100%)',
+              }}
+              aria-label={t('pillars_of_islam', 'أركان الإسلام')}
+            >
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span className="text-3xl sm:text-4xl filter drop-shadow shrink-0">🕋</span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base sm:text-xl font-black text-[#123B2A] leading-tight" style={{ fontFamily: "'Amiri', serif" }}>
+                    {t('pillars_of_islam', 'أركان الإسلام')}
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-[#7A5C1E] font-bold mt-0.5 truncate" style={{ fontFamily: "'Tajawal', sans-serif" }}>
+                    {t('pillars_of_islam_sub', 'الشهادتان • الصلاة • الزكاة • الصيام • الحج (أحكام ومصادر)')}
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] sm:text-xs font-bold text-[#FFD700] bg-[#123B2A] px-2.5 py-1 rounded-full border border-[#C8A85B]/60 shadow-xs shrink-0">
+                {t('pillars_badge', '٥ أركان')}
+              </span>
+            </button>
           </div>
         </div>
       </header>
@@ -1510,6 +1547,12 @@ export default function HomePage() {
       <LanguageModal
         isOpen={showLanguageModal}
         onClose={() => setShowLanguageModal(false)}
+      />
+
+      {/* Five Pillars of Islam Modal */}
+      <PillarsOfIslamModal
+        isOpen={showPillarsModal}
+        onClose={() => setShowPillarsModal(false)}
       />
     </div>
   );

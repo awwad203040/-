@@ -64,6 +64,9 @@ export const TRANSLATIONS = {
     voice_assistant: 'نطق السورة',
     voice_assistant_sub: 'انطق اسم السورة لتشغيلها',
     voice_badge: 'تحكم صوتي',
+    pillars_of_islam: 'أركان الإسلام',
+    pillars_of_islam_sub: 'الشهادتان • الصلاة • الزكاة • الصيام • الحج (أحكام ومصادر)',
+    pillars_badge: '٥ أركان',
 
     // General Actions & Controls
     back: 'العودة',
@@ -439,6 +442,9 @@ export const TRANSLATIONS = {
     voice_assistant: 'Voice Search',
     voice_assistant_sub: 'Say surah name to play recitation',
     voice_badge: 'Voice',
+    pillars_of_islam: 'Pillars of Islam',
+    pillars_of_islam_sub: 'Shahada • Prayer • Zakah • Fasting • Hajj (Rulings & Links)',
+    pillars_badge: '5 Pillars',
 
     // General Actions & Controls
     back: 'Back',
@@ -814,6 +820,9 @@ export const TRANSLATIONS = {
     voice_assistant: 'آواز سے تلاش',
     voice_assistant_sub: 'سورت کا نام بول کر تلاوت سنیں',
     voice_badge: 'صوتی کنٹرول',
+    pillars_of_islam: 'ارکانِ اسلام',
+    pillars_of_islam_sub: 'شہادتین • نماز • زکوٰۃ • روزہ • حج (شرعی احکام و روابط)',
+    pillars_badge: '۵ ارکان',
 
     // General Actions & Controls
     back: 'واپس',
@@ -1189,6 +1198,9 @@ export const TRANSLATIONS = {
     voice_assistant: 'Sesli Arama',
     voice_assistant_sub: 'Sure adını söyleyerek dinleyin',
     voice_badge: 'Sesli Komut',
+    pillars_of_islam: 'İslam’ın Şartları',
+    pillars_of_islam_sub: 'Şehadet • Namaz • Zekât • Oruç • Hac (Hükümler ve Kaynaklar)',
+    pillars_badge: '5 Şart',
 
     // General Actions & Controls
     back: 'Geri',
