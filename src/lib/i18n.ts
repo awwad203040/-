@@ -37,7 +37,7 @@ export const TRANSLATIONS = {
     edit: 'تعديل',
     continue_reading: 'متابعة القراءة من صفحة',
     open_mushaf: 'فتح المصحف ←',
-    read_quran: 'اقرأ القرآن (وتفسيره)',
+    read_quran: 'اقرأ القرآن (وتفسيره وصحح تلاوتك)',
     read_quran_sub: 'السور • الأجزاء • الختمة',
     index: 'فهرس',
     listen_quran: 'استمع للقرآن (وتكرار وحفظ)',
