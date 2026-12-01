@@ -460,7 +460,8 @@ export default function BlindVoiceAssistantModal({
                 : lang === 'ur'
                 ? 'آپ کے فون میں وائس میچ کی ترتیبات کھولی جا رہی ہیں...'
                 : 'جاري فتح إعدادات بصمة الصوت في هاتفك...';
-              speakAccessibility(voiceMatchMsg);
+              speakAccessibility(voiceMatchMsg, { force: true });
+              await requestNativeAudioPermission().catch(() => false);
               await openNativeVoiceMatchSettings();
             }}
             className="px-2.5 py-1 rounded-lg bg-[#C8A85B] text-[#123B2A] font-extrabold text-[11px] cursor-pointer hover:bg-[#dfc278] transition shadow-xs whitespace-nowrap shrink-0"

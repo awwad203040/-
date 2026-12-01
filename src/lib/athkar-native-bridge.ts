@@ -31,7 +31,7 @@ interface AthkarNativePlugin {
 
   openAutoStartSettings(): Promise<{ success: boolean }>;
 
-  openVoiceMatchSettings(): Promise<{ success: boolean }>;
+  openVoiceMatchSettings(): Promise<{ success: boolean; opened?: boolean }>;
 
   speakNativeText(options: { text: string; rate?: number; pitch?: number }): Promise<{ success: boolean; reason?: string }>;
 
@@ -82,16 +82,36 @@ export async function consumeNativeVoiceLaunch(): Promise<{ isVoiceLaunch: boole
 
 /**
  * Open Google Assistant Voice Match settings directly on Android with 1 click.
+ * Falls back safely to Google Assistant Voice Match deep link on Web/PWA or older APKs.
  */
 export async function openNativeVoiceMatchSettings(): Promise<boolean> {
-  if (!Capacitor.isNativePlatform()) return false;
-  try {
-    const res = await AthkarNative.openVoiceMatchSettings();
-    return res.success;
-  } catch (err) {
-    console.warn('Failed to open voice match settings:', err);
-    return false;
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const res = await AthkarNative.openVoiceMatchSettings();
+      const didOpen = res?.opened !== undefined ? Boolean(res.opened) : Boolean(res?.success);
+      if (didOpen) {
+        return true;
+      }
+    } catch (err) {
+      console.warn('Failed to open voice match settings via native plugin:', err);
+    }
   }
+
+  // Fallback for PWA / mobile browser / older APK where native method returned false or threw
+  if (typeof window !== 'undefined') {
+    try {
+      const openedWin = window.open(
+        'https://assistant.google.com/settings/voicematch',
+        '_blank',
+        'noopener,noreferrer'
+      );
+      if (openedWin) return true;
+    } catch {
+      // ignore popup blocker
+    }
+  }
+
+  return false;
 }
 
 /**

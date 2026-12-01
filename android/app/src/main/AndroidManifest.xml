@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Android 11+ Package Visibility Queries for Speech Recognition and TTS -->
+    <!-- Android 11+ Package Visibility Queries for Speech Recognition, Voice Match, and TTS -->
     <queries>
         <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.google.android.apps.googleassistant" />
         <package android:name="com.google.android.tts" />
         <package android:name="com.samsung.android.bixby.agent" />
         <intent>
@@ -14,6 +15,19 @@
         </intent>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.VOICE_INPUT_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.ASSIST" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VOICE_COMMAND" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" android:host="assistant.google.com" />
         </intent>
     </queries>
 

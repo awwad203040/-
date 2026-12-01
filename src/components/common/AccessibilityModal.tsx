@@ -9,7 +9,7 @@ import {
   speakAccessibility,
   announceToScreenReader,
 } from '@/lib/accessibility';
-import { openNativeVoiceMatchSettings } from '@/lib/athkar-native-bridge';
+import { openNativeVoiceMatchSettings, requestNativeAudioPermission } from '@/lib/athkar-native-bridge';
 import { setAutoVoiceAssistantOnLaunch, isAutoVoiceAssistantOnLaunch } from '@/lib/storage';
 import { useTranslation } from '@/lib/i18n';
 
@@ -22,6 +22,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
   const { t, isRtl, lang } = useTranslation();
   const [settings, setSettings] = useState<AccessibilitySettings>(getAccessibilitySettings);
   const [isTestingVoice, setIsTestingVoice] = useState(false);
+  const [voiceMatchStatus, setVoiceMatchStatus] = useState<'idle' | 'opened' | 'manual'>('idle');
 
   const copy = {
     ar: {
@@ -201,6 +202,7 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
   useEffect(() => {
     if (isOpen) {
       setSettings(getAccessibilitySettings());
+      setVoiceMatchStatus('idle');
       announceToScreenReader(copy.openAnnounce, true);
       speakAccessibility(copy.openSpeak);
     }
@@ -446,14 +448,44 @@ export function AccessibilityModal({ isOpen, onClose }: AccessibilityModalProps)
             type="button"
             onClick={async () => {
               triggerHaptic('tap');
-              speakAccessibility(copy.voiceMatchOpening);
-              await openNativeVoiceMatchSettings();
+              speakAccessibility(copy.voiceMatchOpening, { force: true });
+              await requestNativeAudioPermission().catch(() => false);
+              const opened = await openNativeVoiceMatchSettings();
+              setVoiceMatchStatus(opened ? 'opened' : 'manual');
             }}
             className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#C8A85B] via-[#dfc278] to-[#C8A85B] text-[#123B2A] font-extrabold text-xs flex items-center justify-center gap-2 shadow-md active:scale-98 transition cursor-pointer hover:brightness-105"
           >
             <span className="text-base">🎙️</span>
             <span>{copy.voiceMatchBtn}</span>
           </button>
+
+          {voiceMatchStatus !== 'idle' && (
+            <div className="bg-black/30 border border-[#C8A85B]/45 rounded-lg p-2.5 text-[11px] leading-relaxed text-emerald-200">
+              {voiceMatchStatus === 'opened' ? (
+                <p>
+                  ✓{' '}
+                  {lang === 'en'
+                    ? 'Opened Assistant / Voice Input settings. Select Google Assistant → Hey Google & Voice Match and enable it.'
+                    : lang === 'ur'
+                    ? 'وائس میچ / اسسٹنٹ ترتیبات کھل گئیں۔ Google منتخب کر کے Hey Google / Voice Match فعال کریں۔'
+                    : lang === 'tr'
+                    ? 'Ses ve Asistan ayarları açıldı. Google Asistan → Hey Google ve Voice Match seçeneğini etkinleştirin.'
+                    : 'تم فتح إعدادات المساعد وبصمة الصوت — اختر مساعد Google ثم فعّل (Hey Google و Voice Match).'}
+                </p>
+              ) : (
+                <p>
+                  💡{' '}
+                  {lang === 'en'
+                    ? 'Open the Google app → Profile → Settings → Google Assistant → Hey Google & Voice Match to enable it.'
+                    : lang === 'ur'
+                    ? 'اپنے فون میں Google ایپ → Settings → Google Assistant → Hey Google & Voice Match کھول کر فعال کریں۔'
+                    : lang === 'tr'
+                    ? 'Telefonunuzda Google uygulaması → Ayarlar → Google Asistan → Hey Google ve Voice Match yolunu izleyerek etkinleştirin.'
+                    : 'افتح تطبيق Google في هاتفك ← الإعدادات ← مساعد Google ← Hey Google و Voice Match لتفعيل بصمة الصوت.'}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Gesture Guide for the Blind */}

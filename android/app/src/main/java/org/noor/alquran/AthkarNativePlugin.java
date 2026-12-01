@@ -337,47 +337,62 @@ public class AthkarNativePlugin extends Plugin {
     @PluginMethod
     public void openVoiceMatchSettings(PluginCall call) {
         try {
-            if (getActivity() != null) {
-                getActivity().runOnUiThread(() -> {
-                    Intent launchGoogleApp = null;
-                    try {
-                        if (getContext() != null) {
-                            launchGoogleApp = getContext().getPackageManager().getLaunchIntentForPackage("com.google.android.googlequicksearchbox");
-                        }
-                    } catch (Exception ignored) {}
-
-                    Intent[] voiceIntents = new Intent[] {
-                        // 1. Direct Google Assistant Deep Link
-                        new Intent(Intent.ACTION_VIEW, Uri.parse("googleapp://assistant/settings")),
-                        // 2. Direct Google Voice Match Enrollment
-                        new Intent("com.google.android.apps.gsa.smartsearch.VOICE_MATCH_ENROLLMENT")
-                            .setPackage("com.google.android.googlequicksearchbox"),
-                        // 3. Google Assistant Settings Component
-                        new Intent().setComponent(new android.content.ComponentName("com.google.android.googlequicksearchbox", "com.google.android.apps.gsa.assistant.settings.AssistantSettingsActivity")),
-                        // 4. Google Voice Search Settings
-                        new Intent("com.google.android.googlequicksearchbox.action.VOICE_SEARCH_SETTINGS")
-                            .setPackage("com.google.android.googlequicksearchbox"),
-                        // 5. Open Google App directly
-                        launchGoogleApp,
-                        // 6. Android Voice Input Settings
-                        new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
-                        // 7. Google Assistant / Voice Command
-                        new Intent(Intent.ACTION_VOICE_COMMAND)
-                    };
-
-                    for (Intent intent : voiceIntents) {
-                        if (intent == null) continue;
-                        try {
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            getActivity().startActivity(intent);
-                            return;
-                        } catch (Exception ignored) {}
-                    }
-                });
+            final Activity activity = getActivity();
+            if (activity == null || activity.isFinishing()) {
+                JSObject ret = new JSObject();
+                ret.put("success", false);
+                ret.put("opened", false);
+                call.resolve(ret);
+                return;
             }
-            JSObject ret = new JSObject();
-            ret.put("success", true);
-            call.resolve(ret);
+
+            activity.runOnUiThread(() -> {
+                Intent launchAssistantApp = null;
+                Intent launchGoogleApp = null;
+                try {
+                    if (getContext() != null) {
+                        launchAssistantApp = getContext().getPackageManager().getLaunchIntentForPackage("com.google.android.apps.googleassistant");
+                        launchGoogleApp = getContext().getPackageManager().getLaunchIntentForPackage("com.google.android.googlequicksearchbox");
+                    }
+                } catch (Exception ignored) {}
+
+                Intent[] voiceIntents = new Intent[] {
+                    // 1. Google Assistant Voice Match web deep link handled by Google App / Assistant
+                    new Intent(Intent.ACTION_VIEW, Uri.parse("https://assistant.google.com/settings/voicematch"))
+                        .setPackage("com.google.android.apps.googleassistant"),
+                    new Intent(Intent.ACTION_VIEW, Uri.parse("https://assistant.google.com/settings/voicematch"))
+                        .setPackage("com.google.android.googlequicksearchbox"),
+                    // 2. Android OS Digital Assistant & Voice Input Settings (works across Samsung One UI, Pixel, Xiaomi, etc.)
+                    new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS),
+                    // 3. Google Voice Search Settings
+                    new Intent("com.google.android.googlequicksearchbox.action.VOICE_SEARCH_SETTINGS")
+                        .setPackage("com.google.android.googlequicksearchbox"),
+                    // 4. Dedicated Google Assistant app or Voice Command trigger
+                    launchAssistantApp,
+                    new Intent(Intent.ACTION_VOICE_COMMAND)
+                        .setPackage("com.google.android.googlequicksearchbox"),
+                    new Intent(Intent.ACTION_ASSIST),
+                    // 5. Fallback: Google App or system settings
+                    launchGoogleApp,
+                    new Intent(Settings.ACTION_SETTINGS)
+                };
+
+                boolean opened = false;
+                for (Intent intent : voiceIntents) {
+                    if (intent == null) continue;
+                    try {
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        activity.startActivity(intent);
+                        opened = true;
+                        break;
+                    } catch (Exception ignored) {}
+                }
+
+                JSObject ret = new JSObject();
+                ret.put("success", opened);
+                ret.put("opened", opened);
+                call.resolve(ret);
+            });
         } catch (Exception e) {
             call.reject("Failed to open voice match settings: " + e.getMessage());
         }
