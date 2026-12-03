@@ -12,49 +12,49 @@ import { getLocalizedSurahName, formatSurahLabel, getLocalizedReciterName } from
 // Quick practice selections for popular verses
 const POPULAR_PRACTICE_VERSES = [
   {
-    label: { ar: 'سورة الفاتحة', en: 'Surah Al-Fatihah', ur: 'سورۃ الفاتحہ', tr: 'Fâtiha Sûresi' },
+    label: { ar: 'سورة الفاتحة', en: 'Surah Al-Fatihah', ur: 'سورۃ الفاتحہ', tr: 'Fâtiha Sûresi', fr: 'Sourate Al-Fatiha' },
     verseKey: '1:1',
     surahNumber: 1,
     ayahNumber: 1,
   },
   {
-    label: { ar: 'آية الكرسي', en: 'Ayat Al-Kursi', ur: 'آیۃ الکرسی', tr: 'Âyetü’l-Kürsî' },
+    label: { ar: 'آية الكرسي', en: 'Ayat Al-Kursi', ur: 'آیۃ الکرسی', tr: 'Âyetü’l-Kürsî', fr: 'Ayat Al-Kursi' },
     verseKey: '2:255',
     surahNumber: 2,
     ayahNumber: 255,
   },
   {
-    label: { ar: 'سورة الإخلاص', en: 'Surah Al-Ikhlas', ur: 'سورۃ الاخلاص', tr: 'İhlâs Sûresi' },
+    label: { ar: 'سورة الإخلاص', en: 'Surah Al-Ikhlas', ur: 'سورۃ الاخلاص', tr: 'İhlâs Sûresi', fr: 'Sourate Al-Ikhlas' },
     verseKey: '112:1',
     surahNumber: 112,
     ayahNumber: 1,
   },
   {
-    label: { ar: 'سورة الفلق', en: 'Surah Al-Falaq', ur: 'سورۃ الفلق', tr: 'Felak Sûresi' },
+    label: { ar: 'سورة الفلق', en: 'Surah Al-Falaq', ur: 'سورۃ الفلق', tr: 'Felak Sûresi', fr: 'Sourate Al-Falaq' },
     verseKey: '113:1',
     surahNumber: 113,
     ayahNumber: 1,
   },
   {
-    label: { ar: 'سورة الناس', en: 'Surah An-Nas', ur: 'سورۃ الناس', tr: 'Nâs Sûresi' },
+    label: { ar: 'سورة الناس', en: 'Surah An-Nas', ur: 'سورۃ الناس', tr: 'Nâs Sûresi', fr: 'Sourate An-Nas' },
     verseKey: '114:1',
     surahNumber: 114,
     ayahNumber: 1,
   },
   {
-    label: { ar: 'أول سورة الملك', en: 'Beginning of Al-Mulk', ur: 'سورۃ الملک کی ابتدا', tr: 'Mülk Sûresi Başı' },
+    label: { ar: 'أول سورة الملك', en: 'Beginning of Al-Mulk', ur: 'سورۃ الملک کی ابتدا', tr: 'Mülk Sûresi Başı', fr: 'Début d’Al-Mulk' },
     verseKey: '67:1',
     surahNumber: 67,
     ayahNumber: 1,
   },
   {
-    label: { ar: 'أول سورة يس', en: 'Beginning of Ya-Sin', ur: 'سورۃ یس کی ابتدا', tr: 'Yâsîn Sûresi Başı' },
+    label: { ar: 'أول سورة يس', en: 'Beginning of Ya-Sin', ur: 'سورۃ یس کی ابتدا', tr: 'Yâsîn Sûresi Başı', fr: 'Début de Ya-Sin' },
     verseKey: '36:1',
     surahNumber: 36,
     ayahNumber: 1,
   },
   {
-    label: { ar: 'خواتيم البقرة', en: 'End of Al-Baqarah', ur: 'خواتیم البقرہ', tr: 'Bakara Sûresi Sonu' },
+    label: { ar: 'خواتيم البقرة', en: 'End of Al-Baqarah', ur: 'خواتیم البقرہ', tr: 'Bakara Sûresi Sonu', fr: 'Fin d’Al-Baqara' },
     verseKey: '2:285',
     surahNumber: 2,
     ayahNumber: 285,
@@ -143,32 +143,36 @@ export default function RecitationPracticeHub() {
   };
 
   const copy = {
-    heroTitle: lang === 'en' ? 'Smart Recitation & Memorization Checker' : lang === 'ur' ? 'تلاوت و حفظ کا سمارٹ درستگی نظام' : lang === 'tr' ? 'Akıllı Tilavet ve Ezber Düzeltici' : 'المصحح الذكي للتلاوة والتسميع',
+    heroTitle: lang === 'en' ? 'Smart Recitation & Memorization Checker' : lang === 'ur' ? 'تلاوت و حفظ کا سمارٹ درستگی نظام' : lang === 'tr' ? 'Akıllı Tilavet ve Ezber Düzeltici' : lang === 'fr' ? 'Correcteur intelligent de récitation et mémorisation' : 'المصحح الذكي للتلاوة والتسميع',
     heroDesc: lang === 'en'
       ? 'Recite any verse with your voice; the app listens live, corrects word by word, and alerts you instantly with audio pronunciation.'
       : lang === 'ur'
       ? 'قرآن کریم کی کوئی بھی آیت تلاوت کریں؛ ایپ براہِ راست سن کر لفظ بہ لفظ غلطیوں کی نشاندہی کرے گی اور صحیح تلفظ سنائے گی۔'
       : lang === 'tr'
       ? 'Ayetleri sesinizle okuyun; uygulama canlı olarak dinler, kelime kelime hataları düzeltir ve doğru telaffuzu dinleme imkanı sunar.'
+      : lang === 'fr'
+      ? 'Récitez n’importe quel verset à haute voix ; l’application vous écoute en direct, corrige mot à mot et vous guide avec l’audio du récitateur.'
       : 'اتلُ أي آية من كتاب الله بصوتك، وسيستمع التطبيق لتلاوتك مباشرة، ويصحح أخطاءك كلمة بكلمة، وينبهك فورياً مع إمكانية سماع النطق الصحيح.',
-    quickPillsTitle: lang === 'en' ? 'Popular Verses for Quick Practice:' : lang === 'ur' ? 'فوری مشق کے لیے منتخب آیات:' : lang === 'tr' ? 'Hızlı Pratik İçin Seçilmiş Ayetler:' : 'آيات مختارة للتسميع السريع:',
-    customSelectTitle: lang === 'en' ? 'Select Custom Surah & Ayah:' : lang === 'ur' ? 'مخصوص سورۃ اور آیت منتخب کریں:' : lang === 'tr' ? 'Özel Sure ve Ayet Seçin:' : 'اختر سورة وآية مخصصة:',
-    surahLabel: lang === 'en' ? 'Surah' : lang === 'ur' ? 'سورۃ' : lang === 'tr' ? 'Sure' : 'السورة',
-    ayahLabel: lang === 'en' ? `Ayah (1 - ${surahMeta.versesCount})` : lang === 'ur' ? `آیت نمبر (1 - ${surahMeta.versesCount})` : lang === 'tr' ? `Ayet (1 - ${surahMeta.versesCount})` : `رقم الآية (1 - ${surahMeta.versesCount})`,
-    reciterLabel: lang === 'en' ? 'Reference Reciter for Correct Audio:' : lang === 'ur' ? 'صحیح تلاوت سننے کے لیے معتمد قاری:' : lang === 'tr' ? 'Doğru Tilaveti Dinlemek İçin Referans Karî:' : 'القارئ المعتمد للاستماع للتلاوة الصحيحة:',
-    fetchingVerse: lang === 'en' ? 'Loading verse text...' : lang === 'ur' ? 'آیتِ مبارکہ لائی جا رہی ہے...' : lang === 'tr' ? 'Ayet metni getiriliyor...' : 'جاري جلب الآية الكريمة...',
-    tapToStart: lang === 'en' ? 'Tap to start' : lang === 'ur' ? 'شروع کرنے کے لیے دبائیں' : lang === 'tr' ? 'Başlamak için dokunun' : 'اضغط للبدء',
-    prevAyah: lang === 'en' ? 'Previous Ayah' : lang === 'ur' ? 'پچھلی آیت' : lang === 'tr' ? 'Önceki Ayet' : 'الآية السابقة',
-    nextAyah: lang === 'en' ? 'Next Ayah' : lang === 'ur' ? 'اگلی آیت' : lang === 'tr' ? 'Sonraki Ayet' : 'الآية التالية',
-    startBtn: lang === 'en' ? 'Start Recitation Check Now' : lang === 'ur' ? 'ابھی تلاوت کی جانچ اور درستگی شروع کریں' : lang === 'tr' ? 'Şimdi Tilavet Düzeltmesini Başlat' : 'ابدأ التسميع وتصحيح التلاوة الآن',
-    readInMushaf: lang === 'en' ? 'Read this verse in the Mushaf' : lang === 'ur' ? 'مصحف شریف میں یہ آیت پڑھیں' : lang === 'tr' ? 'Bu ayeti Mushaf’ta okuyun' : 'قراءة هذه الآية في المصحف الشريف',
-    howItWorks: lang === 'en' ? 'How Does the Smart Checker Work?' : lang === 'ur' ? 'سمارٹ درستگی نظام کیسے کام کرتا ہے؟' : lang === 'tr' ? 'Akıllı Düzeltici Nasıl Çalışır?' : 'كيف يعمل المصحح الذكي؟',
+    quickPillsTitle: lang === 'en' ? 'Popular Verses for Quick Practice:' : lang === 'ur' ? 'فوری مشق کے لیے منتخب آیات:' : lang === 'tr' ? 'Hızlı Pratik İçin Seçilmiş Ayetler:' : lang === 'fr' ? 'Versets populaires pour un entraînement rapide :' : 'آيات مختارة للتسميع السريع:',
+    customSelectTitle: lang === 'en' ? 'Select Custom Surah & Ayah:' : lang === 'ur' ? 'مخصوص سورۃ اور آیت منتخب کریں:' : lang === 'tr' ? 'Özel Sure ve Ayet Seçin:' : lang === 'fr' ? 'Choisir une sourate et un verset :' : 'اختر سورة وآية مخصصة:',
+    surahLabel: lang === 'en' ? 'Surah' : lang === 'ur' ? 'سورۃ' : lang === 'tr' ? 'Sure' : lang === 'fr' ? 'Sourate' : 'السورة',
+    ayahLabel: lang === 'en' ? `Ayah (1 - ${surahMeta.versesCount})` : lang === 'ur' ? `آیت نمبر (1 - ${surahMeta.versesCount})` : lang === 'tr' ? `Ayet (1 - ${surahMeta.versesCount})` : lang === 'fr' ? `Verset (1 - ${surahMeta.versesCount})` : `رقم الآية (1 - ${surahMeta.versesCount})`,
+    reciterLabel: lang === 'en' ? 'Reference Reciter for Correct Audio:' : lang === 'ur' ? 'صحیح تلاوت سننے کے لیے معتمد قاری:' : lang === 'tr' ? 'Doğru Tilaveti Dinlemek İçin Referans Karî:' : lang === 'fr' ? 'Récitateur de référence pour la prononciation :' : 'القارئ المعتمد للاستماع للتلاوة الصحيحة:',
+    fetchingVerse: lang === 'en' ? 'Loading verse text...' : lang === 'ur' ? 'آیتِ مبارکہ لائی جا رہی ہے...' : lang === 'tr' ? 'Ayet metni getiriliyor...' : lang === 'fr' ? 'Chargement du verset...' : 'جاري جلب الآية الكريمة...',
+    tapToStart: lang === 'en' ? 'Tap to start' : lang === 'ur' ? 'شروع کرنے کے لیے دبائیں' : lang === 'tr' ? 'Başlamak için dokunun' : lang === 'fr' ? 'Appuyez pour commencer' : 'اضغط للبدء',
+    prevAyah: lang === 'en' ? 'Previous Ayah' : lang === 'ur' ? 'پچھلی آیت' : lang === 'tr' ? 'Önceki Ayet' : lang === 'fr' ? 'Verset précédent' : 'الآية السابقة',
+    nextAyah: lang === 'en' ? 'Next Ayah' : lang === 'ur' ? 'اگلی آیت' : lang === 'tr' ? 'Sonraki Ayet' : lang === 'fr' ? 'Verset suivant' : 'الآية التالية',
+    startBtn: lang === 'en' ? 'Start Recitation Check Now' : lang === 'ur' ? 'ابھی تلاوت کی جانچ اور درستگی شروع کریں' : lang === 'tr' ? 'Şimdi Tilavet Düzeltmesini Başlat' : lang === 'fr' ? 'Démarrer la correction maintenant' : 'ابدأ التسميع وتصحيح التلاوة الآن',
+    readInMushaf: lang === 'en' ? 'Read this verse in the Mushaf' : lang === 'ur' ? 'مصحف شریف میں یہ آیت پڑھیں' : lang === 'tr' ? 'Bu ayeti Mushaf’ta okuyun' : lang === 'fr' ? 'Lire ce verset dans le Mushaf' : 'قراءة هذه الآية في المصحف الشريف',
+    howItWorks: lang === 'en' ? 'How Does the Smart Checker Work?' : lang === 'ur' ? 'سمارٹ درستگی نظام کیسے کام کرتا ہے؟' : lang === 'tr' ? 'Akıllı Düzeltici Nasıl Çalışır?' : lang === 'fr' ? 'Comment fonctionne le correcteur intelligent ?' : 'كيف يعمل المصحح الذكي؟',
     guideStep1: lang === 'en'
       ? '• Tap the microphone and recite clearly; the words are colored in real time.'
       : lang === 'ur'
       ? '• مائیکروفون دبائیں اور صاف آواز میں پڑھیں، الفاظ خودکار رنگین ہوں گے۔'
       : lang === 'tr'
       ? '• Mikrofona dokunun ve net sesle okuyun; kelimeler anlık renklendirilecektir.'
+      : lang === 'fr'
+      ? '• Appuyez sur le micro et récitez clairement ; les mots se colorent en temps réel.'
       : '• اضغط على الميكروفون واقرأ بصوت واضح، وسيقوم النظام بتلوين الكلمات فورياً.',
     guideGreen: lang === 'en'
       ? 'Green (✓): Correct pronunciation matching Quranic script.'
@@ -176,6 +180,8 @@ export default function RecitationPracticeHub() {
       ? 'سبز (✓): صحیح تلفظ اور قرآنی رسم الخط کے مطابق۔'
       : lang === 'tr'
       ? 'Yeşil (✓): Kur’an hattına uygun doğru telaffuz.'
+      : lang === 'fr'
+      ? 'Vert (✓) : Prononciation correcte conforme au texte coranique.'
       : 'الأخضر (✓): نطق صحيح ومطابق للرسم القرآني.',
     guideRed: lang === 'en'
       ? 'Red (✗): Pronunciation error with alert and button to hear Sheikh’s audio.'
@@ -183,6 +189,8 @@ export default function RecitationPracticeHub() {
       ? 'سرخ (✗): لفظ میں غلطی، تنبیہ اور شیخ سے صحیح تلفظ سننے کا بٹن۔'
       : lang === 'tr'
       ? 'Kırmızı (✗): Hatalı kelime uyarısı ve Şeyh’ten doğru telaffuzu dinleme butonu.'
+      : lang === 'fr'
+      ? 'Rouge (✗) : Erreur de prononciation avec alerte et bouton pour écouter le Cheikh.'
       : 'الأحمر (✗): خطأ في الكلمة مع تنبيه وزر للاستماع للنطق الصحيح من الشيخ.',
   };
 

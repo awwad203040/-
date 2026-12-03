@@ -336,6 +336,7 @@ export function getCompassCardinalName(bearing: number, lang: SupportedLanguage 
     en: ['North', 'Northeast', 'East', 'Southeast', 'South', 'Southwest', 'West', 'Northwest'],
     tr: ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'],
     ur: ['شمال', 'شمال مشرق', 'مشرق', 'جنوب مشرق', 'جنوب', 'جنوب مغرب', 'مغرب', 'شمال مغرب'],
+    fr: ['Nord', 'Nord-Est', 'Est', 'Sud-Est', 'Sud', 'Sud-Ouest', 'Ouest', 'Nord-Ouest'],
   };
 
   const list = names[lang] || names.ar;
@@ -393,7 +394,7 @@ function formatTime24(h: number): string {
 export function formatTime12(time24: string, lang: SupportedLanguage = 'ar'): string {
   const [hStr, mStr] = time24.split(':');
   const h24 = parseInt(hStr, 10);
-  if (lang === 'tr') {
+  if (lang === 'tr' || lang === 'fr') {
     return `${String(h24).padStart(2, '0')}:${mStr}`;
   }
   const suffix =
@@ -424,6 +425,7 @@ const LOCALE_MAP: Record<SupportedLanguage, { islamic: string; islamicFallback: 
   en: { islamic: 'en-US-u-ca-islamic-umalqura', islamicFallback: 'en-US-u-ca-islamic', gregorian: 'en-US' },
   ur: { islamic: 'ur-PK-u-ca-islamic-umalqura', islamicFallback: 'ur-PK-u-ca-islamic', gregorian: 'ur-PK' },
   tr: { islamic: 'tr-TR-u-ca-islamic-umalqura', islamicFallback: 'tr-TR-u-ca-islamic', gregorian: 'tr-TR' },
+  fr: { islamic: 'fr-FR-u-ca-islamic-umalqura', islamicFallback: 'fr-FR-u-ca-islamic', gregorian: 'fr-FR' },
 };
 
 export function getHijriDate(date?: Date, lang: SupportedLanguage = 'ar'): string {
@@ -588,7 +590,15 @@ export function getFullPrayerTimes(
   const remSec = remainingSec % 60;
 
   const dueNowLabel =
-    lang === 'en' ? 'Due Now' : lang === 'ur' ? 'ابھی وقت ہے' : lang === 'tr' ? 'Vakit Girdi' : 'حان الآن';
+    lang === 'en'
+      ? 'Due Now'
+      : lang === 'ur'
+        ? 'ابھی وقت ہے'
+        : lang === 'tr'
+          ? 'Vakit Girdi'
+          : lang === 'fr'
+            ? "C'est l'heure"
+            : 'حان الآن';
 
   const formattedRem =
     remainingSec <= 0
@@ -599,7 +609,9 @@ export function getFullPrayerTimes(
           ? `${remHours} گھ : ${remMinutes} م : ${remSec} س`
           : lang === 'tr'
             ? `${remHours} sa : ${remMinutes} dk : ${remSec} sn`
-            : `${remHours} س : ${remMinutes} د : ${remSec} ث`;
+            : lang === 'fr'
+              ? `${remHours}h : ${remMinutes}min : ${remSec}s`
+              : `${remHours} س : ${remMinutes} د : ${remSec} ث`;
 
   const resolvedCity = !settings.useGps && settings.cityId
     ? getLocalizedCityName(settings.cityId, lang)

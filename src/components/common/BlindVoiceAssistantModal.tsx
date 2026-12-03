@@ -44,6 +44,8 @@ export default function BlindVoiceAssistantModal({
       ? 'Dinliyorum... Bir sure veya radyo adı söyleyin'
       : lang === 'ur'
       ? 'میں سن رہا ہوں... سورۃ یا ریڈیو کا نام بولیں'
+      : lang === 'fr'
+      ? 'À l’écoute... dites le nom d’une sourate ou radio'
       : 'أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة'
   );
   const [permissionGranted, setPermissionGranted] = useState<boolean>(true);
@@ -79,6 +81,7 @@ export default function BlindVoiceAssistantModal({
     if (lang === 'en') return 'Listening now... speak a Surah or Radio name';
     if (lang === 'tr') return 'Dinliyorum... Bir sure veya radyo adı söyleyin';
     if (lang === 'ur') return 'میں سن رہا ہوں... سورۃ یا ریڈیو کا نام بولیں';
+    if (lang === 'fr') return 'À l’écoute... dites le nom d’une sourate ou radio';
     return 'أنا أستمع إليك الآن... تفضل بنطق اسم السورة أو الإذاعة';
   }, [lang]);
 
@@ -86,6 +89,7 @@ export default function BlindVoiceAssistantModal({
     if (lang === 'en') return 'Opening voice input...';
     if (lang === 'tr') return 'Sesli konuşma penceresi açılıyor...';
     if (lang === 'ur') return 'بولنے کے لیے ونڈو کھل رہی ہے...';
+    if (lang === 'fr') return 'Ouverture de la saisie vocale...';
     return 'جاري فتح نافذة التحدث...';
   }, [lang]);
 
@@ -93,6 +97,7 @@ export default function BlindVoiceAssistantModal({
     if (lang === 'en') return 'Your request was recognized successfully';
     if (lang === 'tr') return 'İsteğiniz başarıyla tanındı';
     if (lang === 'ur') return 'آپ کی درخواست کی کامیابی سے شناخت ہو گئی ہے';
+    if (lang === 'fr') return 'Votre demande a été reconnue avec succès';
     return 'تم التعرف على طلبك بنجاح';
   }, [lang]);
 
@@ -149,6 +154,8 @@ export default function BlindVoiceAssistantModal({
             ? 'Konuşmak için lütfen mikrofon izni verin'
             : lang === 'ur'
             ? 'بات کرنے کے لیے مائیکروفون کی اجازت دیں'
+            : lang === 'fr'
+            ? 'Veuillez autoriser le microphone pour parler'
             : 'يرجى منح صلاحية الميكروفون للتحدث';
           setStatusText(permMsg);
         } else {
@@ -164,25 +171,25 @@ export default function BlindVoiceAssistantModal({
 
     if (!started) {
       setIsListening(false);
-      setStatusText(lang === 'en' ? 'Click microphone to speak' : lang === 'tr' ? 'Konuşmak için mikrofona tıklayın' : lang === 'ur' ? 'بولنے کے لیے مائیکروفون دبائیں' : 'انقر على الميكروفون للتحدث');
+      setStatusText(lang === 'en' ? 'Click microphone to speak' : lang === 'tr' ? 'Konuşmak için mikrofona tıklayın' : lang === 'ur' ? 'بولنے کے لیے مائیکروفون دبائیں' : lang === 'fr' ? 'Appuyez sur le micro pour parler' : 'انقر على الميكروفون للتحدث');
     }
   }, [lang, getListeningPrompt, getOpeningPrompt, getRecognizedPrompt]);
 
   const handleRequestPermission = useCallback(async () => {
     triggerHaptic('tap');
-    const reqMsg = lang === 'en' ? 'Requesting microphone permission...' : lang === 'tr' ? 'Mikrofon izni isteniyor...' : lang === 'ur' ? 'مائیکروفون کی اجازت طلب کی جا رہی ہے...' : 'جاري طلب صلاحية الميكروفون...';
+    const reqMsg = lang === 'en' ? 'Requesting microphone permission...' : lang === 'tr' ? 'Mikrofon izni isteniyor...' : lang === 'ur' ? 'مائیکروفون کی اجازت طلب کی جا رہی ہے...' : lang === 'fr' ? 'Demande d’autorisation du microphone...' : 'جاري طلب صلاحية الميكروفون...';
     speakAccessibility(reqMsg);
     const granted = await requestNativeAudioPermission();
     if (granted) {
       setPermissionGranted(true);
       triggerHaptic('success');
-      const actMsg = lang === 'en' ? 'Microphone enabled, listening now...' : lang === 'tr' ? 'Mikrofon etkinleştirildi, dinliyorum...' : lang === 'ur' ? 'مائیکروفون فعال ہو گیا، سن رہا ہوں...' : 'تم تفعيل الميكروفون بنجاح، أستمع إليك الآن...';
+      const actMsg = lang === 'en' ? 'Microphone enabled, listening now...' : lang === 'tr' ? 'Mikrofon etkinleştirildi, dinliyorum...' : lang === 'ur' ? 'مائیکروفون فعال ہو گیا، سن رہا ہوں...' : lang === 'fr' ? 'Microphone activé, à l’écoute...' : 'تم تفعيل الميكروفون بنجاح، أستمع إليك الآن...';
       setStatusText(actMsg);
       speakAccessibility(actMsg, { force: true });
       startListeningSession(true);
     } else {
       setPermissionGranted(false);
-      const denMsg = lang === 'en' ? 'Please enable microphone permission in device settings' : lang === 'tr' ? 'Lütfen cihaz ayarlarından mikrofon iznini etkinleştirin' : lang === 'ur' ? 'براہ کرم ڈیوائس سیٹنگز سے مائیکروفون فعال کریں' : 'يرجى تفعيل صلاحية الميكروفون من إعدادات الهاتف';
+      const denMsg = lang === 'en' ? 'Please enable microphone permission in device settings' : lang === 'tr' ? 'Lütfen cihaz ayarlarından mikrofon iznini etkinleştirin' : lang === 'ur' ? 'براہ کرم ڈیوائس سیٹنگز سے مائیکروفون فعال کریں' : lang === 'fr' ? 'Veuillez activer le microphone dans les paramètres' : 'يرجى تفعيل صلاحية الميكروفون من إعدادات الهاتف';
       setStatusText(denMsg);
       speakAccessibility(denMsg);
       await openNativeAppSettings();
@@ -200,6 +207,8 @@ export default function BlindVoiceAssistantModal({
         ? 'Görme engelliler için Sesli Asistan açıldı'
         : lang === 'ur'
         ? 'نابینا افراد کے لیے صوتی معاون کھول دیا گیا ہے'
+        : lang === 'fr'
+        ? 'Assistant vocal pour non-voyants ouvert'
         : 'تم فتح المساعد الصوتي للمكفوفين';
       const greetingSpeech = lang === 'en'
         ? 'Voice assistant: please speak a Surah or Quran Radio name'
@@ -207,6 +216,8 @@ export default function BlindVoiceAssistantModal({
         ? 'Sesli asistan: lütfen bir sure veya Kuran radyosu adı söyleyin'
         : lang === 'ur'
         ? 'صوتی معاون: برائے مہربانی سورۃ یا قرآن ریڈیو کا نام بولیں'
+        : lang === 'fr'
+        ? 'Assistant vocal : veuillez dire le nom d’une sourate ou radio'
         : 'المساعد الصوتي، تفضل بنطق اسم السورة أو إذاعة القرآن الكريم';
 
       announceToScreenReader(openAnnouncement, true);
@@ -224,6 +235,8 @@ export default function BlindVoiceAssistantModal({
             ? 'Mikrofonu açmak için lütfen izin ver düğmesine tıklayın'
             : lang === 'ur'
             ? 'مائیکروفون چلانے کے لیے براہ کرم اجازت دینے والے بٹن پر کلک کریں'
+            : lang === 'fr'
+            ? 'Veuillez appuyer sur Autoriser pour activer le microphone'
             : 'يرجى النقر على زر منح الصلاحية لتشغيل الميكروفون';
           setStatusText(permReq);
           speakAccessibility(permReq, { force: true });
@@ -275,12 +288,14 @@ export default function BlindVoiceAssistantModal({
     ? ['Kehf Suresi', 'Mısır Kuran Radyosu', 'Suudi Kuran Radyosu', 'Alafasy Yasin Suresi', 'Kuran Radyoları', 'Nerede kaldım']
     : lang === 'ur'
     ? ['سورۃ الکہف', 'مصر قرآن ریڈیو', 'سعودی قرآن ریڈیو', 'سورۃ یس قاری عفاسی', 'قرآن ریڈیو', 'میں کہاں رکا تھا']
+    : lang === 'fr'
+    ? ['Sourate Al-Kahf', 'Radio Coran Égypte', 'Radio Coran Arabie', 'Sourate Ya-Sin par Alafasy', 'Radios du Coran', 'Où me suis-je arrêté']
     : ['سورة الكهف', 'إذاعة القرآن الكريم مصر', 'إذاعة السعودية', 'سورة يس بصوت العفاسي', 'إذاعات القرآن الكريم', 'أين توقفت'];
 
   const handleSampleClick = (cmd: string) => {
     stopVoiceListening();
     triggerHaptic('tap');
-    const reqPrompt = lang === 'en' ? `Requesting: ${cmd}` : lang === 'tr' ? `İsteniyor: ${cmd}` : lang === 'ur' ? `درخواست کی جا رہی ہے: ${cmd}` : `جاري طلب: ${cmd}`;
+    const reqPrompt = lang === 'en' ? `Requesting: ${cmd}` : lang === 'tr' ? `İsteniyor: ${cmd}` : lang === 'ur' ? `درخواست کی جا رہی ہے: ${cmd}` : lang === 'fr' ? `Demande : ${cmd}` : `جاري طلب: ${cmd}`;
     speakAccessibility(reqPrompt, { force: true });
     // Parse sample directly
     import('@/lib/voice-command-engine').then(({ parseVoiceCommand }) => {
@@ -379,6 +394,8 @@ export default function BlindVoiceAssistantModal({
                 ? 'Şöyle söyleyin: "Kehf Suresi" veya "Mısır Kuran Radyosu" veya "Kuran Radyoları"'
                 : lang === 'ur'
                 ? 'مثال کے طور پر بولیں: "سورۃ الکہف" یا "مصر قرآن ریڈیو" یا "قرآن ریڈیو"'
+                : lang === 'fr'
+                ? 'Dites par exemple : « Sourate Al-Kahf » ou « Radio Coran Égypte »'
                 : 'قل مثلاً: «سورة الكهف» أو «إذاعة القرآن الكريم مصر» أو «إذاعات القرآن»'}
             </p>
           )}
@@ -459,6 +476,8 @@ export default function BlindVoiceAssistantModal({
                 ? 'Telefonunuzda Ses Eşleme ayarları açılıyor...'
                 : lang === 'ur'
                 ? 'آپ کے فون میں وائس میچ کی ترتیبات کھولی جا رہی ہیں...'
+                : lang === 'fr'
+                ? 'Ouverture des paramètres Voice Match sur votre téléphone...'
                 : 'جاري فتح إعدادات بصمة الصوت في هاتفك...';
               speakAccessibility(voiceMatchMsg, { force: true });
               await requestNativeAudioPermission().catch(() => false);
@@ -490,6 +509,8 @@ export default function BlindVoiceAssistantModal({
                     ? 'Açılışta sesli asistan etkinleştirildi'
                     : lang === 'ur'
                     ? 'ایپ کھلنے پر صوتی معاون کا آغاز فعال ہو گیا ہے'
+                    : lang === 'fr'
+                    ? 'Assistant vocal activé au démarrage'
                     : 'تم تفعيل فتح المساعد الصوتي تلقائياً عند تشغيل التطبيق')
                 : (lang === 'en'
                     ? 'Auto launch disabled'
@@ -497,6 +518,8 @@ export default function BlindVoiceAssistantModal({
                     ? 'Otomatik başlatma devre dışı'
                     : lang === 'ur'
                     ? 'خودکار آغاز غیر فعال ہو گیا ہے'
+                    : lang === 'fr'
+                    ? 'Ouverture automatique désactivée'
                     : 'تم إيقاف الفتح التلقائي');
               speakAccessibility(autoLaunchMsg, { force: true });
             }}

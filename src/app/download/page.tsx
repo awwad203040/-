@@ -55,7 +55,7 @@ export default function DownloadPage() {
         <div className="relative">
           <img
             src="/logo.png"
-            alt={lang === 'en' ? 'Anis Al-Mihrab logo' : lang === 'tr' ? 'Enîsü’l-Mihrâb logosu' : lang === 'ur' ? 'لوگو انیس المحراب' : 'شعار أنيس المحراب - نور وهدى'}
+            alt={lang === 'en' ? 'Anis Al-Mihrab logo' : lang === 'tr' ? 'Enîsü’l-Mihrâb logosu' : lang === 'ur' ? 'لوگو انیس المحراب' : lang === 'fr' ? 'Logo Anis Al-Mihrab' : 'شعار أنيس المحراب - نور وهدى'}
             className="w-24 h-24 rounded-3xl border-3 border-[#C8A85B] shadow-xl object-cover"
           />
           <div className="absolute -bottom-2 -right-2 bg-[#C8A85B] text-[#123B2A] rounded-full p-1.5 shadow-md">
@@ -72,6 +72,8 @@ export default function DownloadPage() {
               ? 'Enîsü’l-Mihrâb Uygulaması'
               : lang === 'ur'
               ? 'تطبيق أَنِيس المِحْرَاب'
+              : lang === 'fr'
+              ? 'Application Anis Al-Mihrab'
               : 'تطبيق أَنِيس المِحْرَاب - نور وهدى'}
           </h1>
           <p className="text-xs text-[#C8A85B] font-medium">
@@ -81,6 +83,8 @@ export default function DownloadPage() {
               ? 'Kur’an-ı Kerim • Meşhur Kâriler • Arka Planda Sesli Zikirler'
               : lang === 'ur'
               ? 'مصحف شریف • قراء کی تلاوت • بیک گراؤنڈ صوتی اذکار'
+              : lang === 'fr'
+              ? 'Saint Coran • Grands Récitateurs • Invocations vocales en arrière-plan'
               : 'المصحف الشريف • تلاوات المشايخ • الأذكار الصوتية في الخلفية'}
           </p>
         </div>
@@ -97,6 +101,8 @@ export default function DownloadPage() {
                   ? 'Uygulama indirmesi cihazınızda başladı!'
                   : lang === 'ur'
                   ? 'آپ کے موبائل پر ایپ کا ڈاؤن لوڈ شروع ہو چکا ہے!'
+                  : lang === 'fr'
+                  ? 'Le téléchargement de l’application a commencé sur votre appareil !'
                   : 'بدأ تنزيل التطبيق الآن على جوالك!'}
               </span>
             </div>
@@ -110,6 +116,8 @@ export default function DownloadPage() {
                   ? `Otomatik indirme (${countdown}) saniye içinde başlıyor...`
                   : lang === 'ur'
                   ? `خودکار ڈاؤن لوڈ (${countdown}) سیکنڈ میں شروع ہو رہا ہے...`
+                  : lang === 'fr'
+                  ? `Téléchargement automatique dans (${countdown}) secondes...`
                   : `جاري بدء التنزيل التلقائي خلال (${countdown}) ثوانٍ...`}
               </span>
             </div>
@@ -121,6 +129,8 @@ export default function DownloadPage() {
               ? 'Android cihazlar için güncel resmi APK dosyası'
               : lang === 'ur'
               ? 'اینڈرائیڈ آلات کے لیے آفیشل اپ ڈیٹ شدہ APK فائل'
+              : lang === 'fr'
+              ? 'Fichier APK officiel mis à jour pour les appareils Android'
               : 'ملف APK الرسمي المحدث لأجهزة الأندرويد'}
           </p>
         </div>
@@ -140,6 +150,8 @@ export default function DownloadPage() {
                 ? 'İndirme otomatik başlamadıysa buraya tıklayın'
                 : lang === 'ur'
                 ? 'اگر خودکار ڈاؤن لوڈ شروع نہ ہو تو یہاں کلک کریں'
+                : lang === 'fr'
+                ? 'Cliquez ici si le téléchargement ne démarre pas automatiquement'
                 : 'اضغط هنا إذا لم يبدأ التنزيل تلقائياً'}
             </span>
           </button>
@@ -156,6 +168,8 @@ export default function DownloadPage() {
                 ? 'Veya uygulamayı doğrudan tarayıcıda açın'
                 : lang === 'ur'
                 ? 'یا براؤزر کے ذریعے براہِ راست ایپ کھولیں'
+                : lang === 'fr'
+                ? 'Ou parcourir directement dans le navigateur'
                 : 'أو تصفح التطبيق مباشرة عبر المتصفح'}
             </span>
           </Link>
@@ -172,6 +186,8 @@ export default function DownloadPage() {
                 ? 'İndirme tamamlandıktan sonra kurulum adımları:'
                 : lang === 'ur'
                 ? 'ڈاؤن لوڈ مکمل ہونے کے بعد انسٹالیشن کے مراحل:'
+                : lang === 'fr'
+                ? 'Étapes d’installation après le téléchargement :'
                 : 'خطوات التثبيت بعد انتهاء التحميل:'}
             </span>
           </p>
@@ -185,6 +201,8 @@ export default function DownloadPage() {
                   ? 'Bildirim çubuğunu aşağı kaydırın ve inen dosyaya dokunun: Anis-AlMihrab.apk.'
                   : lang === 'ur'
                   ? 'نوٹیفکیشن بار نیچے کھینچیں اور مکمل فائل پر کلک کریں: Anis-AlMihrab.apk۔'
+                  : lang === 'fr'
+                  ? 'Faites glisser la barre de notifications et appuyez sur : Anis-AlMihrab.apk.'
                   : 'اسحب شريط الإشعارات واضغط على الملف المكتمل: Anis-AlMihrab.apk.'}
               </span>
             </div>
@@ -197,6 +215,8 @@ export default function DownloadPage() {
                   ? '"Yükle" ardından "Aç"a dokunun.'
                   : lang === 'ur'
                   ? '"انسٹال" اور پھر "اوپن" پر کلک کریں۔'
+                  : lang === 'fr'
+                  ? 'Appuyez sur « Installer » puis « Ouvrir ».'
                   : 'اضغط على «تثبيت» (Install) ثم «فتح» (Open).'}
               </span>
             </div>
@@ -209,6 +229,8 @@ export default function DownloadPage() {
                   ? 'Kur’an okuma ilerlemeniz korunacak ve arka planda sesli zikirler otomatik çalışacaktır!'
                   : lang === 'ur'
                   ? 'قرآن کریم میں آپ کی تمام پیشرفت محفوظ رہے گی اور بیک گراؤنڈ صوتی اذکار خودکار کام کریں گے!'
+                  : lang === 'fr'
+                  ? 'Votre progression de lecture est enregistrée et les invocations en arrière-plan fonctionnent automatiquement !'
                   : 'سيتم حفظ كل تقدمك في المصحف وتعمل الأذكار الصوتية في الخلفية تلقائياً!'}
               </span>
             </div>
@@ -223,6 +245,8 @@ export default function DownloadPage() {
             ? 'Merhum anne-babam ve tüm Müslümanlar için sadaka-i cariyedir'
             : lang === 'ur'
             ? 'میرے والدین (اللہ ان پر رحم فرمائے) اور تمام مسلمانوں کے لیے صدقہ جاریہ'
+            : lang === 'fr'
+            ? 'Aumône continue pour mes parents (qu’Allah leur fasse miséricorde) et pour tous les musulmans'
             : 'صدقة جارية لوالديَّ رحمهما الله ولجميع المسلمين'}
         </div>
       </div>

@@ -167,6 +167,8 @@ public class PrayerFlipToMuteHelper implements SensorEventListener {
                     msg = "فون الٹنے پر اذان خاموش ہو گئی 📱";
                 } else if ("tr".equals(lang)) {
                     msg = "Telefon ters çevrilerek ezan sesi durduruldu 📱";
+                } else if ("fr".equals(lang)) {
+                    msg = "Adhan coupé en retournant le téléphone 📱";
                 }
                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
             } catch (Exception ignored) {}

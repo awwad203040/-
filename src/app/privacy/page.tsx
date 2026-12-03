@@ -180,6 +180,49 @@ export default function PrivacyPolicyPage() {
         'Gizlilik politikası veya Noor Al-Quran hakkında herhangi bir sorunuz varsa bizimle iletişime geçebilirsiniz:',
       backHome: 'Ana Sayfaya Geri Dön',
     },
+    fr: {
+      title: 'Politique de confidentialité — Application Anis Al-Mihrab',
+      subtitle: 'Politique de confidentialité et protection des données',
+      lastUpdated: 'Dernière mise à jour : Novembre 2026',
+      introTitle: 'Introduction et engagement de confidentialité',
+      introText:
+        '« Anis Al-Mihrab - Noor & Huda » est une application islamique 100 % gratuite et sans aucune publicité, développée comme aumône continue (Sadaqah Jariyah) au service du Saint Coran et des musulmans du monde entier. Nous nous engageons pleinement à protéger la vie privée et la sécurité de nos utilisateurs.',
+      dataTitle: 'Collecte et utilisation des données',
+      dataHighlight: 'Nous ne collectons, ne partageons, ne suivons ni ne vendons aucune donnée personnelle.',
+      dataItems: [
+        'Progression de lecture et signets : votre position de lecture, marque-page de Khatmah et notes personnelles sont enregistrés uniquement en local sur votre appareil (LocalStorage / IndexedDB) et ne sont jamais envoyés à un serveur externe.',
+        'Lecture et audio hors ligne : lorsque vous téléchargez des pages du Coran ou des récitations pour un usage hors ligne, les fichiers restent stockés uniquement sur votre appareil.',
+      ],
+      permsTitle: 'Autorisations demandées et utilisation',
+      perms: [
+        {
+          name: '1. Accès Internet (INTERNET & ACCESS_NETWORK_STATE) :',
+          desc: 'Utilisé uniquement pour lire les récitations du Saint Coran depuis des sources officielles vérifiées, diffuser les radios coraniques et télécharger les pages du Mushaf.',
+        },
+        {
+          name: '2. Service en arrière-plan (FOREGROUND_SERVICE & WAKE_LOCK) :',
+          desc: 'Utilisé pour assurer la lecture continue des récitations, radios et invocations du matin et du soir même lorsque l’écran est verrouillé.',
+        },
+        {
+          name: '3. Notifications et alarmes exactes (POST_NOTIFICATIONS & SCHEDULE_EXACT_ALARM) :',
+          desc: 'Utilisé pour les notifications précises d’Adhan et horaires de prière, les rappels d’invocations et le rappel de sourate Al-Kahf le vendredi.',
+        },
+        {
+          name: '4. Microphone (RECORD_AUDIO - Optionnel) :',
+          desc: 'Utilisé uniquement lors de l’activation de l’assistant vocal pour non-voyants ou de la correction de récitation. Aucun enregistrement audio n’est stocké ni envoyé à des serveurs distants.',
+        },
+      ],
+      childrenTitle: 'Confidentialité des enfants (Conforme COPPA)',
+      childrenText:
+        'Anis Al-Mihrab convient à tous les âges, y compris aux enfants et aux familles. Il ne contient aucune publicité, ne collecte aucune donnée et respecte les normes de protection des mineurs.',
+      securityTitle: 'Services tiers et sécurité',
+      securityText:
+        'L’application s’appuie sur des sources islamiques fiables telles que le Complexe du Roi Fahd, Quran Foundation et EveryAyah. Toutes les communications réseau sont chiffrées via HTTPS.',
+      contactTitle: 'Contact et questions',
+      contactText:
+        'Si vous avez des questions concernant cette politique de confidentialité ou l’application Anis Al-Mihrab, veuillez nous contacter par e-mail :',
+      backHome: 'Retour à la page d’accueil',
+    },
   };
 
   const current = content[lang] || content.ar;
@@ -189,6 +232,7 @@ export default function PrivacyPolicyPage() {
     { code: 'en' as const, label: 'English' },
     { code: 'ur' as const, label: 'اردو' },
     { code: 'tr' as const, label: 'Türkçe' },
+    { code: 'fr' as const, label: 'Français' },
   ];
 
   return (
@@ -198,7 +242,7 @@ export default function PrivacyPolicyPage() {
     >
       <div className="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-2 border-[#C8A85B]/40 space-y-6">
         {/* Language Quick Switcher */}
-        <div className="flex items-center justify-center gap-1.5 p-1 rounded-2xl bg-[#123B2A]/5 border border-[#C8A85B]/30 max-w-sm mx-auto">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 p-1 rounded-2xl bg-[#123B2A]/5 border border-[#C8A85B]/30 max-w-md mx-auto">
           {languages.map((l) => (
             <button
               key={l.code}

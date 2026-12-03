@@ -240,7 +240,7 @@ export default function PageNavigator({
                     {t('page_navigator_title')}
                   </h3>
                   <p className="text-[11px] text-white/70">
-                    {t('page')} {currentPage} {currentSurahOnPage ? `(${t('surah')} ${lang === 'en' ? currentSurahOnPage.englishName : currentSurahOnPage.name})` : ''}
+                    {t('page')} {currentPage} {currentSurahOnPage ? `(${formatSurahLabel(currentSurahOnPage.number, lang)})` : ''}
                   </p>
                 </div>
               </div>

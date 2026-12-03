@@ -62,9 +62,9 @@ function getSalatukActivePrayer(
   let subText: string;
 
   const nextPrefix =
-    lang === 'en' ? 'Next Prayer:' : lang === 'ur' ? 'اگلی نماز:' : lang === 'tr' ? 'Sonraki Vakit:' : 'الصلاة القادمة:';
+    lang === 'en' ? 'Next Prayer:' : lang === 'ur' ? 'اگلی نماز:' : lang === 'tr' ? 'Sonraki Vakit:' : lang === 'fr' ? 'Prochaine prière :' : 'الصلاة القادمة:';
   const prevPrefix =
-    lang === 'en' ? 'Previous Prayer:' : lang === 'ur' ? 'پچھلی نماز:' : lang === 'tr' ? 'Önceki Vakit:' : 'الصلاة السابقة:';
+    lang === 'en' ? 'Previous Prayer:' : lang === 'ur' ? 'پچھلی نماز:' : lang === 'tr' ? 'Önceki Vakit:' : lang === 'fr' ? 'Prière précédente :' : 'الصلاة السابقة:';
 
   // For the first 1 hour after Adhan (elapsedSec < 3600):
   // Show elapsed time since Adhan with '+' in red
@@ -326,7 +326,9 @@ export function usePrayerTimes() {
                       ? 'اذان کا وقت ہو گیا ہے (بآوازِ شیخ محمد جازی)'
                       : lang === 'tr'
                         ? 'Ezan vakti geldi (Şeyh Muhammed Cazi)'
-                        : 'حان موعد الأذان بصوت الشيخ محمد جازي';
+                        : lang === 'fr'
+                          ? "C'est l'heure de l'Adhan (Récité par Cheikh Mohamed Jazi)"
+                          : 'حان موعد الأذان بصوت الشيخ محمد جازي';
                 const webBody = `${prayer.name} . ${formatTime12Clean(prayer.time)} • ${adhanDueText}`;
 
                 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -360,7 +362,9 @@ export function usePrayerTimes() {
                     ? `اب ${prayer.name} کی اذان کا وقت ہو گیا ہے`
                     : lang === 'tr'
                       ? `${prayer.name} ezan vakti geldi`
-                      : `حان الآن موعد أذان صلاة ${prayer.name}`;
+                      : lang === 'fr'
+                        ? `C'est maintenant l'heure de l'Adhan de ${prayer.name}`
+                        : `حان الآن موعد أذان صلاة ${prayer.name}`;
               announceToScreenReader(adhanSrText);
             }
             break;
@@ -428,7 +432,9 @@ export function usePrayerTimes() {
             ? 'نماز کے درست اوقات کے لیے آپ کا مقام معلوم کیا جا رہا ہے'
             : activeLang === 'tr'
               ? 'Doğru namaz vakitleri için konumunuz belirleniyor'
-              : 'جاري تحديد موقعك الجغرافي لحساب مواقيت الصلاة بدقة';
+              : activeLang === 'fr'
+                ? 'Détection de votre position géographique pour des horaires précis'
+                : 'جاري تحديد موقعك الجغرافي لحساب مواقيت الصلاة بدقة';
       speakAccessibility(gpsDetectingMsg);
     }
 
@@ -459,7 +465,9 @@ export function usePrayerTimes() {
               ? `آپ کا مقام متعین ہو گیا: ${locLocalized}`
               : activeLang === 'tr'
                 ? `Konumunuz belirlendi: ${locLocalized}`
-                : `تم تحديد موقعك: ${locLocalized}`;
+                : activeLang === 'fr'
+                  ? `Position détectée : ${locLocalized}`
+                  : `تم تحديد موقعك: ${locLocalized}`;
         speakAccessibility(locDoneMsg);
         announceToScreenReader(locDoneMsg);
       }
@@ -511,7 +519,9 @@ export function usePrayerTimes() {
             ? `انٹرنیٹ دستیاب نہ ہونے کی وجہ سے ${fallbackCity} کا وقت استعمال کیا جا رہا ہے`
             : activeLang === 'tr'
               ? `Ağ bağlantısı olmadığı için ${fallbackCity} vakitleri kullanılıyor`
-              : `تم الاعتماد على توقيت ${fallbackCity} لعدم توفر شبكة`;
+              : activeLang === 'fr'
+                ? `Utilisation des horaires enregistrés pour ${fallbackCity} (hors ligne)`
+                : `تم الاعتماد على توقيت ${fallbackCity} لعدم توفر شبكة`;
       setGpsError(offlineMsg);
       triggerHaptic('alert');
       setTimeout(() => setGpsError(null), 5000);
@@ -543,7 +553,9 @@ export function usePrayerTimes() {
           ? `منتخب کردہ شہر: ${localizedName}`
           : activeLang === 'tr'
             ? `Seçilen şehir: ${localizedName}`
-            : `تم اختيار مدينة ${localizedName}`;
+            : activeLang === 'fr'
+              ? `Ville sélectionnée : ${localizedName}`
+              : `تم اختيار مدينة ${localizedName}`;
     speakAccessibility(selectedMsg);
     announceToScreenReader(selectedMsg);
   }, []);

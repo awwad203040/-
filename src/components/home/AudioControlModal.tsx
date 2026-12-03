@@ -173,8 +173,8 @@ export default function AudioControlModal({
                 )}
                 <span className="text-xs font-bold text-white/90 truncate">
                   {isPlaying
-                    ? (lang === 'en' ? 'Playing now' : lang === 'tr' ? 'Şu an çalıyor' : lang === 'ur' ? 'ابھی چل رہا ہے' : 'جاري الاستماع الآن')
-                    : (lang === 'en' ? 'Ready to play' : lang === 'tr' ? 'Dinlemeye hazır' : lang === 'ur' ? 'سننے کے لیے تیار' : 'جاهز للاستماع')}
+                    ? (lang === 'en' ? 'Playing now' : lang === 'tr' ? 'Şu an çalıyor' : lang === 'ur' ? 'ابھی چل رہا ہے' : lang === 'fr' ? 'Lecture en cours' : 'جاري الاستماع الآن')
+                    : (lang === 'en' ? 'Ready to play' : lang === 'tr' ? 'Dinlemeye hazır' : lang === 'ur' ? 'سننے کے لیے تیار' : lang === 'fr' ? 'Prêt à lire' : 'جاهز للاستماع')}
                 </span>
                 {isPlaying && (
                   <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30 font-bold shrink-0">
@@ -255,7 +255,7 @@ export default function AudioControlModal({
               <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-[11px] text-amber-200 flex items-center gap-2">
                 <span className="text-sm">📻</span>
                 <span className="leading-relaxed">
-                  <strong>{lang === 'en' ? 'Rare Radio Recordings of Sheikh Muhammad Rifat:' : lang === 'tr' ? 'Şeyh Muhammed Rifat’ın Nadir Radyo Kayıtları:' : lang === 'ur' ? 'شیخ محمد رفعت کی نایاب ریڈیو ریکارڈنگز:' : 'التسجيلات الإذاعية النادرة للشيخ محمد رفعت:'}</strong> {lang === 'en' ? 'Only 31 surahs available from Egyptian Radio archive (due to his passing in 1950 before recording the full studio mushaf).' : lang === 'tr' ? 'Mısır Radyosu arşivinde sadece 31 sure mevcuttur.' : lang === 'ur' ? 'مصری ریڈیو کے ریکارڈ سے صرف 31 سورتیں دستیاب ہیں۔' : 'متوفر 31 سورة فقط للإذاعة المصرية (بسبب وفاته 1950 قبل تسجيل المصحف كاملاً). السور الأخرى غير مسجلة.'}
+                  <strong>{lang === 'en' ? 'Rare Radio Recordings of Sheikh Muhammad Rifat:' : lang === 'tr' ? 'Şeyh Muhammed Rifat’ın Nadir Radyo Kayıtları:' : lang === 'ur' ? 'شیخ محمد رفعت کی نایاب ریڈیو ریکارڈنگز:' : lang === 'fr' ? 'Enregistrements radio rares de Cheikh Muhammad Rifat :' : 'التسجيلات الإذاعية النادرة للشيخ محمد رفعت:'}</strong> {lang === 'en' ? 'Only 31 surahs available from Egyptian Radio archive (due to his passing in 1950 before recording the full studio mushaf).' : lang === 'tr' ? 'Mısır Radyosu arşivinde sadece 31 sure mevcuttur.' : lang === 'ur' ? 'مصری ریڈیو کے ریکارڈ سے صرف 31 سورتیں دستیاب ہیں۔' : lang === 'fr' ? 'Seulement 31 sourates disponibles dans les archives de la radio égyptienne.' : 'متوفر 31 سورة فقط للإذاعة المصرية (بسبب وفاته 1950 قبل تسجيل المصحف كاملاً). السور الأخرى غير مسجلة.'}
                 </span>
               </div>
             )}
@@ -301,6 +301,8 @@ export default function AudioControlModal({
                           ? `${surahNameStr} Suresi Şeyh Muhammed Rifat radyo arşivinde mevcut değildir (sadece 31 sure mevcuttur).`
                           : lang === 'ur'
                           ? `سورۃ ${surahNameStr} شیخ محمد رفعت کے نایاب ریڈیو ریکارڈ میں دستیاب نہیں ہے (صرف 31 سورتیں دستیاب ہیں)۔`
+                          : lang === 'fr'
+                          ? `La sourate ${surahNameStr} n'est pas disponible dans les archives radio rares de Cheikh Muhammad Rifat (31 sourates disponibles).`
                           : `سورة ${SURAH_METADATA[sNum]?.name || sNum} غير متوفرة ضمن التسجيلات الإذاعية النادرة للشيخ محمد رفعت (متوفر 31 سورة فقط).`
                       );
                       return;
@@ -319,8 +321,8 @@ export default function AudioControlModal({
                       >
                         {selectedReciterId === 114
                           ? isAvail
-                            ? `📻 ${s.number}. ${formatSurahLabel(s.number, lang)} (${lang === 'en' ? 'Available' : lang === 'tr' ? 'Mevcut' : lang === 'ur' ? 'دستیاب' : 'متوفرة'})`
-                            : `⚠️ ${s.number}. ${formatSurahLabel(s.number, lang)} (${lang === 'en' ? 'Not recorded' : lang === 'tr' ? 'Kayıt yok' : lang === 'ur' ? 'غیر ریکارڈ شدہ' : 'غير مسجلة بالإذاعة'})`
+                            ? `📻 ${s.number}. ${formatSurahLabel(s.number, lang)} (${lang === 'en' ? 'Available' : lang === 'tr' ? 'Mevcut' : lang === 'ur' ? 'دستیاب' : lang === 'fr' ? 'Disponible' : 'متوفرة'})`
+                            : `⚠️ ${s.number}. ${formatSurahLabel(s.number, lang)} (${lang === 'en' ? 'Not recorded' : lang === 'tr' ? 'Kayıt yok' : lang === 'ur' ? 'غیر ریکارڈ شدہ' : lang === 'fr' ? 'Non enregistré' : 'غير مسجلة بالإذاعة'})`
                           : `${s.number}. ${formatSurahLabel(s.number, lang)}${lang !== 'ar' ? ` (${s.name})` : ''}`}
                       </option>
                     );
@@ -361,7 +363,7 @@ export default function AudioControlModal({
                   : 'bg-white/10 text-white/70 border-white/20 hover:bg-white/20'
               }`}
             >
-              {autoPlayNext ? `✓ ${t('active', 'مفعّل')}` : (lang === 'en' ? 'Disabled' : lang === 'tr' ? 'Kapalı' : lang === 'ur' ? 'معطل' : 'معطّل')}
+              {autoPlayNext ? `✓ ${t('active', 'مفعّل')}` : (lang === 'en' ? 'Disabled' : lang === 'tr' ? 'Kapalı' : lang === 'ur' ? 'معطل' : lang === 'fr' ? 'Désactivé' : 'معطّل')}
             </button>
           </div>
 
@@ -542,6 +544,8 @@ export default function AudioControlModal({
                           ? `💡 Her ayet ayrı ayrı ${rangeRepeatCount === 999 ? 'sürekli ∞' : `${rangeRepeatCount} kez`} tekrarlanacak, sonra otomatik olarak ${ayahRangeEnd}. ayete geçecektir.`
                           : lang === 'ur'
                           ? `💡 ہر آیت ${rangeRepeatCount === 999 ? 'مسلسل ∞' : `${rangeRepeatCount} بار`} الگ الگ دہرائی جائے گی، پھر خود بخود آیت ${ayahRangeEnd} تک جائے گی۔`
+                          : lang === 'fr'
+                          ? `💡 Chaque verset sera répété individuellement ${rangeRepeatCount === 999 ? 'en continu ∞' : `${rangeRepeatCount} fois`}, puis passera automatiquement au verset ${ayahRangeEnd}.`
                           : `💡 سيتم تكرار كل آية ${rangeRepeatCount === 999 ? 'بشكل مستمر ∞' : rangeRepeatCount + ' مرات'} على حدة، ثم الانتقال تلقائياً للآية التالية حتى الآية ${ayahRangeEnd}.`)
                       : (lang === 'en'
                           ? `💡 Verses from ${ayahRangeStart} to ${ayahRangeEnd} will play together, repeating the full passage ${rangeRepeatCount === 999 ? 'continuously ∞' : `${rangeRepeatCount} times`}.`
@@ -549,6 +553,8 @@ export default function AudioControlModal({
                           ? `💡 ${ayahRangeStart} ile ${ayahRangeEnd} arasındaki ayetler birlikte okunacak ve tüm bölüm ${rangeRepeatCount === 999 ? 'sürekli ∞' : `${rangeRepeatCount} kez`} tekrarlanacaktır.`
                           : lang === 'ur'
                           ? `💡 آیات ${ayahRangeStart} سے ${ayahRangeEnd} تک ایک ساتھ پڑھی جائیں گی، پھر پورا حصہ ${rangeRepeatCount === 999 ? 'مسلسل ∞' : `${rangeRepeatCount} بار`} دہرایا جائے گا۔`
+                          : lang === 'fr'
+                          ? `💡 Les versets ${ayahRangeStart} à ${ayahRangeEnd} seront lus ensemble en boucle ${rangeRepeatCount === 999 ? 'en continu ∞' : `${rangeRepeatCount} fois`}.`
                           : `💡 سيتم سرد الآيات من ${ayahRangeStart} إلى ${ayahRangeEnd} معاً، ثم إعادة كامل المقطع ${rangeRepeatCount === 999 ? 'باستمرار ∞' : rangeRepeatCount + ' مرات'}.`)}
                   </p>
                 </div>

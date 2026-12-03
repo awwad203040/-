@@ -29,7 +29,9 @@ export default function AthkarToast({
         ? 'صوتی ذکرِ الٰہی'
         : lang === 'tr'
           ? 'Sesli Zikir'
-          : 'ذكر صوتي مبارك';
+          : lang === 'fr'
+            ? 'Rappel vocal'
+            : 'ذكر صوتي مبارك';
   const virtueLabel =
     lang === 'en'
       ? 'Virtue: '
@@ -37,7 +39,9 @@ export default function AthkarToast({
         ? 'فضیلت: '
         : lang === 'tr'
           ? 'Fazileti: '
-          : 'فضل الذكر: ';
+          : lang === 'fr'
+            ? 'Mérite : '
+            : 'فضل الذكر: ';
   const replayLabel =
     lang === 'en'
       ? '🔊 Replay'
@@ -45,7 +49,9 @@ export default function AthkarToast({
         ? '🔊 دوبارہ سنیں'
         : lang === 'tr'
           ? '🔊 Tekrar Dinle'
-          : '🔊 إعادة الاستماع';
+          : lang === 'fr'
+            ? '🔊 Réécouter'
+            : '🔊 إعادة الاستماع';
   const closeAria =
     lang === 'en'
       ? 'Dismiss reminder'
@@ -53,7 +59,9 @@ export default function AthkarToast({
         ? 'اطلاع بند کریں'
         : lang === 'tr'
           ? 'Bildirimi kapat'
-          : 'إغلاق التنبيه';
+          : lang === 'fr'
+            ? 'Fermer la notification'
+            : 'إغلاق التنبيه';
 
   return (
     <div

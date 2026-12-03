@@ -222,7 +222,7 @@ export default function SettingsPanel({
         {/* App Language Selector */}
         <div className="mb-6">
           <label className="block text-sm font-medium mb-2" style={{ color: '#17231D', fontFamily: "'Tajawal', sans-serif" }}>
-            {t('language', 'لغة التطبيق')} / Language / زبان / Dil
+            {t('language', 'لغة التطبيق')} / Language / زبان / Dil / Langue
           </label>
           <div className="grid grid-cols-2 gap-2">
             {SUPPORTED_LANGUAGES.map((item) => (

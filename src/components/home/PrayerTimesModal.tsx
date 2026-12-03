@@ -553,8 +553,8 @@ export default function PrayerTimesModal({
                           className="cursor-pointer text-[10px] sm:text-xs p-0.5 hover:scale-110 transition active:scale-95"
                           title={
                             isAdhanActive
-                              ? (lang === 'en' ? `${p.name} Adhan active` : lang === 'ur' ? `${p.name} اذان فعال` : lang === 'tr' ? `${p.name} ezanı aktif` : `أذان ${p.name} مفعل`)
-                              : (lang === 'en' ? `${p.name} Adhan disabled` : lang === 'ur' ? `${p.name} اذان بند` : lang === 'tr' ? `${p.name} ezanı kapalı` : `أذان ${p.name} معطل`)
+                              ? (lang === 'en' ? `${p.name} Adhan active` : lang === 'ur' ? `${p.name} اذان فعال` : lang === 'tr' ? `${p.name} ezanı aktif` : lang === 'fr' ? `Adhan de ${p.name} activé` : `أذان ${p.name} مفعل`)
+                              : (lang === 'en' ? `${p.name} Adhan disabled` : lang === 'ur' ? `${p.name} اذان بند` : lang === 'tr' ? `${p.name} ezanı kapalı` : lang === 'fr' ? `Adhan de ${p.name} désactivé` : `أذان ${p.name} معطل`)
                           }
                           aria-label={`Toggle ${p.name} Adhan`}
                         >
@@ -912,7 +912,7 @@ export default function PrayerTimesModal({
                       fontWeight="bold"
                       fill="#EF4444"
                     >
-                      {lang === 'en' ? 'N' : lang === 'tr' ? 'K' : 'ش'}
+                      {lang === 'en' ? 'N' : lang === 'tr' ? 'K' : lang === 'fr' ? 'N' : 'ش'}
                     </text>
                   </g>
 
@@ -927,7 +927,7 @@ export default function PrayerTimesModal({
                       fontWeight="bold"
                       fill="#C8A85B"
                     >
-                      {lang === 'en' ? 'E' : lang === 'tr' ? 'D' : lang === 'ur' ? 'م' : 'ق'}
+                      {lang === 'en' ? 'E' : lang === 'tr' ? 'D' : lang === 'ur' ? 'م' : lang === 'fr' ? 'E' : 'ق'}
                     </text>
                   </g>
 
@@ -943,7 +943,7 @@ export default function PrayerTimesModal({
                       fontWeight="bold"
                       fill="#94A3B8"
                     >
-                      {lang === 'en' ? 'S' : lang === 'tr' ? 'G' : 'ج'}
+                      {lang === 'en' ? 'S' : lang === 'tr' ? 'G' : lang === 'fr' ? 'S' : 'ج'}
                     </text>
                   </g>
 
@@ -958,7 +958,7 @@ export default function PrayerTimesModal({
                       fontWeight="bold"
                       fill="#C8A85B"
                     >
-                      {lang === 'en' ? 'W' : lang === 'tr' ? 'B' : lang === 'ur' ? 'م' : 'غ'}
+                      {lang === 'en' ? 'W' : lang === 'tr' ? 'B' : lang === 'ur' ? 'م' : lang === 'fr' ? 'O' : 'غ'}
                     </text>
                   </g>
 
@@ -1076,7 +1076,7 @@ export default function PrayerTimesModal({
                   {prayerData.distanceToKaabaKm.toLocaleString()}
                 </span>
                 <span className="text-[10px] text-emerald-300 font-bold">
-                  {lang === 'en' ? 'km' : lang === 'tr' ? 'km' : 'كم'}
+                  {lang === 'en' ? 'km' : lang === 'tr' ? 'km' : lang === 'fr' ? 'km' : 'كم'}
                 </span>
               </div>
 

@@ -914,14 +914,15 @@ interface ExtractedRepeatAndRange {
 }
 
 function extractRepeatAndRangeFromSpeech(normalized: string, latinNorm: string): ExtractedRepeatAndRange {
+  const latinAscii = latinNorm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let working = normalized;
   let hasRepeatIntent = /(?:^|\s)(?:كرر|كررها|كررلي|كرر لي|تكرار|تكرير|اعاده|اعد|ردد|حفظ)(?:\s|$)/.test(working) ||
-    /\b(?:repeat|loop|times)\b/.test(latinNorm);
+    /\b(?:repeat|loop|times|repeter|repete|repetez|boucle|fois)\b/.test(latinAscii);
 
-  const isClipRepeat = /(?:المقطع|مقطع)/.test(working);
-  const isAyahRepeat = /(?:ايه|الايه|ايات|الايات)/.test(working);
+  const isClipRepeat = /(?:المقطع|مقطع)/.test(working) || /\b(?:passage|clip|extrait)\b/.test(latinAscii);
+  const isAyahRepeat = /(?:ايه|الايه|ايات|الايات)/.test(working) || /\b(?:ayah|verse|verset|versets)\b/.test(latinAscii);
   const repeatMode: 'each_verse' | 'whole_range' =
-    /(?:كل\s+ايه|لكل\s+ايه|ايه\s+بايه|كل\s+آية|each\s+verse)/.test(working + ' ' + latinNorm)
+    /(?:كل\s+ايه|لكل\s+ايه|ايه\s+بايه|كل\s+آية|each\s+verse|chaque\s+verset|verset\s+par\s+verset)/.test(working + ' ' + latinAscii)
       ? 'each_verse'
       : 'whole_range';
 
@@ -930,7 +931,7 @@ function extractRepeatAndRangeFromSpeech(normalized: string, latinNorm: string):
   let famousSurahHint: number | undefined;
 
   // 1. آية الكرسي
-  if (/ايه\s+الكرسي/.test(working)) {
+  if (/ايه\s+الكرسي/.test(working) || /(?:ayat|ayah|verset)\s+(?:al\s+)?kursi/.test(latinAscii)) {
     ayahStart = 255;
     ayahEnd = 255;
     famousSurahHint = 2;
@@ -952,8 +953,8 @@ function extractRepeatAndRangeFromSpeech(normalized: string, latinNorm: string):
       working = working.replace(rangeMatch[0], ' ').trim();
     }
   } else {
-    // نطاق إنجليزي: from ayah/verse X to Y
-    const enRange = latinNorm.match(/(?:from\s+)?(?:ayah|verse)\s*(\d{1,3})\s*(?:to|-)\s*(?:ayah|verse)?\s*(\d{1,3})/);
+    // نطاق إنجليزي/فرنسي: from ayah/verse X to Y | du verset X au verset Y
+    const enRange = latinAscii.match(/(?:from|du|de)?\s*(?:ayah|verse|versets?)\s*(\d{1,3})\s*(?:to|au|a|jusqu a|-)\s*(?:ayah|verse|versets?)?\s*(\d{1,3})/);
     if (enRange) {
       const n1 = parseInt(enRange[1], 10);
       const n2 = parseInt(enRange[2], 10);
@@ -976,7 +977,7 @@ function extractRepeatAndRangeFromSpeech(normalized: string, latinNorm: string):
         working = working.replace(singleMatch[0], ' ').trim();
       }
     } else {
-      const enSingle = latinNorm.match(/(?:ayah|verse)\s*(\d{1,3})/);
+      const enSingle = latinAscii.match(/(?:ayah|verse|verset)\s*(\d{1,3})/);
       if (enSingle) {
         const n = parseInt(enSingle[1], 10);
         if (n > 0) {
@@ -989,7 +990,7 @@ function extractRepeatAndRangeFromSpeech(normalized: string, latinNorm: string):
 
   // 4. عدد التكرارات
   let repeatCount: number | undefined;
-  if (/(?:مستمر|بلا\s+توقف|على\s+طول|علي\s+طول|دائما|لا\s+تتوقف|مفتوح|infinite|forever|continuous)/.test(working + ' ' + latinNorm)) {
+  if (/(?:مستمر|بلا\s+توقف|على\s+طول|علي\s+طول|دائما|لا\s+تتوقف|مفتوح|infinite|forever|continuous|en\s+boucle|sans\s+arret|toujours)/.test(working + ' ' + latinAscii)) {
     repeatCount = 999;
     hasRepeatIntent = true;
     working = working.replace(/(?:تكرار\s+)?(?:مستمر|بلا\s+توقف|علي\s+طول|على\s+طول|دائما|لا\s+تتوقف)/g, ' ').trim();
@@ -1025,7 +1026,7 @@ function extractRepeatAndRangeFromSpeech(normalized: string, latinNorm: string):
             working = working.replace(verbNumMatch[0], ' ').trim();
           }
         } else {
-          const enTimes = latinNorm.match(/(\d{1,3})\s*times?/);
+          const enTimes = latinAscii.match(/(\d{1,3})\s*(?:times?|fois)/);
           if (enTimes) {
             repeatCount = Math.min(999, Math.max(1, parseInt(enTimes[1], 10)));
             hasRepeatIntent = true;
@@ -1193,6 +1194,39 @@ function getLocalizedVoiceFeedback(
     }
   }
 
+  if (lang === 'fr') {
+    switch (kind) {
+      case 'unknown_empty':
+        return 'Je n’ai pas entendu de commande claire. Veuillez parler à nouveau et mentionner le nom d’une sourate.';
+      case 'pause':
+        return 'Récitation mise en pause.';
+      case 'resume':
+        return 'Reprise de la récitation.';
+      case 'next':
+        return 'Passage à la sourate suivante.';
+      case 'previous':
+        return 'Passage à la sourate précédente.';
+      case 'where_am_i':
+        return `Votre dernière position de lecture est ${s} à la page ${p}.`;
+      case 'open_read_quran':
+        return 'Ouverture du Saint Coran et de l’index.';
+      case 'play_radio':
+        return `Lecture de ${st} et ouverture des radios du Coran.`;
+      case 'open_radios':
+        return 'Ouverture des stations de radio du Saint Coran.';
+      case 'play_surah':
+        return r ? `Lecture de la sourate ${s} récitée par Cheikh ${r}.` : `Lecture de la sourate ${s}.`;
+      case 'repeat_surah':
+        return `Répétition de la sourate ${s ? s + ' ' : ''}${rep === 999 ? 'en continu' : `${rep} fois`}${r ? ` par Cheikh ${r}` : ''}.`;
+      case 'repeat_ayah_range':
+        return a1 === a2
+          ? `Répétition du verset ${a1}${s ? ` de la sourate ${s}` : ''} ${rep === 999 ? 'en continu' : `${rep} fois`}${r ? ` par Cheikh ${r}` : ''}.`
+          : `Répétition des versets ${a1} à ${a2}${s ? ` de la sourate ${s}` : ''} ${rep === 999 ? 'en continu' : `${rep} fois`}${r ? ` par Cheikh ${r}` : ''}.`;
+      case 'unknown_input':
+        return `Désolé, je n’ai pas compris "${raw}". Essayez de dire un nom de sourate comme "Sourate Al-Kahf" ou "Sourate Al-Baqara".`;
+    }
+  }
+
   switch (kind) {
     case 'unknown_empty':
       return 'لم أسمع أمراً واضحاً، يرجى التحدث مجدداً ونطق اسم السورة.';
@@ -1239,6 +1273,7 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
   const activeLang = langOverride || getStoredLanguage();
   const normalized = normalizeArabicSpeech(rawInput);
   const latinNorm = normalizeLatinSpeech(rawInput);
+  const latinAscii = latinNorm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
   if (!normalized && !latinNorm) {
     return {
@@ -1254,6 +1289,7 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
     'pause', 'stop', 'quiet', 'mute', 'silence',
     'روکیں', 'رکو', 'بند کریں',
     'dur', 'durdur', 'sus', 'duraklat',
+    'arrete', 'arreter', 'mets en pause', 'couper le son',
   ];
   if (
     pauseKeywords.some(
@@ -1262,7 +1298,9 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
         normalized.startsWith(kw + ' ') ||
         normalized.endsWith(' ' + kw) ||
         latinNorm === kw ||
-        latinNorm.startsWith(kw + ' ')
+        latinNorm.startsWith(kw + ' ') ||
+        latinAscii === kw ||
+        latinAscii.startsWith(kw + ' ')
     )
   ) {
     return {
@@ -1278,8 +1316,9 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
     'resume', 'continue', 'keep playing', 'play recitation',
     'جاری رکھیں', 'چلائیں',
     'devam et', 'devam', 'sürdür',
+    'reprendre', 'reprends', 'continuer', 'continue', 'rejouer',
   ];
-  if (resumeKeywords.some((kw) => normalized.includes(kw) || latinNorm.includes(kw))) {
+  if (resumeKeywords.some((kw) => normalized.includes(kw) || latinNorm.includes(kw) || latinAscii.includes(kw))) {
     return {
       action: 'resume',
       originalText: rawInput,
@@ -1293,8 +1332,9 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
     'next surah', 'next chapter', 'next',
     'اگلی سورت', 'اگلی',
     'sonraki sure', 'sonraki',
+    'sourate suivante', 'suivante', 'suivant',
   ];
-  if (nextKeywords.some((kw) => normalized.includes(kw) || latinNorm === kw || latinNorm.includes(kw))) {
+  if (nextKeywords.some((kw) => normalized.includes(kw) || latinNorm === kw || latinNorm.includes(kw) || latinAscii.includes(kw))) {
     return {
       action: 'next',
       originalText: rawInput,
@@ -1308,8 +1348,9 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
     'previous surah', 'prev surah', 'previous',
     'پچھلی سورت', 'پچھلی',
     'önceki sure', 'önceki',
+    'sourate precedente', 'precedente', 'precedent',
   ];
-  if (prevKeywords.some((kw) => normalized.includes(kw) || latinNorm === kw || latinNorm.includes(kw))) {
+  if (prevKeywords.some((kw) => normalized.includes(kw) || latinNorm === kw || latinNorm.includes(kw) || latinAscii.includes(kw))) {
     return {
       action: 'previous',
       originalText: rawInput,
@@ -1323,8 +1364,9 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
     'where did i stop', 'where am i', 'last reading', 'my progress', 'last position',
     'کہاں رکا', 'کہاں پہنچا', 'میری تلاوت', 'آخری تلاوت',
     'nerede kaldım', 'neredeyim', 'son okuduğum', 'son okuma',
+    'ou me suis je arrete', 'ou en suis je', 'ma position', 'derniere lecture',
   ];
-  if (locationKeywords.some((kw) => normalized.includes(kw) || latinNorm.includes(kw))) {
+  if (locationKeywords.some((kw) => normalized.includes(kw) || latinNorm.includes(kw) || latinAscii.includes(kw))) {
     const prog = getReadingProgress();
     const page = prog?.pageNumber || 1;
     const sNum = prog?.surahNumber || 1;
@@ -1344,8 +1386,9 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
     'read quran', 'open quran', 'open mushaf', 'surah index',
     'قرآن پڑھیں', 'مصحف کھولیں',
     'kuran oku', 'mushafı aç', 'sure fihristi',
+    'lire le coran', 'ouvrir le coran', 'ouvrir le mushaf', 'index des sourates',
   ];
-  if (openReadKeywords.some((kw) => normalized.includes(kw) || latinNorm.includes(kw))) {
+  if (openReadKeywords.some((kw) => normalized.includes(kw) || latinNorm.includes(kw) || latinAscii.includes(kw))) {
     return {
       action: 'open_read_quran',
       originalText: rawInput,
@@ -1378,7 +1421,7 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
   }
 
   if (latinNorm.includes('radio') || latinNorm.includes('radyo') || normalized.includes('ریڈیو')) {
-    if (latinNorm.includes('cairo') || latinNorm.includes('egypt') || latinNorm.includes('kahire')) {
+    if (latinAscii.includes('cairo') || latinAscii.includes('egypt') || latinAscii.includes('kahire') || latinAscii.includes('caire')) {
       const st = QURAN_RADIO_STATIONS.find((s) => s.id === 'cairo-egypt');
       const stName = st ? getLocalizedRadioStation(st, activeLang).name : 'Holy Quran Radio - Cairo';
       return {
@@ -1389,7 +1432,7 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
         feedbackMessage: getLocalizedVoiceFeedback('play_radio', activeLang, { station: stName }),
       };
     }
-    if (latinNorm.includes('saudi') || latinNorm.includes('makkah') || latinNorm.includes('suudi')) {
+    if (latinAscii.includes('saudi') || latinAscii.includes('makkah') || latinAscii.includes('suudi') || latinAscii.includes('arabie') || latinAscii.includes('mecque')) {
       const st = QURAN_RADIO_STATIONS.find((s) => s.id === 'saudi-mix');
       const stName = st ? getLocalizedRadioStation(st, activeLang).name : 'Holy Quran Radio - Saudi Arabia';
       return {
@@ -1576,19 +1619,23 @@ export function parseVoiceCommand(rawInput: string, langOverride?: SupportedLang
       }
 
       if (latinNorm) {
-        const cleanLatin = latinNorm
-          .replace(/^(play|open|listen to|read|recite|repeat|loop|surah|sura|sure|suresi)\s+/g, '')
-          .replace(/\s+(suresi|surah|sura|chapter)$/g, '')
+        const cleanLatin = latinAscii
+          .replace(/^(play|open|listen to|read|recite|repeat|loop|lire|ecouter|reciter|ouvrir|repeter|repete|repetez|boucle|surah|sura|sure|suresi|sourate)\s+/g, '')
+          .replace(/\s+(suresi|surah|sura|sourate|chapter)$/g, '')
           .trim();
         const enName = normalizeLatinSpeech(getLocalizedSurahName(s, 'en'));
         const trName = normalizeLatinSpeech(getLocalizedSurahName(s, 'tr'));
+        const frName = normalizeLatinSpeech(getLocalizedSurahName(s, 'fr')).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const enShort = enName.replace(/^(al |an |ar |as |ash |at |az |adh )/, '').trim();
+        const frShort = frName.replace(/^(al |an |ar |as |ach |at |az |adh )/, '').trim();
 
         let lScore = 0;
-        if (cleanLatin === enName || cleanLatin === trName) {
+        if (cleanLatin === enName || cleanLatin === trName || cleanLatin === frName) {
           lScore = 2000 + cleanLatin.length * 10;
-        } else if (cleanLatin === enShort && enShort.length > 2) {
-          lScore = 1800 + enShort.length * 10;
+        } else if ((cleanLatin === enShort && enShort.length > 2) || (cleanLatin === frShort && frShort.length > 2)) {
+          lScore = 1800 + cleanLatin.length * 10;
+        } else if (frShort.length > 2 && latinAscii.includes(frShort)) {
+          lScore = 950 + frShort.length * 10;
         } else if (enShort.length > 2 && latinNorm.includes(enShort)) {
           lScore = 900 + enShort.length * 10;
         } else if (trName.length > 2 && latinNorm.includes(trName)) {
@@ -1789,6 +1836,17 @@ const VOICE_LISTENER_ERRORS: Record<SupportedLanguage, Record<string, string>> =
     notAllowed: 'Sesli asistanı kullanmak için lütfen mikrofon izni verin.',
     micFail: 'Mikrofon başlatılamadı.',
   },
+  fr: {
+    unrecognized: 'Sourate non reconnue. Veuillez réessayer en prononçant le nom de la sourate.',
+    listenErr: 'Une erreur est survenue pendant l’écoute.',
+    ended: 'Écoute terminée. Appuyez sur le micro pour parler à nouveau.',
+    startFail: 'Impossible de démarrer l’assistant vocal.',
+    runFail: 'Impossible d’exécuter l’assistant vocal.',
+    unsupported: 'La reconnaissance vocale n’est pas prise en charge dans ce navigateur.',
+    noSpeech: 'Aucune voix détectée. Veuillez réessayer en mentionnant une sourate.',
+    notAllowed: 'Veuillez autoriser l’accès au microphone pour utiliser l’assistant vocal.',
+    micFail: 'Impossible de démarrer le microphone.',
+  },
 };
 
 export function startVoiceListening(options: VoiceListenerOptions): boolean {
@@ -1800,7 +1858,15 @@ export function startVoiceListening(options: VoiceListenerOptions): boolean {
   const activeLang = getStoredLanguage();
   const errMsgs = VOICE_LISTENER_ERRORS[activeLang] || VOICE_LISTENER_ERRORS.ar;
   const speechLocale =
-    activeLang === 'en' ? 'en-US' : activeLang === 'ur' ? 'ur-PK' : activeLang === 'tr' ? 'tr-TR' : 'ar-SA';
+    activeLang === 'en'
+      ? 'en-US'
+      : activeLang === 'ur'
+        ? 'ur-PK'
+        : activeLang === 'tr'
+          ? 'tr-TR'
+          : activeLang === 'fr'
+            ? 'fr-FR'
+            : 'ar-SA';
 
   // 1. الأولوية المطلقة: محرك أندرويد الأصلي (Android Native SpeechRecognizer)
   // يحل مشكلة WebView نهائياً ويوفر وقتاً كافياً للتحدث دون انقطاع

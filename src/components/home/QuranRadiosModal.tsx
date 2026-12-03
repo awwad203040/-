@@ -298,7 +298,7 @@ export default function QuranRadiosModal({ isOpen, onClose }: QuranRadiosModalPr
                   <div className="flex items-center gap-2 text-[11px] text-white/70">
                     <span>{curLoc.country}</span>
                     <span>•</span>
-                    <span>{lang === 'en' ? 'Media stream connected' : lang === 'tr' ? 'Medya akışı bağlı' : lang === 'ur' ? 'میڈیا اسٹریم فعال' : 'متصل بصوت الوسائط (STREAM_MUSIC)'}</span>
+                    <span>{lang === 'en' ? 'Media stream connected' : lang === 'tr' ? 'Medya akışı bağlı' : lang === 'ur' ? 'میڈیا اسٹریم فعال' : lang === 'fr' ? 'Flux audio connecté' : 'متصل بصوت الوسائط (STREAM_MUSIC)'}</span>
                   </div>
                 </div>
               </div>
